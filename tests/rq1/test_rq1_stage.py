@@ -30,7 +30,8 @@ def test_stage_writes_every_output_and_reads_it_back(cfg_tmp_with_events):
     samples = read_table("derived/team_samples", cfg)
 
     assert list(corners.columns) == RQ1_CORNERS_COLUMNS and len(corners) == 24
-    assert list(summary.columns) == SUMMARY_COLUMNS
+    assert list(summary.columns) == SUMMARY_COLUMNS and "n_matches" in summary.columns
+    assert {c: str(d) for c, d in summary.dtypes.items()} == SUMMARY_DTYPES
     assert set(summary.attribute) == set(ATTRIBUTES)
     assert {1, 2} <= set(samples.team_id)
     assert counts["rq1_corners"] == 24
@@ -54,6 +55,20 @@ def test_a_team_that_played_but_took_no_corner_is_a_team_season_not_a_team_with_
     write_table(only_team_1, "events", cfg_tmp_with_events, (9, 281))
     counts = run_rq1(cfg_tmp_with_events)
     assert counts["team_seasons"] == 2 and counts["teams_with_corners"] == 1
+
+
+def test_every_summary_row_says_how_many_matches_with_a_corner_it_rests_on(
+    cfg_tmp_with_events, stage_events
+):
+    only_team_1 = stage_events[stage_events.team_id == 1]  # team 2 plays 3 matches, no corner
+    write_table(only_team_1, "events", cfg_tmp_with_events, (9, 281))
+    run_rq1(cfg_tmp_with_events)
+    summary = read_table("derived/rq1_summary", cfg_tmp_with_events)
+    team_1, team_2 = summary[summary.team_id == 1], summary[summary.team_id == 2]
+    assert (team_1.n_matches == 3).all() and (team_2.n_matches == 0).all()
+    assert (team_2.category == "none").all() and (team_2.matches_in_sample == 3).all()
+    # 3 matches with a corner is below bootstrap_min_matches: no interval is published
+    assert summary.ci_lo.isna().all() and summary.ci_hi.isna().all()
 
 
 def test_summary_category_is_text_whatever_the_attribute(cfg_tmp_with_events):
