@@ -62,9 +62,13 @@ params:
     note: "Edge-of-box zone runs from x = 90 to 102 across the box width."
 
   short_max_length:
-    value: 10
-    status: starting_choice
-    note: "Short-corner proxy: a ground pass with pass_length <= 10; the G2 review of 60 corners checks the cutoff before it is locked."
+    value: 18
+    status: locked
+    note: "Short-corner proxy: a ground pass with pass_length <= 18. Set 2026-11-30 after the G2 review: band 8-14 (60 corners, two labellers) all short; band 14-25 (60 corners, one labeller) no not_short below 18, 2 of 11 in 18-20, 6 of 11 in 20-22. 14 and 20 are reported as sensitivity checks."
+  short_max_length_sensitivity:
+    value: [14, 20]
+    status: design_choice
+    note: "Short-corner cutoffs reported next to short_max_length in derived/rq1_short_sensitivity."
   short_review_range:
     value: [8, 14]
     status: design_choice

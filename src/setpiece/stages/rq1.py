@@ -14,7 +14,14 @@ from setpiece.coverage import TEAM_SAMPLE_COLUMNS, TEAM_SAMPLE_DTYPES, team_samp
 from setpiece.io import list_partitions, read_table, write_manifest, write_table
 from setpiece.rq1.corners import RQ1_CORNERS_COLUMNS, RQ1_CORNERS_DTYPES, build_rq1_corners
 from setpiece.rq1.figures import save_team_figures
-from setpiece.rq1.summaries import SUMMARY_COLUMNS, SUMMARY_DTYPES, summarise_rq1
+from setpiece.rq1.summaries import (
+    SHORT_SENSITIVITY_COLUMNS,
+    SHORT_SENSITIVITY_DTYPES,
+    SUMMARY_COLUMNS,
+    SUMMARY_DTYPES,
+    short_cutoff_sensitivity,
+    summarise_rq1,
+)
 
 
 def _stack(parts: list[pd.DataFrame], columns: list[str], dtypes: dict[str, str]) -> pd.DataFrame:
@@ -53,7 +60,7 @@ def run_rq1(cfg: Config) -> dict:
     for old in fig_dir.glob("*.svg"):
         old.unlink()
 
-    corners_parts, samples_parts, summary_parts = [], [], []
+    corners_parts, samples_parts, summary_parts, short_parts = [], [], [], []
     per_slice: dict[str, dict[str, int]] = {}
 
     for sl in cfg.slices:
@@ -71,6 +78,7 @@ def run_rq1(cfg: Config) -> dict:
         corners_parts.append(rq1)
         samples_parts.append(samples)
         summary_parts.append(summary)
+        short_parts.append(short_cutoff_sensitivity(rq1, samples, cfg))
         per_slice[f"{sl.competition_id}/{sl.season_id}"] = {
             "events": n_events,
             "corners": len(rq1),
@@ -83,6 +91,8 @@ def run_rq1(cfg: Config) -> dict:
     write_table(corners, "derived/rq1_corners", cfg, None)
     write_table(samples, "derived/team_samples", cfg, None)
     write_table(summary, "derived/rq1_summary", cfg, None)
+    short = _stack(short_parts, SHORT_SENSITIVITY_COLUMNS, SHORT_SENSITIVITY_DTYPES)
+    write_table(short, "derived/rq1_short_sensitivity", cfg, None)
 
     counts = {
         "events": sum(s["events"] for s in per_slice.values()),
@@ -90,6 +100,7 @@ def run_rq1(cfg: Config) -> dict:
         "team_seasons": len(samples),  # every team that played, with or without a corner
         "teams_with_corners": sum(s["teams_with_corners"] for s in per_slice.values()),
         "summary_rows": len(summary),
+        "short_sensitivity_rows": len(short),
         "slices": per_slice,
     }
     write_manifest("rq1", cfg, counts)
