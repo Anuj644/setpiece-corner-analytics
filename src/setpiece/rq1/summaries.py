@@ -2,6 +2,13 @@
 
 Long-format table: one row per (team-season, attribute, category).
 Every published share carries its numerator, denominator and CI.
+
+Intervals resample the matches of the sample (spec 6.3): the per-match counts of a category and of
+all the team's corners, padded with ``(0, 0)`` for the team-season's matches without a corner of
+its own (``matches_in_sample`` of them in all), go to ``match_bootstrap_ratio``. With fewer than
+``bootstrap_min_matches`` matches where the team took a corner the interval is NaN: two matches
+give only the min-max of two match shares, and one a zero-width interval that looks precise. Every
+row says how many matches it rests on (``n_matches``, the matches where the team took a corner).
 """
 
 from __future__ import annotations
@@ -33,6 +40,7 @@ SUMMARY_COLUMNS: list[str] = [
     "category",
     "n",
     "denominator",
+    "n_matches",
     "pct",
     "ci_lo",
     "ci_hi",
@@ -51,11 +59,49 @@ SUMMARY_DTYPES: dict[str, str] = {
     "category": "string",
     "n": "Int64",
     "denominator": "Int64",
+    "n_matches": "Int64",
     "pct": "Float64",
     "ci_lo": "Float64",
     "ci_hi": "Float64",
 }
 assert list(SUMMARY_DTYPES) == SUMMARY_COLUMNS
+
+
+def _key(*parts) -> str:
+    """``"9/281/1"``: the slice and team of a team-season, as the errors name it."""
+    return "/".join(str(p) for p in parts)
+
+
+def _sample_size(name: str, matches_in_sample, n_matches_with_corners: int) -> int:
+    """``matches_in_sample`` as an int; ``ValueError`` if it is null or too small."""
+    if pd.isna(matches_in_sample):
+        raise ValueError(f"matches_in_sample is null for team-season {name}")
+    size = int(matches_in_sample)
+    if n_matches_with_corners > size:
+        raise ValueError(
+            f"team-season {name} has corners in {n_matches_with_corners} matches "
+            f"but matches_in_sample is {size}"
+        )
+    return size
+
+
+def _padded(values, size: int) -> np.ndarray:
+    """``values`` followed by zeros, ``size`` long (the matches without a corner)."""
+    out = np.zeros(size, dtype=float)
+    out[: len(values)] = np.asarray(values, dtype=float)
+    return out
+
+
+def _interval(num: np.ndarray, den: np.ndarray, cfg: Config) -> tuple[float, float]:
+    """``(ci_lo, ci_hi)`` of the share in percent; NaN below ``bootstrap_min_matches``.
+
+    The minimum counts the matches with ``den > 0`` (the informative ones).
+    """
+    if int((den > 0).sum()) < cfg.p("bootstrap_min_matches"):
+        return float("nan"), float("nan")
+    lo, hi = match_bootstrap_ratio(num, den, cfg.p("bootstrap_reps"), cfg.seed)
+    return lo * 100.0, hi * 100.0
+
 
 def summarise_rq1(
     rq1: pd.DataFrame,
@@ -64,6 +110,11 @@ def summarise_rq1(
 ) -> pd.DataFrame:
     """Long-format summary table with bootstrap CIs on category shares.
 
+    ``n_matches`` is the number of matches where the team took a corner. The interval resamples
+    all ``matches_in_sample`` matches of the team-season (those without a corner as ``(0, 0)``)
+    and is NaN for fewer than ``bootstrap_min_matches`` matches with a corner. A team-season
+    without corners has one ``"none"`` row per attribute, with ``n_matches`` 0.
+
     Parameters
     ----------
     rq1:
@@ -71,15 +122,18 @@ def summarise_rq1(
     samples:
         ``team_sample_table`` output (Task 11).
     cfg:
-        Config (for ``bootstrap_reps`` and ``seed``).
+        Config (for ``bootstrap_reps``, ``bootstrap_min_matches`` and ``seed``).
 
     Returns
     -------
     DataFrame with columns ``SUMMARY_COLUMNS``.
-    """
-    n_reps = cfg.p("bootstrap_reps")
-    seed = cfg.seed
 
+    Raises
+    ------
+    ValueError
+        If a team-season's ``matches_in_sample`` is null, or smaller than the number of matches
+        where the team took a corner.
+    """
     rows: list[dict] = []
 
     for _, srow in samples.iterrows():
@@ -98,6 +152,14 @@ def summarise_rq1(
 
         denominator = len(team_corners)
 
+        # Per-match denominator for bootstrap, padded with the matches without a corner.
+        per_match_den = team_corners.groupby("match_id").size().to_numpy()
+        size = _sample_size(
+            _key(comp_id, seas_id, team_id), matches_in_sample, len(per_match_den)
+        )
+        den = _padded(per_match_den, size)
+        n_matches = int((den > 0).sum())
+
         for attr in ATTRIBUTES:
             if denominator == 0:
                 # No corners for this team-season.
@@ -113,6 +175,7 @@ def summarise_rq1(
                         "category": "none",
                         "n": 0,
                         "denominator": 0,
+                        "n_matches": 0,
                         "pct": np.nan,
                         "ci_lo": np.nan,
                         "ci_hi": np.nan,
@@ -126,7 +189,7 @@ def summarise_rq1(
             cats = team_corners[attr].astype("string").fillna("Unknown")
             value_counts = cats.value_counts()
 
-            # Per-match denominator for bootstrap.
+            # Grouped by match like the denominator, so both are in the same match order.
             per_match = team_corners.assign(_cat=cats.values).groupby("match_id")
 
             for cat, n_cat in value_counts.items():
@@ -138,14 +201,8 @@ def summarise_rq1(
                     .apply(lambda x, c=cat: int((x == c).sum()))
                     .to_numpy()
                 )
-                per_match_den = per_match.size().to_numpy()
 
-                lo, hi = match_bootstrap_ratio(
-                    per_match_num, per_match_den, n_reps, seed
-                )
-                # Convert to percentage.
-                lo_pct = lo * 100.0 if not np.isnan(lo) else np.nan
-                hi_pct = hi * 100.0 if not np.isnan(hi) else np.nan
+                lo_pct, hi_pct = _interval(_padded(per_match_num, size), den, cfg)
 
                 rows.append(
                     {
@@ -159,6 +216,7 @@ def summarise_rq1(
                         "category": str(cat),
                         "n": int(n_cat),
                         "denominator": int(denominator),
+                        "n_matches": n_matches,
                         "pct": pct_val,
                         "ci_lo": lo_pct,
                         "ci_hi": hi_pct,
