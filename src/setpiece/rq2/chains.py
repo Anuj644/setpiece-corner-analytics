@@ -4,6 +4,12 @@
 order, and stops at the first ending. It reads only the rows from the corner onward, a few columns
 at a time, so its cost depends on the length of the chain and not on the size of the match.
 
+Two rules of the team decision of 2026-11-30 (after G3) close gaps of the StatsBomb possession and
+stoppage records. R1: the defending team's first controlled action (``is_defending_control``) ends
+the chain as ``defending_control``, a lost possession, even when the ``possession_id`` stays the
+corner's. And a pass with outcome ``Out`` or ``Pass Offside`` (``DEAD_BALL_PASS_OUTCOMES``), which
+never carries the ``out`` flag, is a stoppage like an event that does.
+
 Values read out of the nullable ``events`` dtypes are normalised once, at the row boundary: any
 null (``pd.NA``, NaN, None) becomes None and numpy scalars become Python ones, so the rule is
 written against plain values.
@@ -13,6 +19,7 @@ from __future__ import annotations
 
 import dataclasses
 import json
+from collections import Counter
 from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any, NamedTuple
@@ -25,11 +32,22 @@ from setpiece.config import Config
 CORNER = "Corner"
 HALF_END = "Half End"
 
+# Every ``end_reason`` a chain can have, in the order of the checks of ``build_chain``.
+END_REASONS = (
+    "period_end", "new_corner", "restart", "defending_control", "possession_change", "time_cap",
+    "goal", "stoppage", "timeline_end",
+)  # fmt: skip
+
+# R1 (team decision 2026-11-30, after G3): what counts as the defending team taking control.
+TACKLE_WON_OUTCOMES = frozenset({"Won", "Success In Play"})  # ``duel.outcome`` of a won Tackle
+# ``pass_outcome`` of a pass that puts the ball out of play; StatsBomb sets no ``out`` flag on it
+DEAD_BALL_PASS_OUTCOMES = frozenset({"Out", "Pass Offside"})
+
 # The columns the walk reads, in the field order of ``_Row``.
 _COLUMNS = (
     "event_id", "period", "timestamp", "event_type", "team_id", "possession_id",
-    "possession_team_id", "out", "foul_advantage", "pass_type", "shot_type", "shot_outcome",
-    "event_details",
+    "possession_team_id", "out", "foul_advantage", "pass_type", "pass_outcome", "shot_type",
+    "shot_outcome", "event_details",
 )  # fmt: skip
 
 
@@ -44,6 +62,7 @@ class _Row(NamedTuple):
     out: bool | None
     foul_advantage: bool | None
     pass_type: str | None
+    pass_outcome: str | None
     shot_type: str | None
     shot_outcome: str | None
     event_details: str | None
@@ -109,14 +128,16 @@ class ChainResult:
     n_events: int
     # null when the last included event has no time, or the corner has none and nothing is included
     sequence_duration_seconds: float | None
-    end_reason: str
+    end_reason: str  # one of END_REASONS
     restart_type: str | None
     restart_team: str | None  # "attacking" or "defending"
     shot_count: int  # attacking-team shots only
     first_shot_event_id: str | None
     goal: bool
     goal_event_id: str | None
-    lost_possession: bool  # an open-play turnover, never a restart
+    # an open-play turnover (defending control, or a new possession of the defending team), never
+    # a restart
+    lost_possession: bool
     penalty_awarded: bool
     opponent_action_count: int
     outcome_status: str  # "complete" or "incomplete"
@@ -153,6 +174,21 @@ def _elapsed(e: _Row, corner_seconds: float | None) -> float | None:
     return max(0.0, parse_timestamp(e.timestamp) - corner_seconds)
 
 
+def _detail(e: _Row, key: str) -> dict:
+    """The ``key`` block of ``e.event_details`` (a JSON object), or ``{}`` if there is none."""
+    if e.event_details is None:
+        return {}
+    details = json.loads(e.event_details)
+    block = details.get(key) if isinstance(details, dict) else None
+    return block if isinstance(block, dict) else {}
+
+
+def _name(block: dict, key: str) -> str | None:
+    """``block[key]["name"]``, the way StatsBomb names a type or outcome; None if absent."""
+    value = block.get(key)
+    return value.get("name") if isinstance(value, dict) else None
+
+
 def _penalty_flag(e: _Row, attacking: int | None) -> bool:
     """A defending-team foul with ``foul_committed.penalty``, or an attacking one with ``foul_won``."""
     if e.event_details is None or e.team_id is None or attacking is None:
@@ -163,9 +199,45 @@ def _penalty_flag(e: _Row, attacking: int | None) -> bool:
         key = "foul_won"
     else:
         return False
-    details = json.loads(e.event_details)
-    block = details.get(key) if isinstance(details, dict) else None
-    return isinstance(block, dict) and block.get("penalty") is True
+    return _detail(e, key).get("penalty") is True
+
+
+def is_defending_control(e: _Row, attacking: int | None) -> bool:
+    """Whether ``e`` is the defending team taking control of the ball (R1).
+
+    The defending team is any known team other than ``attacking``. Its controlled actions are a
+    Ball Recovery not marked ``ball_recovery.recovery_failure``, a completed Pass (no
+    ``pass_outcome``; restart and corner passes never get here, ``build_chain`` stops at them
+    first), a Carry, and a Duel of type Tackle with outcome Won or Success In Play. Clearances,
+    blocks, Interception events, failed recoveries, incomplete passes and Goal Keeper events are
+    not. A keeper's catch is left out on purpose: the keeper clause of R1 moved lost_possession and
+    restart counts on the real data (a held save before an injury stoppage or a half end, then a
+    drop ball), not only end points, so the chain runs on to the keeper's next action.
+    """
+    if e.team_id is None or attacking is None or e.team_id == attacking:
+        return False
+    kind = e.event_type
+    if kind == "Carry":
+        return True
+    if kind == "Pass":
+        return e.pass_outcome is None
+    if kind == "Ball Recovery":
+        return _detail(e, "ball_recovery").get("recovery_failure") is not True
+    if kind == "Duel":
+        duel = _detail(e, "duel")
+        return _name(duel, "type") == "Tackle" and _name(duel, "outcome") in TACKLE_WON_OUTCOMES
+    return False
+
+
+def _is_stoppage(e: _Row) -> bool:
+    """Whether play stops after ``e``: the ``out`` flag, a pass out of play or offside (no flag),
+    a foul without advantage, an Offside event."""
+    return bool(
+        e.out
+        or (e.event_type == "Pass" and e.pass_outcome in DEAD_BALL_PASS_OUTCOMES)
+        or (e.event_type == "Foul Committed" and not e.foul_advantage)
+        or e.event_type == "Offside"
+    )
 
 
 def build_chain(
@@ -175,8 +247,12 @@ def build_chain(
 
     ``match_events`` is one match sorted by ``event_index`` and ``corner_pos`` the positional index
     of the corner in it. ``cap_seconds=None`` means no time cap. The checks run in the order of the
-    spec: period end, new corner, restart, possession change, time cap; then the included event may
-    end the chain as a goal or a stoppage.
+    spec: period end, new corner, restart, defending control (``is_defending_control``, whatever
+    the event's ``possession_id``), possession change, time cap; the event that meets one is left
+    out. Then the included event may end the chain as a goal or a stoppage (the ``out`` flag, a
+    pass with a ``DEAD_BALL_PASS_OUTCOMES`` outcome, a foul without advantage, an Offside).
+    ``lost_possession`` is true for a defending-control ending, and for a possession change to a
+    possession of the defending team.
     """
     rows = _rows_from(match_events, corner_pos)
     corner = next(rows, None)
@@ -210,6 +286,10 @@ def build_chain(
         if restarts.match(e) is not None:  # before the possession check: restarts open a possession
             end_reason, excluded = "restart", e
             break
+        # R1: StatsBomb often keeps the corner's possession_id after the defence has the ball
+        if is_defending_control(e, attacking):
+            end_reason, excluded = "defending_control", e
+            break
         if (
             corner.possession_id is not None
             and e.possession_id is not None
@@ -231,11 +311,7 @@ def build_chain(
         ):
             end_reason = "goal"
             break
-        if (
-            e.out
-            or (e.event_type == "Foul Committed" and not e.foul_advantage)
-            or e.event_type == "Offside"
-        ):
+        if _is_stoppage(e):
             end_reason = "stoppage"
             break
     if end_reason == "timeline_end":
@@ -271,10 +347,13 @@ def build_chain(
         goal=goal,
         goal_event_id=included[-1].event_id if goal else None,
         lost_possession=(
-            end_reason == "possession_change"
-            and excluded.possession_team_id is not None
-            and attacking is not None
-            and excluded.possession_team_id != attacking
+            end_reason == "defending_control"
+            or (
+                end_reason == "possession_change"
+                and excluded.possession_team_id is not None
+                and attacking is not None
+                and excluded.possession_team_id != attacking
+            )
         ),
         penalty_awarded=any(_penalty_flag(e, attacking) for e in included),
         opponent_action_count=sum(
@@ -368,3 +447,55 @@ def build_rq2_outcomes(
     return pd.DataFrame(
         {name: pd.Series(columns[name], dtype=RQ2_DTYPES[name]) for name in RQ2_COLUMNS}
     )
+
+
+# The columns of the main rq2_outcomes table that come from the chain at possession_cap_seconds
+# (team decision 2026-11-30, after G3): the two ways the defence gets the ball, an open-play loss
+# and a defending restart, are measured on the same chain.
+POSSESSION_COLUMNS = ["lost_possession", "restart_team", "restart_type"]
+
+
+def _plain_values(series: pd.Series) -> list[Any]:
+    """``series`` as a list of plain values, any null as None (so nulls compare as equal)."""
+    return [_scalar(value) for value in series]
+
+
+def with_possession_from(capped: pd.DataFrame, other: pd.DataFrame) -> pd.DataFrame:
+    """``capped`` with ``lost_possession``, ``restart_team`` and ``restart_type`` from ``other``.
+
+    Both are ``build_rq2_outcomes`` tables of the same events at two caps: ``capped`` at
+    ``cap_seconds`` gives every other column (shots, goals, the end point, ``end_reason``, ids,
+    ``outcome_status``), ``other`` at ``possession_cap_seconds`` gives the ``POSSESSION_COLUMNS``.
+    The values are taken by position, never aligned on the index; the result keeps the index,
+    column order and dtypes of ``capped`` and is a new frame (neither input is modified).
+
+    ``ValueError`` unless both have the same corners (``corner_event_id``) in the same order and
+    the same ``outcome_status`` for each corner, a null being equal to a null only. Nothing is
+    filled or reordered.
+    """
+    mine, theirs = _plain_values(capped["corner_event_id"]), _plain_values(other["corner_event_id"])
+    counted, counted_other = Counter(mine), Counter(theirs)
+    if counted != counted_other:
+        unmatched = (counted - counted_other) + (counted_other - counted)
+        raise ValueError(
+            f"with_possession_from: the tables have different corners ({len(mine)} and "
+            f"{len(theirs)} rows; e.g. {next(iter(unmatched))!r} is not in both as often)"
+        )
+    if mine != theirs:
+        row = next(i for i, (a, b) in enumerate(zip(mine, theirs)) if a != b)
+        raise ValueError(
+            f"with_possession_from: the tables have the same corners in a different order "
+            f"(row {row}: {mine[row]!r} and {theirs[row]!r})"
+        )
+    statuses = zip(_plain_values(capped["outcome_status"]), _plain_values(other["outcome_status"]))
+    differ = [(c, a, b) for c, (a, b) in zip(mine, statuses) if a != b]
+    if differ:
+        corner_id, a, b = differ[0]
+        raise ValueError(
+            f"with_possession_from: {len(differ)} corner(s) have a different outcome_status in "
+            f"the two tables (first: {corner_id!r}, {a!r} and {b!r})"
+        )
+    out = capped.copy()
+    for column in POSSESSION_COLUMNS:
+        out[column] = pd.Series(other[column].array, index=out.index).astype(capped[column].dtype)
+    return out

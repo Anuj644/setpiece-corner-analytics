@@ -29,6 +29,7 @@ END_REASON_COLOURS: dict[str, str] = {
     "stoppage": "#E69F00",
     "restart": "#0072B2",
     "new_corner": "#56B4E9",
+    "defending_control": "#F0E442",
     "possession_change": "#CC79A7",
     "time_cap": "#D55E00",
     "period_end": "#999999",

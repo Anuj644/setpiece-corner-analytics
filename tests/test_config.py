@@ -24,6 +24,8 @@ def test_default_config_values():
     assert cfg.p("cap_sensitivity") == [10, 20, None]
     assert cfg.p("short_max_length") == 10
     assert cfg.p("cap_seconds") == 15
+    assert cfg.p("possession_cap_seconds") is None  # YAML null: no cap
+    assert cfg.params["possession_cap_seconds"].status == "locked"
     assert cfg.p("keepers_in_counts") is True
     assert cfg.params["penalty_handling"].status == "locked"
 
