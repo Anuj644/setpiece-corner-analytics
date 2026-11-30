@@ -170,6 +170,25 @@ def test_review_export_rq1_runs_with_the_loaded_config(config_path, monkeypatch)
     assert seen == [load_config(config_path)]
 
 
+def test_review_export_rq2_runs_with_the_loaded_config(config_path, monkeypatch):
+    seen = []
+    monkeypatch.setitem(cli.REVIEW_RUNNERS, "rq2", lambda cfg: seen.append(cfg))
+    assert main(["review-export", "rq2", "--config", str(config_path)]) == 0
+    assert seen == [load_config(config_path)]
+
+
+def test_review_runners_are_the_review_functions():
+    from setpiece.rq1.review import run_review_export_rq1
+    from setpiece.rq2.review import run_review_export_rq2
+    from setpiece.rq3.review import run_review_export_rq3
+
+    assert cli.REVIEW_RUNNERS == {
+        "rq1": run_review_export_rq1,
+        "rq2": run_review_export_rq2,
+        "rq3": run_review_export_rq3,
+    }
+
+
 def test_review_export_of_a_question_without_a_runner_returns_2(config_path, capsys, monkeypatch):
     monkeypatch.delitem(cli.REVIEW_RUNNERS, "rq3")
     assert main(["review-export", "rq3", "--config", str(config_path)]) == 2
