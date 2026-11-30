@@ -82,3 +82,70 @@ def test_an_attribute_missing_from_the_summary_gives_an_empty_chart(summary_one_
     fig = plot_attribute_bars(summary_one_team[summary_one_team.attribute == "zzz"], attribute, "t")
     assert not fig.axes[0].patches
     plt.close(fig)
+
+# --- team-seasons whose interval is withheld (fewer than bootstrap_min_matches matches) ---------
+
+
+def no_interval_summary(n_matches=3):
+    """Two categories, shares published, interval withheld, as ``summarise_rq1`` writes them."""
+    return pd.DataFrame(
+        {
+            "attribute": ["technique", "technique"],
+            "category": ["Inswinging", "Outswinging"],
+            "n": [6, 2],
+            "denominator": [8, 8],
+            "n_matches": pd.array([n_matches, n_matches], dtype="Int64"),
+            "pct": [75.0, 25.0],
+            "ci_lo": [np.nan, np.nan],
+            "ci_hi": [np.nan, np.nan],
+        }
+    )
+
+
+def notices(fig):
+    return [t.get_text() for t in fig.texts]
+
+
+def test_a_withheld_interval_says_so_with_the_match_count_and_the_minimum():
+    fig = plot_attribute_bars(no_interval_summary(3), "technique", "t", min_matches=5)
+    assert notices(fig) == ["No interval shown: 3 matches with a corner (at least 5 needed)."]
+    plt.close(fig)
+
+
+def test_the_notice_counts_one_match_in_the_singular():
+    fig = plot_attribute_bars(no_interval_summary(1), "technique", "t", min_matches=5)
+    assert notices(fig) == ["No interval shown: 1 match with a corner (at least 5 needed)."]
+    plt.close(fig)
+
+
+def test_a_withheld_interval_draws_no_whiskers_and_the_axis_does_not_promise_them():
+    fig = plot_attribute_bars(no_interval_summary(), "technique", "t", min_matches=5)
+    ax = fig.axes[0]
+    assert not ax.collections and "whiskers" not in ax.get_xlabel()
+    assert [p.get_width() for p in ax.patches] == [25.0, 75.0]  # the shares are still drawn
+    assert [t.get_text().strip() for t in ax.texts] == ["2/8", "6/8"]  # with their counts
+    plt.close(fig)
+
+
+def test_a_published_interval_has_whiskers_and_no_notice(summary_one_team):
+    fig = plot_attribute_bars(summary_one_team, "technique", "t", min_matches=5)
+    assert notices(fig) == []
+    assert "whiskers: 95% match-bootstrap interval" in fig.axes[0].get_xlabel()
+    assert len(fig.axes[0].collections) == 1
+    plt.close(fig)
+
+
+def test_the_notice_works_without_the_minimum_or_the_match_count():
+    no_minimum = plot_attribute_bars(no_interval_summary(3), "technique", "t")
+    assert notices(no_minimum) == ["No interval shown: 3 matches with a corner."]
+    no_count = plot_attribute_bars(no_interval_summary().drop(columns="n_matches"), "technique", "t")
+    assert notices(no_count) == ["No interval shown: too few matches with a corner."]
+    plt.close("all")
+
+
+def test_an_interval_on_some_bars_only_is_still_drawn_and_not_called_withheld():
+    summary = no_interval_summary()
+    summary.loc[0, ["ci_lo", "ci_hi"]] = [60.0, 90.0]
+    fig = plot_attribute_bars(summary, "technique", "t", min_matches=5)
+    assert notices(fig) == [] and len(fig.axes[0].collections) == 1
+    plt.close(fig)

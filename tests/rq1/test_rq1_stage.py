@@ -179,3 +179,20 @@ def test_the_previous_slice_is_freed_before_the_next_one_is_read(cfg_tmp_with_ev
     monkeypatch.setattr(rq1_stage, "read_table", spying_read)
     run_rq1(cfg)
     assert spying_read.alive_at_call == [[], [False]]
+
+def test_a_figure_without_an_interval_says_why_and_one_with_an_interval_does_not(cfg_tmp_with_events):
+    """The stage passes ``bootstrap_min_matches`` through: 3 matches a team is below 5, not below 3."""
+    cfg = cfg_tmp_with_events
+    run_rq1(cfg)
+    svg = (fig_dir(cfg) / "9_281_1_technique.svg").read_text(encoding="utf-8")
+    assert "No interval shown: 3 matches with a corner (at least 5 needed)." in svg
+    assert "whiskers: 95% match-bootstrap interval" not in svg
+
+    param = cfg.params["bootstrap_min_matches"]
+    lowered = dataclasses.replace(
+        cfg, params={**cfg.params, "bootstrap_min_matches": dataclasses.replace(param, value=3)}
+    )
+    run_rq1(lowered)
+    svg = (fig_dir(lowered) / "9_281_1_technique.svg").read_text(encoding="utf-8")
+    assert "No interval shown" not in svg
+    assert "whiskers: 95% match-bootstrap interval" in svg
