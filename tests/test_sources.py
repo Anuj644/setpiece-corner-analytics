@@ -392,6 +392,7 @@ def test_write_catalogue_stores_the_slices_as_json_in_the_cache_of_the_pinned_re
     stored = json.loads(path.read_text(encoding="utf-8"))
     assert [Slice(**entry) for entry in stored] == slices
     assert all(entry["core"] is False and entry["expected_matches"] is None for entry in stored)
+    assert all(entry["tournament_matches"] is None for entry in stored)  # the overrides set it
     assert [p.name for p in path.parent.iterdir() if p.name.endswith(".tmp")] == []
 
 

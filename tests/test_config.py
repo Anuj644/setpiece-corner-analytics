@@ -20,6 +20,7 @@ def test_default_config_values():
         [(43, 106), (2, 27), (9, 281), (11, 90), (7, 235)]
     assert [s.has_360 for s in core] == [True, False, True, True, True]
     assert [s.expected_matches for s in core] == [None, 38, 34, 38, 38]
+    assert [s.tournament_matches for s in core] == [64, None, None, None, None]
     assert cfg.p("cap_sensitivity") == [10, 20, None]
     assert cfg.p("short_max_length") == 10
     assert cfg.p("cap_seconds") == 15
@@ -64,6 +65,57 @@ def test_invalid_slice_kind_rejected(tmp_path):
         load_config(p)
 
 
+WORLD_CUP_LINE = "kind: tournament, has_360: true, tournament_matches: 64}"
+PREMIER_LEAGUE_LINE = "kind: league, has_360: false, expected_matches: 38}"
+
+
+def test_default_yaml_world_cup_line_is_in_the_expected_form():
+    text = CFG.read_text(encoding="utf-8")
+    assert text.count(WORLD_CUP_LINE) == 1 and text.count(PREMIER_LEAGUE_LINE) == 1
+
+
+def test_a_tournament_slice_without_a_total_has_none(config_copy):
+    path = config_copy(enabled=False)
+    text = path.read_text(encoding="utf-8")
+    assert text.count(WORLD_CUP_LINE) == 1
+    path.write_text(text.replace(", tournament_matches: 64}", "}", 1), encoding="utf-8")
+    assert load_config(path).slices[0].tournament_matches is None
+
+
+@pytest.mark.parametrize(
+    "old, new, message",
+    [
+        pytest.param(
+            PREMIER_LEAGUE_LINE,
+            "kind: league, has_360: false, expected_matches: 38, tournament_matches: 380}",
+            "tournament_matches 380 .*only a tournament",
+            id="on-a-league",
+        ),
+        *[
+            pytest.param(
+                WORLD_CUP_LINE,
+                WORLD_CUP_LINE.replace("64", written),
+                f"tournament_matches {shown}; expected a positive integer or null",
+                id=name,
+            )
+            for written, shown, name in [
+                ("0", "0", "zero"),
+                ("-64", "-64", "negative"),
+                ('"64"', "'64'", "text"),
+                ("true", "True", "bool"),
+            ]
+        ],
+    ],
+)
+def test_a_bad_tournament_total_in_default_yaml_is_a_config_error(config_copy, old, new, message):
+    path = config_copy(enabled=False)
+    text = path.read_text(encoding="utf-8")
+    assert text.count(old) == 1
+    path.write_text(text.replace(old, new), encoding="utf-8")
+    with pytest.raises(ConfigError, match=message):
+        load_config(path)
+
+
 def test_duplicate_yaml_key_rejected(tmp_path):
     (tmp_path / "configs").mkdir()
     p = tmp_path / "configs" / "dup.yaml"
@@ -100,6 +152,30 @@ def test_expansion_keeps_core_first_and_does_not_duplicate(cfg_expanded):
 def test_overrides_set_kind_and_expected_matches(cfg_expanded):
     s = {(x.competition_id, x.season_id): x for x in cfg_expanded.slices}
     assert s[(55, 43)].kind == "tournament" and s[(12, 27)].expected_matches == 38
+    # no tournament_matches in the overrides: null
+    assert s[(55, 43)].tournament_matches is None and s[(12, 27)].tournament_matches is None
+
+
+def test_overrides_set_tournament_matches(expansion_cfg, overrides_doc, catalogue_entries):
+    overrides_doc["55/43"]["tournament_matches"] = 51
+    cfg = expand_slices(expansion_cfg(overrides_doc, catalogue=catalogue_entries))
+    s = {(x.competition_id, x.season_id): x for x in cfg.slices}
+    assert (s[(55, 43)].kind, s[(55, 43)].tournament_matches) == ("tournament", 51)
+    assert s[(12, 27)].tournament_matches is None
+
+
+def test_an_override_without_tournament_matches_resets_a_catalogue_value(
+    expansion_cfg, catalogue_entries
+):
+    catalogue_entries[2]["tournament_matches"] = 51  # a hand-edited catalogue.json
+    cfg = expand_slices(expansion_cfg(catalogue=catalogue_entries))
+    assert {s.name: s.tournament_matches for s in cfg.slices}["UEFA Euro 2020"] is None
+
+
+def test_a_league_override_may_write_tournament_matches_as_null(expansion_cfg, catalogue_entries):
+    text = '"12/27": {kind: league, expected_matches: 38, tournament_matches: null}\n'
+    cfg = expand_slices(expansion_cfg(overrides_text=text, catalogue=catalogue_entries))
+    assert {s.name: s.tournament_matches for s in cfg.slices}["Serie A 2015/2016"] is None
 
 
 def test_discovered_slices_follow_the_core_ones_with_core_false(cfg_expanded):
@@ -258,6 +334,31 @@ def test_an_absolute_overrides_path_stays_absolute(enabled_config_path, tmp_path
         pytest.param(
             '"12/27": {kind: league, expected_matches: true}\n', "expected_matches", id="bool-count"
         ),
+        pytest.param(
+            '"12/27": {kind: league, expected_matches: 38, tournament_matches: 380}\n',
+            "tournament_matches 380 .*only a tournament",
+            id="tournament-total-on-a-league",
+        ),
+        pytest.param(
+            '"55/43": {kind: tournament, expected_matches: null, tournament_matches: 0}\n',
+            "tournament_matches 0; expected a positive integer or null",
+            id="zero-tournament-total",
+        ),
+        pytest.param(
+            '"55/43": {kind: tournament, expected_matches: null, tournament_matches: -51}\n',
+            "tournament_matches -51; expected a positive integer or null",
+            id="negative-tournament-total",
+        ),
+        pytest.param(
+            '"55/43": {kind: tournament, expected_matches: null, tournament_matches: "51"}\n',
+            "tournament_matches '51'; expected a positive integer or null",
+            id="text-tournament-total",
+        ),
+        pytest.param(
+            '"55/43": {kind: tournament, expected_matches: null, tournament_matches: true}\n',
+            "tournament_matches True; expected a positive integer or null",
+            id="bool-tournament-total",
+        ),
         pytest.param('"12/27": {kind: league, extra: 1}\n', "extra", id="unknown-field"),
         pytest.param(
             '"12/27": {kind: league}\n"012/27": {kind: league}\n', "012/27", id="same-slice-twice"
@@ -336,6 +437,16 @@ def test_different_overrides_never_share_a_hash(expansion_cfg, catalogue_entries
     assert expansion_cfg(other, catalogue=catalogue_entries).config_hash() != a
 
 
+def test_a_tournament_total_in_the_overrides_changes_the_hash(
+    expansion_cfg, catalogue_entries, overrides_doc
+):
+    a = expansion_cfg(overrides_doc, catalogue=catalogue_entries).config_hash()
+    overrides_doc["55/43"]["tournament_matches"] = 51
+    b = expansion_cfg(overrides_doc, catalogue=catalogue_entries).config_hash()
+    overrides_doc["55/43"]["tournament_matches"] = 52
+    assert len({a, b, expansion_cfg(overrides_doc, catalogue=catalogue_entries).config_hash()}) == 3
+
+
 def test_different_catalogues_never_share_a_hash(expansion_cfg, catalogue_entries):
     a = expansion_cfg(catalogue=catalogue_entries).config_hash()
     assert expansion_cfg(catalogue=catalogue_entries[:2]).config_hash() != a
@@ -353,10 +464,16 @@ def test_the_real_overrides_file_has_80_well_formed_entries():
     assert len(entries) == 80
     for key, entry in entries.items():
         assert isinstance(key, str) and re.fullmatch(r"[0-9]+/[0-9]+", key), key
-        assert set(entry) == {"kind", "expected_matches"}, key
         assert entry["kind"] in KINDS, key
+        # tournament_matches is optional, and only a tournament may carry it
+        allowed = {"kind", "expected_matches"}
+        if entry["kind"] == "tournament":
+            allowed.add("tournament_matches")
+        assert {"kind", "expected_matches"} <= set(entry) <= allowed, key
         expected = entry["expected_matches"]
         assert expected is None or (type(expected) is int and expected > 0), key
+        total = entry.get("tournament_matches")
+        assert total is None or (type(total) is int and total > 0), key
 
 
 def test_the_real_overrides_file_passes_the_loader_validation(expansion_cfg):

@@ -309,7 +309,7 @@ def test_fetch_downloads_every_file_and_saves_the_manifest(
     cfg = cfg_tmp_one_slice
     counts = run_fetch(cfg, Fetcher(cfg, fake_session_with_fixtures))
     assert counts == {"43/106": {"matches": 1, "events_files": 1, "three_sixty_files": 1,
-                                 "three_sixty_404": 0}}  # fmt: skip
+                                 "three_sixty_404": 0, "three_sixty_invalid": 0}}  # fmt: skip
     assert all(type(value) is int for value in counts["43/106"].values())
 
     cache = cfg.raw_dir / cfg.sha
@@ -332,7 +332,7 @@ def test_fetch_counts_a_missing_three_sixty_file_and_remembers_the_404(
     fake_session_with_fixtures.add_404("three-sixty/1.json")
     counts = run_fetch(cfg, Fetcher(cfg, fake_session_with_fixtures))
     assert counts["43/106"] == {"matches": 1, "events_files": 1, "three_sixty_files": 0,
-                                "three_sixty_404": 1}  # fmt: skip
+                                "three_sixty_404": 1, "three_sixty_invalid": 0}  # fmt: skip
     cache = cfg.raw_dir / cfg.sha
     assert (cache / "three-sixty" / "1.json.404").is_file()
     saved = json.loads((cache / "download_manifest.json").read_text(encoding="utf-8"))
@@ -343,7 +343,7 @@ def test_fetch_of_a_slice_without_360_data_never_asks_for_it(cfg_tmp, fake_sessi
     cfg = with_slices(cfg_tmp, dataclasses.replace(WORLD_CUP, has_360=False))
     counts = run_fetch(cfg, Fetcher(cfg, fake_session_with_fixtures))
     assert counts["43/106"] == {"matches": 1, "events_files": 1, "three_sixty_files": 0,
-                                "three_sixty_404": 0}  # fmt: skip
+                                "three_sixty_404": 0, "three_sixty_invalid": 0}  # fmt: skip
     assert requested(fake_session_with_fixtures) == ["matches/43/106.json", "events/1.json"]
 
 
@@ -463,9 +463,9 @@ def test_a_pending_fetch_discovers_the_catalogue_and_fetches_the_expanded_list(
     counts = run_fetch(cfg, Fetcher(cfg, session))
     assert list(counts) == ["43/106", "12/27", "55/43"]
     assert counts["12/27"] == {"matches": 1, "events_files": 1, "three_sixty_files": 0,
-                               "three_sixty_404": 0}  # fmt: skip
+                               "three_sixty_404": 0, "three_sixty_invalid": 0}  # fmt: skip
     assert counts["55/43"] == {"matches": 1, "events_files": 1, "three_sixty_files": 0,
-                               "three_sixty_404": 1}  # has_360 came from the catalogue
+                               "three_sixty_404": 1, "three_sixty_invalid": 0}  # has_360 from the catalogue
     assert {"events/2.json", "events/3.json", "three-sixty/3.json"} <= set(requested(session))
     assert "three-sixty/2.json" not in requested(session)
 
@@ -562,3 +562,49 @@ def test_ingest_runs_once_the_catalogue_is_built(pending_cfg, served_catalogue):
     counts = run_ingest(built, Fetcher(built, NoNetwork()))
     assert list(counts) == ["43/106", "12/27", "55/43"]
     assert list_partitions("events", built) == [(12, 27), (43, 106), (55, 43)]
+
+
+# --- a 360 file that is corrupt at the pinned revision (listed in invalid_360_matches) ---------
+
+
+def with_invalid_360(cfg, *match_ids):
+    """``cfg`` with ``invalid_360_matches`` set to ``match_ids``."""
+    param = cfg.params["invalid_360_matches"]
+    return dataclasses.replace(
+        cfg, params={**cfg.params, "invalid_360_matches": dataclasses.replace(param, value=list(match_ids))}
+    )
+
+
+def test_fetch_never_downloads_a_listed_invalid_three_sixty_file_and_counts_it(
+    cfg_tmp_one_slice, fake_session_with_fixtures
+):
+    cfg = with_invalid_360(cfg_tmp_one_slice, 1)
+    fake_session_with_fixtures.files["three-sixty/1.json"] = b'[{"a": 1\x00\x00\x00'
+    counts = run_fetch(cfg, Fetcher(cfg, fake_session_with_fixtures))
+    assert counts["43/106"] == {"matches": 1, "events_files": 1, "three_sixty_files": 0,
+                                "three_sixty_404": 0, "three_sixty_invalid": 1}  # fmt: skip
+    assert "three-sixty/1.json" not in requested(fake_session_with_fixtures)
+    assert not list((cfg.raw_dir / cfg.sha).glob("three-sixty/*"))
+
+
+def test_ingest_gives_a_listed_invalid_match_no_frames_but_keeps_its_events(
+    cfg_tmp_one_slice, fake_session_with_fixtures
+):
+    cfg = with_invalid_360(cfg_tmp_one_slice, 1)
+    fake_session_with_fixtures.files["three-sixty/1.json"] = b'[{"a": 1\x00\x00\x00'
+    run_ingest(cfg, Fetcher(cfg, fake_session_with_fixtures))
+    assert read_table("events", cfg)["match_id"].eq(1).any()
+    assert read_table("corner_360", cfg).empty
+
+
+def test_an_unlisted_invalid_three_sixty_file_still_stops_the_fetch(
+    cfg_tmp_one_slice, fake_session_with_fixtures
+):
+    cfg = with_invalid_360(cfg_tmp_one_slice, 2)  # another match is listed, not this one
+    fake_session_with_fixtures.files["three-sixty/1.json"] = b'[{"a": 1\x00\x00\x00'
+    with pytest.raises(json.JSONDecodeError):
+        run_fetch(cfg, Fetcher(cfg, fake_session_with_fixtures))
+
+
+def test_the_real_config_lists_the_corrupt_women_s_euro_2022_file(cfg):
+    assert cfg.p("invalid_360_matches") == [3845506]

@@ -8,6 +8,8 @@ A missing file (``NotFound``) is handled like this:
 
 * events file: the run aborts, since the pinned revision should never lack one;
 * three-sixty file of a 360 slice: the match has no frames (``build_corner_360`` gets ``None``);
+* a match listed in ``invalid_360_matches`` (its 360 file is corrupt at the pinned revision):
+  the same, and its 360 file is never downloaded;
 * a slice without 360 data never asks for three-sixty files.
 
 Nothing else is treated as missing: ``FetchError`` (a download that kept failing) and
@@ -57,7 +59,7 @@ def _load_match(
         raise NotFound(
             f"match {match_id} of slice {_key(slice)} ({slice.name}) has no events file: {exc}"
         ) from exc
-    if not slice.has_360:
+    if not slice.has_360 or _invalid_360(fetcher, match_id):
         return raw_events, None
     try:
         return raw_events, fetcher.get_json(f"three-sixty/{match_id}.json")
@@ -65,10 +67,22 @@ def _load_match(
         return raw_events, None
 
 
-def _cache_match(fetcher: Fetcher, slice: Slice, match_id: int) -> bool | None:
-    """Fill the cache for one match; True/False: its 360 file was/was not there, None: not asked."""
+def _invalid_360(fetcher: Fetcher, match_id: int) -> bool:
+    """True when the match's 360 file is listed as corrupt at the pinned revision."""
+    return int(match_id) in {int(m) for m in fetcher.cfg.p("invalid_360_matches")}
+
+
+def _cache_match(fetcher: Fetcher, slice: Slice, match_id: int) -> str | None:
+    """Fill the cache for one match; the state of its 360 file, or None for a slice without 360.
+
+    ``"found"``, ``"404"`` (missing at the pinned revision) or ``"invalid"`` (listed corrupt).
+    """
     _, frames = _load_match(fetcher, slice, match_id)
-    return None if not slice.has_360 else frames is not None
+    if not slice.has_360:
+        return None
+    if frames is not None:
+        return "found"
+    return "invalid" if _invalid_360(fetcher, match_id) else "404"
 
 
 def _require_slices(cfg: Config) -> None:
@@ -83,7 +97,7 @@ def run_fetch(cfg: Config, fetcher: Fetcher | None = None) -> dict:
     While the catalogue is pending (corpus expansion on, no ``catalogue.json`` yet) it first
     discovers the catalogue, writes ``catalogue.json`` and fetches the expanded slice list; the
     config passed in is not modified. Returns
-    ``{"c/s": {matches, events_files, three_sixty_files, three_sixty_404}}``.
+    ``{"c/s": {matches, events_files, three_sixty_files, three_sixty_404, three_sixty_invalid}}``.
     ``ValueError`` if the config has no slices.
     """
     _require_slices(cfg)
@@ -98,8 +112,9 @@ def run_fetch(cfg: Config, fetcher: Fetcher | None = None) -> dict:
         counts[_key(slice)] = {
             "matches": len(matches),
             "events_files": len(matches),
-            "three_sixty_files": found_360.count(True),
-            "three_sixty_404": found_360.count(False),
+            "three_sixty_files": found_360.count("found"),
+            "three_sixty_404": found_360.count("404"),
+            "three_sixty_invalid": found_360.count("invalid"),
         }
     fetcher.save_manifest()
     write_manifest("fetch", cfg, counts)

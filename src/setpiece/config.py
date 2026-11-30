@@ -21,7 +21,7 @@ REQUIRED_KEYS = ("source", "paths", "seed", "slices", "params", "dossier")
 EXPANSION_PARAM = "corpus_expansion"
 CATALOGUE_NAME = "catalogue.json"
 CATALOGUE_PENDING_MESSAGE = "catalogue not built; run fetch first"
-OVERRIDE_FIELDS = ("kind", "expected_matches")
+OVERRIDE_FIELDS = ("kind", "expected_matches", "tournament_matches")  # the last is optional
 _OVERRIDE_KEY = re.compile(r"[0-9]+/[0-9]+")  # "<competition_id>/<season_id>"
 
 
@@ -54,6 +54,8 @@ class Slice:
     has_360: bool
     expected_matches: int | None = None
     core: bool = True
+    # Tournaments only: the number of matches in the whole tournament, None while unknown.
+    tournament_matches: int | None = None
 
 
 @dataclass
@@ -115,6 +117,22 @@ def _require_kind(label: str, kind: Any) -> None:
         raise ConfigError(f"{label} has unknown kind {kind!r}; expected one of {KINDS}")
 
 
+def _require_count(label: str, name: str, value: Any) -> None:
+    """``ConfigError`` unless ``value`` is a positive integer or None (YAML null)."""
+    if value is not None and (type(value) is not int or value <= 0):
+        raise ConfigError(f"{label} has {name} {value!r}; expected a positive integer or null")
+
+
+def _require_tournament_matches(label: str, kind: str, value: Any) -> None:
+    """``ConfigError`` unless ``value`` is null, or a positive integer on a tournament."""
+    _require_count(label, "tournament_matches", value)
+    if value is not None and kind != "tournament":
+        raise ConfigError(
+            f"{label} has tournament_matches {value!r} on kind {kind!r}; only a tournament has a"
+            " total match count"
+        )
+
+
 def load_config(path: str | Path) -> Config:
     """Read the YAML at ``path``; ``root`` is the parent of its ``configs/`` directory.
 
@@ -146,7 +164,9 @@ def load_config(path: str | Path) -> Config:
         params[name] = Param(entry["value"], status, entry.get("note", ""))
 
     for entry in doc["slices"]:
-        _require_kind(f"slice {entry.get('name')!r}", entry.get("kind"))
+        label = f"slice {entry.get('name')!r}"
+        _require_kind(label, entry.get("kind"))
+        _require_tournament_matches(label, entry["kind"], entry.get("tournament_matches"))
 
     paths = doc["paths"]
     cfg = Config(
@@ -242,7 +262,8 @@ def _read_overrides(path: Path) -> dict:
 
 
 def _parse_overrides(path: Path, doc: dict) -> dict[tuple[int, int], dict[str, Any]]:
-    """Validate the overrides; return ``(competition_id, season_id) -> {kind, expected_matches}``."""
+    """Validate the overrides; return ``(competition_id, season_id) -> {kind, expected_matches,
+    tournament_matches}``, with None for a ``tournament_matches`` the entry leaves out."""
     parsed: dict[tuple[int, int], dict[str, Any]] = {}
     for key, entry in doc.items():
         if not isinstance(key, str) or not _OVERRIDE_KEY.fullmatch(key):
@@ -257,15 +278,17 @@ def _parse_overrides(path: Path, doc: dict) -> dict[tuple[int, int], dict[str, A
             raise ConfigError(f"{path}: {label} has unknown field(s) {unknown}")
         _require_kind(f"{path}: {label}", entry.get("kind"))
         expected = entry.get("expected_matches")
-        if expected is not None and (type(expected) is not int or expected <= 0):
-            raise ConfigError(
-                f"{path}: {label} has expected_matches {expected!r}; expected a positive integer"
-                " or null"
-            )
+        _require_count(f"{path}: {label}", "expected_matches", expected)
+        total = entry.get("tournament_matches")
+        _require_tournament_matches(f"{path}: {label}", entry["kind"], total)
         competition_id, season_id = (int(part) for part in key.split("/"))
         if (competition_id, season_id) in parsed:
             raise ConfigError(f"{path}: {label} repeats another key for the same slice")
-        parsed[(competition_id, season_id)] = {"kind": entry["kind"], "expected_matches": expected}
+        parsed[(competition_id, season_id)] = {
+            "kind": entry["kind"],
+            "expected_matches": expected,
+            "tournament_matches": total,
+        }
     return parsed
 
 

@@ -187,7 +187,8 @@ def discover_slices(fetcher: Fetcher) -> list[Slice]:
 
     ``name`` is ``"<competition_name> <season_name>"``; ``has_360`` is true if any match of the
     entry's match list has ``match_status_360 == "available"``. Every slice is ``kind="league"``,
-    ``expected_matches=None`` and ``core=False``: the overrides file refines that at config load.
+    ``expected_matches=None``, ``tournament_matches=None`` and ``core=False``: the overrides file
+    refines that at config load.
     Reads each entry's ``matches/<c>/<s>.json`` through the fetcher (so it is cached).
     """
     slices = []
@@ -203,6 +204,7 @@ def discover_slices(fetcher: Fetcher) -> list[Slice]:
                 has_360=any(m.get("match_status_360") == "available" for m in matches),
                 expected_matches=None,
                 core=False,
+                tournament_matches=None,
             )
         )
     return slices

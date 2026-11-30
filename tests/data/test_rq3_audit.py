@@ -23,7 +23,9 @@ def rq3_audit_data():
 @pytest.mark.data
 def test_world_cup_snapshot_and_visibility_counts(rq3_audit_data):
     cfg, _, corners, main, _ = rq3_audit_data
-    table = coverage_audit(corners, main, cfg).query("competition_id == 43").set_index("delivery")
+    # World Cup 2022 only: the expanded corpus holds eight World Cup slices.
+    audit = coverage_audit(corners, main, cfg)
+    table = audit.query("competition_id == 43 and season_id == 106").set_index("delivery")
     columns = ["corners", "frames", "frames_meeting_player_count", "frames_showing_all_zones"]
     assert tuple(table.loc["all", columns]) == (569, 300, 286, 140)
     assert tuple(table.loc["short_proxy", ["corners", "frames"]]) == (41, 13)
