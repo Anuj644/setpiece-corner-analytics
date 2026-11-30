@@ -37,32 +37,59 @@ def plot_endpoints(rq1_team: pd.DataFrame, ax, title: str, cfg: Config) -> None:
     ax.set_title(title, fontsize=8)
 
 
+def _withheld_notice(data: pd.DataFrame, min_matches: int | None) -> str:
+    """Why the bars of this team-season have no interval, with the match count if it is known."""
+    counts = data["n_matches"].dropna().unique() if "n_matches" in data.columns else []
+    if len(counts) != 1:
+        return "No interval shown: too few matches with a corner."
+    n = int(counts[0])
+    noun = "match" if n == 1 else "matches"
+    needed = f" (at least {min_matches} needed)" if min_matches is not None else ""
+    return f"No interval shown: {n} {noun} with a corner{needed}."
+
+
 def plot_attribute_bars(
     summary_team: pd.DataFrame,
     attribute: str,
     title: str,
+    min_matches: int | None = None,
 ):
     """Horizontal bar chart of category shares (%) for one attribute.
 
     Each bar carries its ``n/denominator`` label and a whisker for the 95% match-bootstrap interval
     (``ci_lo`` to ``ci_hi``). The whisker is a plain segment, not an error bar: a percentile
     interval need not contain the point estimate, and it is drawn as computed.
+
+    A team-season with fewer than ``bootstrap_min_matches`` matches with a corner has no interval
+    (the summary holds NaN). The chart then draws no whiskers, does not mention them, and says
+    under the bars why there is none, with the number of matches and ``min_matches`` if given.
     """
     data = summary_team[summary_team["attribute"] == attribute].sort_values("pct", ascending=True)
     positions = np.arange(len(data))
+    has_interval = bool(data["ci_lo"].notna().any())
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.barh(positions, data["pct"].astype(float), color="steelblue")
-    ax.hlines(positions, data["ci_lo"].astype(float), data["ci_hi"].astype(float),
-              color="black", linewidth=1.2, zorder=3)  # fmt: skip
-    ax.plot(data["ci_lo"].astype(float), positions, "|", color="black", zorder=3)
-    ax.plot(data["ci_hi"].astype(float), positions, "|", color="black", zorder=3)
+    if has_interval:
+        ax.hlines(positions, data["ci_lo"].astype(float), data["ci_hi"].astype(float),
+                  color="black", linewidth=1.2, zorder=3)  # fmt: skip
+        ax.plot(data["ci_lo"].astype(float), positions, "|", color="black", zorder=3)
+        ax.plot(data["ci_hi"].astype(float), positions, "|", color="black", zorder=3)
     for y, (_, row) in zip(positions, data.iterrows(), strict=True):
         x = max((v for v in (row["pct"], row["ci_hi"]) if pd.notna(v)), default=0.0)
         ax.text(x, y, f"  {row['n']}/{row['denominator']}", va="center", fontsize=7)
     ax.set_yticks(positions, data["category"].astype(str))
-    ax.set_xlabel("Share of corners (%); whiskers: 95% match-bootstrap interval")
+    ax.set_xlabel(
+        "Share of corners (%); whiskers: 95% match-bootstrap interval"
+        if has_interval
+        else "Share of corners (%)"
+    )
     ax.set_title(title, fontsize=8)
-    fig.tight_layout()
+    if not has_interval and len(data):
+        fig.text(0.5, 0.01, _withheld_notice(data, min_matches), ha="center", fontsize=7,
+                 color="firebrick")  # fmt: skip
+        fig.tight_layout(rect=(0, 0.05, 1, 1))
+    else:
+        fig.tight_layout()
     return fig
 
 def save_team_figures(
@@ -96,7 +123,8 @@ def save_team_figures(
     plt.close(fig)
 
     for attribute in ATTRIBUTES:
-        fig = plot_attribute_bars(summary_team, attribute, f"{title}\n{attribute}")
+        fig = plot_attribute_bars(summary_team, attribute, f"{title}\n{attribute}",
+                                  cfg.p("bootstrap_min_matches"))
         written.append(out_dir / f"{stem}_{attribute}.svg")
         fig.savefig(written[-1])
         plt.close(fig)
