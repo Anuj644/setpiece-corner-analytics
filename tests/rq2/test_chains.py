@@ -474,6 +474,36 @@ def test_the_same_actions_by_the_attacking_team_change_nothing(name):
     assert r.opponent_action_count == 0
 
 
+@pytest.mark.parametrize("name", list(CONTROLLED))
+def test_without_defending_control_a_controlled_action_leaves_the_chain_running(name):
+    # option B (2026-12-01): the shot chains run on through the defence's controlled action
+    r = build_chain(with_after(CONTROLLED[name]), 0, CAP, RS, defending_control=False)
+    assert (r.end_reason, r.included_event_ids, r.shot_count, r.lost_possession) == (
+        "period_end", ["a", "x", "s"], 1, False), name
+    assert r.opponent_action_count == 1
+
+
+def test_without_defending_control_a_goal_after_a_brief_defensive_carry_counts():
+    # corner, the defence carries the ball inside the corner's possession, the attackers score at 5 s
+    ev = tl(corner(t=0, id="c"), ev_(t=2, type="Carry", team=20, id="dc"),
+            ev_(t=3, type="Dispossessed", team=20, id="dd"), ev_(t=5, type="Shot", shot_outcome="Goal", id="g"),
+            ev_(t=30, type="Pass", pass_type="Kick Off", team=20, poss=6, poss_team=20))
+    with_r1 = build_chain(ev, 0, CAP, RS)
+    assert (with_r1.end_reason, with_r1.goal, with_r1.shot_count, with_r1.lost_possession) == (
+        "defending_control", False, 0, True)
+    without = build_chain(ev, 0, CAP, RS, defending_control=False)
+    assert (without.end_reason, without.goal, without.shot_count, without.lost_possession) == (
+        "goal", True, 1, False)
+    assert without.included_event_ids == ["dc", "dd", "g"] and without.goal_event_id == "g"
+
+
+def test_without_defending_control_a_possession_change_still_ends_the_chain():
+    ev = tl(corner(t=0, id="c"), ev_(t=2, type="Pass", id="a"),
+            ev_(t=4, type="Pass", team=20, poss=6, poss_team=20, id="p"), ev_(t=6, type="Half End"))
+    r = build_chain(ev, 0, CAP, RS, defending_control=False)
+    assert (r.end_reason, r.included_event_ids, r.lost_possession) == ("possession_change", ["a"], True)
+
+
 def test_a_dispossessed_and_won_tackle_pair_ends_at_the_dispossessed():
     # StatsBomb logs the attacker's Dispossessed first, the defender's won tackle at the same moment
     tackle = {"duel": {"type": {"name": "Tackle"}, "outcome": {"name": "Won"}}}

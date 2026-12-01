@@ -10,10 +10,17 @@ chain, and a chain cut by the 15 s cap does not lose the loss or restart that en
 ``cap_sensitivity`` entry gives one more table (``rq2_outcomes_cap10``, ``rq2_outcomes_cap20``,
 ``rq2_outcomes_nocap`` for the default config, ``null`` meaning no cap), and these are pure
 single-cap chains: every column comes from that one cap. All of them are written under
-``derived/``. The chain at ``possession_cap_seconds`` is the variant of the same cap when there is
-one (the ``nocap`` table by default, the main chain itself when it equals ``cap_seconds``, which
-leaves the main table a pure ``cap_seconds`` table); otherwise it is built once more per slice and
-never written.
+``derived/``.
+
+R1 (the defending team's first controlled action, ``defending_control``) always ends the chain at
+``possession_cap_seconds``. ``defending_control_ends_shot_chain`` says whether it also ends the
+main chain and the variants; it is false (option B, decision of 2026-12-01 after the G3 spot
+check), so shots, goals, the end point and ``end_reason`` run on through a brief defensive touch
+of the ball and the possession chain is built once more per slice and never written. With it true,
+the chain at ``possession_cap_seconds`` is the variant of the same cap when there is one (the
+``nocap`` table by default, the main chain itself when it equals ``cap_seconds``, which leaves the
+main table a pure ``cap_seconds`` table); otherwise it is built once more per slice and never
+written.
 
 A chain never crosses a match, so ``events`` is read one configured slice at a time and the outcomes
 of the slices are stacked afterwards. Every table is rebuilt whole from the configured slices.
@@ -91,8 +98,10 @@ def run_rq2(cfg: Config) -> dict[str, dict[str, int]]:
 
     The main table is the ``cap_seconds`` chain with ``lost_possession``, ``restart_team`` and
     ``restart_type`` taken from the ``possession_cap_seconds`` chain (``with_possession_from``);
-    the variants are single-cap chains. ``rq2_end_reasons`` is computed from the ``cap_seconds``
-    chain before that swap, the other summaries from the main table (see the module docstring).
+    the variants are single-cap chains. R1 ends the possession chain, and the others only when
+    ``defending_control_ends_shot_chain`` is true. ``rq2_end_reasons`` is computed from the
+    ``cap_seconds`` chain before that swap, the other summaries from the main table (see the
+    module docstring).
 
     Returns ``{table: {corners, complete, shots, goals}}`` of the outcome tables. The ``rq2``
     manifest holds those counts, under ``slice_corners`` the number of corners of each slice
@@ -121,16 +130,26 @@ def run_rq2(cfg: Config) -> dict[str, dict[str, int]]:
     restarts = restarts_from(cfg)
     variants = _variants(cfg)
     possession_cap = cfg.p("possession_cap_seconds")
-    # the variant built at that cap anyway, the main chain first; None: one more build per slice
-    possession_variant = next((n for n, cap in variants.items() if cap == possession_cap), None)
+    # R1 always ends the possession chain; the shot chains (main and variants) only if this says so
+    shot_r1 = cfg.p("defending_control_ends_shot_chain")
+    # the variant built at that cap anyway, the main chain first, if it was built with R1 too;
+    # None: one more build per slice
+    possession_variant = (
+        next((n for n, cap in variants.items() if cap == possession_cap), None) if shot_r1 else None
+    )
     pieces: dict[str, list[pd.DataFrame]] = {name: [] for name in variants}
     capped_pieces: list[pd.DataFrame] = []  # the main table before the swap, for rq2_end_reasons
     slice_corners: dict[str, int] = {}
     for slice in cfg.slices:
         events = read_table("events", cfg, [(slice.competition_id, slice.season_id)])
-        built = {name: build_rq2_outcomes(events, cap, restarts) for name, cap in variants.items()}
+        built = {
+            name: build_rq2_outcomes(events, cap, restarts, defending_control=shot_r1)
+            for name, cap in variants.items()
+        }
         if possession_variant is None:
-            possession = build_rq2_outcomes(events, possession_cap, restarts)
+            possession = build_rq2_outcomes(
+                events, possession_cap, restarts, defending_control=True
+            )
         else:
             possession = built[possession_variant]
         capped = built[MAIN_TABLE]

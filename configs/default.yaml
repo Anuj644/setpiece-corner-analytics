@@ -90,6 +90,10 @@ params:
     value: null
     status: locked
     note: "Team decision 2026-11-30 after G3: lost_possession, restart_team and restart_type of rq2_outcomes come from the chain with this cap (null = no cap); shots, goals, the end point and end_reason use cap_seconds."
+  defending_control_ends_shot_chain:
+    value: false
+    status: locked
+    note: "Decision by Shantanu 2026-12-01 after the G3 spot check (option B): R1, the defending team's first controlled action, ends only the possession chain (possession_cap_seconds). The chains for shots, goals, the end point and end_reason (cap_seconds and the cap_sensitivity variants) run on through it to a possession change, stoppage, restart, the cap or the period end, so a goal scored after the defence briefly had the ball counts. true = R1 ends every chain."
   restart_pass_types:
     value: ["Throw-in", "Goal Kick", "Free Kick", "Kick Off"]
     status: starting_choice
