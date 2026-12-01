@@ -64,7 +64,7 @@ params:
   short_max_length:
     value: 18
     status: locked
-    note: "Short-corner proxy: a ground pass with pass_length <= 18. Locked 2026-12-01 after two G2 review rounds: band 8-14 (60 corners, two labellers) 60/60 short, 0 in-box; band 14-25 (60 corners, AI image review) 46/60 short, 0 in-box below 18.9 units. Population data (7,227 ground passes, 80 slices): 0 in-box below 16.8 units, 0.5% at 16-18, 24% at 18-20. 14 and 20 are sensitivity checks."
+    note: "Short-corner proxy: a ground pass with pass_length <= 18. Locked 2026-12-01 after two G2 review rounds: band 8-14 (60 corners, two labellers) 60/60 short, 0 in-box; band 14-25 (60 corners, Anuj's labels in short_labels_anuj.csv) 46/60 short, 0 in-box below 18.9 units. Population data (7,227 ground passes, 80 slices): 0 in-box below 16.8 units, 0.5% at 16-18, 24% at 18-20. 14 and 20 are sensitivity checks."
   short_max_length_sensitivity:
     value: [14, 20]
     status: design_choice

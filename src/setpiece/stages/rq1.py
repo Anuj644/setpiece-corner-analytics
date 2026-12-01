@@ -12,6 +12,7 @@ import pandas as pd
 from setpiece.config import Config
 from setpiece.coverage import TEAM_SAMPLE_COLUMNS, TEAM_SAMPLE_DTYPES, team_sample_table
 from setpiece.io import list_partitions, read_table, write_manifest, write_table
+from setpiece.rq1.consistency import run_consistency
 from setpiece.rq1.corners import RQ1_CORNERS_COLUMNS, RQ1_CORNERS_DTYPES, build_rq1_corners
 from setpiece.rq1.figures import save_team_figures
 from setpiece.rq1.summaries import (
@@ -39,16 +40,20 @@ def _slices_without_events(cfg: Config) -> list[tuple[int, int]]:
     return [key for key in wanted if key not in have]
 
 
-def run_rq1(cfg: Config) -> dict:
+def run_rq1(cfg: Config, with_consistency: bool = False) -> dict:
     """Run the RQ1 stage and return its counts (also written to ``manifests/rq1.json``).
 
-    Writes ``derived/rq1_corners``, ``derived/rq1_summary`` and ``derived/team_samples``, and the
-    figures ``reports/figures/rq1/<comp>_<season>_<team_id>_<attribute>.svg`` (plus
-    ``_endpoints.svg``) for every team-season with corners. The stage is a full rebuild: it deletes
-    the old figures first, so a slice that left the config leaves none behind.
+    Writes ``derived/rq1_corners``, ``derived/rq1_summary``, ``derived/team_samples`` and
+    ``derived/rq1_short_sensitivity``, and the figures
+    ``reports/figures/rq1/<comp>_<season>_<team_id>_<attribute>.svg`` (plus ``_endpoints.svg``)
+    for every team-season with corners. The stage is a full rebuild: it deletes the old figures
+    first, so a slice that left the config leaves none behind.
 
     ``FileNotFoundError`` ("run ingest first") when a configured slice has no ``events``
     partition, rather than writing zero corners for it. A partition with no rows is fine.
+
+    With ``with_consistency`` it also writes ``derived/rq1_consistency`` (the optional delivery-
+    consistency permutation test).
     """
     missing = _slices_without_events(cfg)
     if missing:
@@ -93,6 +98,9 @@ def run_rq1(cfg: Config) -> dict:
     write_table(summary, "derived/rq1_summary", cfg, None)
     short = _stack(short_parts, SHORT_SENSITIVITY_COLUMNS, SHORT_SENSITIVITY_DTYPES)
     write_table(short, "derived/rq1_short_sensitivity", cfg, None)
+    if with_consistency:
+        consistency = run_consistency(corners, samples, cfg)
+        write_table(consistency, "derived/rq1_consistency", cfg, None)
 
     counts = {
         "events": sum(s["events"] for s in per_slice.values()),
@@ -103,5 +111,7 @@ def run_rq1(cfg: Config) -> dict:
         "short_sensitivity_rows": len(short),
         "slices": per_slice,
     }
+    if with_consistency:
+        counts["consistency_rows"] = len(consistency)
     write_manifest("rq1", cfg, counts)
     return counts

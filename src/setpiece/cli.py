@@ -1,6 +1,7 @@
 """Command-line entry point: one subcommand per pipeline stage."""
 
 import argparse
+import functools
 import sys
 from pathlib import Path
 
@@ -85,6 +86,12 @@ def build_parser() -> argparse.ArgumentParser:
         )
         if stage == "review-export":
             sub.add_argument("target", choices=REVIEW_TARGETS, help="whose review material")
+        if stage == "rq1":
+            sub.add_argument(
+                "--with-consistency",
+                action="store_true",
+                help="also run the optional delivery-consistency permutation test",
+            )
     return parser
 
 
@@ -94,6 +101,8 @@ def main(argv: list[str] | None = None) -> int:
         name, run = f"review-export {args.target}", REVIEW_RUNNERS.get(args.target)
     else:
         name, run = args.stage, RUNNERS.get(args.stage)
+        if args.stage == "rq1" and args.with_consistency:
+            run = functools.partial(run_rq1, with_consistency=True)
     if run is None:  # nothing to run, so the config is not read either
         print(f"stage '{name}' not implemented yet", file=sys.stderr)
         return 2
