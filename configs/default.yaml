@@ -80,8 +80,8 @@ params:
 
   cap_seconds:
     value: 15
-    status: starting_choice
-    note: "Our own analysis limit on live play after the corner; 10 s, 20 s and no-cap variants are reported, plus the G3 review."
+    status: locked
+    note: "Our own analysis limit on live play after the corner, for shots, goals, the end point and end_reason; 10 s, 20 s and no-cap variants are reported. Locked 2026-12-01 after G3 (team decision 2026-11-30): against the confirmed consensus of 80 chains shots agree in 77 (0.9625) and goals in 80; possession lost is measured without a cap (possession_cap_seconds)."
   cap_sensitivity:
     value: [10, 20, null]
     status: design_choice

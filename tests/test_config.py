@@ -25,6 +25,7 @@ def test_default_config_values():
     assert cfg.p("short_max_length") == 18
     assert cfg.p("short_max_length_sensitivity") == [14, 20]
     assert cfg.p("cap_seconds") == 15
+    assert cfg.params["cap_seconds"].status == "locked"  # G3, Task 25 Step 6 (2026-12-01)
     assert cfg.p("possession_cap_seconds") is None  # YAML null: no cap
     assert cfg.params["possession_cap_seconds"].status == "locked"
     # G3 option B (2026-12-01): R1 ends the possession chain only, not the shot chains
