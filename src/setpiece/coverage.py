@@ -1,8 +1,11 @@
 """Sample labels and team-season sample tables (Task 11).
 
 ``sample_label`` produces a human-readable string that describes how much of a
-team's season is covered by the corpus slice.  It reads ``expected_matches``
-from the slice config — never from counting distinct teams in the data.
+team's season is covered by the corpus slice.  It reads ``expected_matches`` (leagues)
+and ``tournament_matches`` (tournaments) from the slice config — never from counting
+distinct teams in the data.  A tournament is labelled full only when the slice holds at
+least as many distinct matches as the whole tournament has (spec 4.2: an incomplete
+sample is never presented as full).
 
 ``team_sample_table`` builds one row per (team-season) in the events table,
 counting each team's distinct matches and attaching the label.
@@ -19,8 +22,17 @@ def sample_label(
     matches_in_sample: int,
     kind: str,
     expected_matches: int | None,
+    *,
+    tournament_matches: int | None = None,
+    slice_matches: int | None = None,
 ) -> str:
     """Human-readable coverage label for one team-season.
+
+    League: ``"complete_season"``, ``"incomplete_season (k of n)"`` or
+    ``"season_length_unknown (k matches)"``.  Tournament: ``"full_tournament"`` when the slice
+    holds at least ``tournament_matches`` distinct matches, ``"partial_tournament (k matches)"``
+    when it holds fewer, ``"tournament_size_unknown (k matches)"`` when ``tournament_matches`` is
+    None.  ``k`` is ``matches_in_sample`` throughout.
 
     Parameters
     ----------
@@ -32,9 +44,22 @@ def sample_label(
         The number of fixtures a team plays in a full season of this league
         (from the slice config, **not** derived from the data).  ``None`` for
         tournaments and for leagues whose season length hasn't been verified.
+    tournament_matches:
+        Tournaments only: the number of matches in the whole tournament (from the slice config).
+        ``None`` while unknown.  Ignored for leagues.
+    slice_matches:
+        Tournaments only: the number of distinct matches the slice holds (all teams).  Required
+        when ``tournament_matches`` is set; ``ValueError`` if it is missing then.  Ignored for
+        leagues.
     """
     if kind == "tournament":
-        return "full_tournament"
+        if tournament_matches is None:
+            return f"tournament_size_unknown ({matches_in_sample} matches)"
+        if slice_matches is None:
+            raise ValueError("slice_matches is needed to tell a full tournament from a partial one")
+        if slice_matches >= tournament_matches:
+            return "full_tournament"
+        return f"partial_tournament ({matches_in_sample} matches)"
     # League
     if expected_matches is None:
         return f"season_length_unknown ({matches_in_sample} matches)"
@@ -70,9 +95,10 @@ def team_sample_table(
 
     ``matches_in_sample`` is the number of distinct match_ids in which a team appears as home or
     away (``home_team_id`` / ``away_team_id``, the match-context columns of the events table).
-    ``team_name`` is null for a team whose name no event carries. A slice of *events* that is not
-    in *slices* raises ``ValueError``: its season length is unknown, and guessing "league" would
-    publish a wrong label.
+    ``team_name`` is null for a team whose name no event carries. For a tournament, the slice's
+    distinct match count in *events* is compared with the slice's ``tournament_matches`` (see
+    ``sample_label``). A slice of *events* that is not in *slices* raises ``ValueError``: its
+    season length is unknown, and guessing "league" would publish a wrong label.
 
     Columns: competition_id, season_id, team_id, team_name, matches_in_sample, sample_label.
     """
@@ -104,11 +130,15 @@ def team_sample_table(
     } - set(slice_map)
     if unknown:
         raise ValueError(f"events from slices that are not in the config: {sorted(unknown)}")
+    per_slice = matches.groupby(_SLICE)["match_id"].nunique()
+    slice_matches = {(int(c), int(s)): int(n) for (c, s), n in per_slice.items()}
     table["sample_label"] = [
         sample_label(
             int(n),
             slice_map[int(c), int(s)].kind,
             slice_map[int(c), int(s)].expected_matches,
+            tournament_matches=slice_map[int(c), int(s)].tournament_matches,
+            slice_matches=slice_matches[int(c), int(s)],
         )
         for c, s, n in zip(table["competition_id"], table["season_id"], table["matches_in_sample"])
     ]

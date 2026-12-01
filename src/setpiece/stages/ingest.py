@@ -8,6 +8,8 @@ A missing file (``NotFound``) is handled like this:
 
 * events file: the run aborts, since the pinned revision should never lack one;
 * three-sixty file of a 360 slice: the match has no frames (``build_corner_360`` gets ``None``);
+* a match listed in ``invalid_360_matches`` (its 360 file is corrupt at the pinned revision):
+  the same, and its 360 file is never downloaded;
 * a slice without 360 data never asks for three-sixty files.
 
 Nothing else is treated as missing: ``FetchError`` (a download that kept failing) and
@@ -18,7 +20,7 @@ from dataclasses import asdict
 
 import pandas as pd
 
-from setpiece.config import Config, Slice
+from setpiece.config import CATALOGUE_PENDING_MESSAGE, Config, Slice, expand_slices
 from setpiece.ingest.events import EVENTS_DTYPES, build_events_frame
 from setpiece.ingest.frames import CORNER_360_DTYPES, build_corner_360
 from setpiece.io import (
@@ -27,7 +29,7 @@ from setpiece.io import (
     write_manifest,
     write_table,
 )
-from setpiece.sources import Fetcher, NotFound
+from setpiece.sources import Fetcher, NotFound, discover_slices, write_catalogue
 
 FRAME_STATS_DTYPES: dict[str, str] = {
     "match_id": "Int64",
@@ -57,7 +59,7 @@ def _load_match(
         raise NotFound(
             f"match {match_id} of slice {_key(slice)} ({slice.name}) has no events file: {exc}"
         ) from exc
-    if not slice.has_360:
+    if not slice.has_360 or _invalid_360(fetcher, match_id):
         return raw_events, None
     try:
         return raw_events, fetcher.get_json(f"three-sixty/{match_id}.json")
@@ -65,10 +67,22 @@ def _load_match(
         return raw_events, None
 
 
-def _cache_match(fetcher: Fetcher, slice: Slice, match_id: int) -> bool | None:
-    """Fill the cache for one match; True/False: its 360 file was/was not there, None: not asked."""
+def _invalid_360(fetcher: Fetcher, match_id: int) -> bool:
+    """True when the match's 360 file is listed as corrupt at the pinned revision."""
+    return int(match_id) in {int(m) for m in fetcher.cfg.p("invalid_360_matches")}
+
+
+def _cache_match(fetcher: Fetcher, slice: Slice, match_id: int) -> str | None:
+    """Fill the cache for one match; the state of its 360 file, or None for a slice without 360.
+
+    ``"found"``, ``"404"`` (missing at the pinned revision) or ``"invalid"`` (listed corrupt).
+    """
     _, frames = _load_match(fetcher, slice, match_id)
-    return None if not slice.has_360 else frames is not None
+    if not slice.has_360:
+        return None
+    if frames is not None:
+        return "found"
+    return "invalid" if _invalid_360(fetcher, match_id) else "404"
 
 
 def _require_slices(cfg: Config) -> None:
@@ -80,11 +94,17 @@ def _require_slices(cfg: Config) -> None:
 def run_fetch(cfg: Config, fetcher: Fetcher | None = None) -> dict:
     """Download every configured slice into the cache and save the download manifest.
 
-    Returns ``{"c/s": {matches, events_files, three_sixty_files, three_sixty_404}}``.
+    While the catalogue is pending (corpus expansion on, no ``catalogue.json`` yet) it first
+    discovers the catalogue, writes ``catalogue.json`` and fetches the expanded slice list; the
+    config passed in is not modified. Returns
+    ``{"c/s": {matches, events_files, three_sixty_files, three_sixty_404, three_sixty_invalid}}``.
     ``ValueError`` if the config has no slices.
     """
     _require_slices(cfg)
     fetcher = fetcher if fetcher is not None else Fetcher(cfg)
+    if cfg.catalogue_pending:
+        write_catalogue(cfg, discover_slices(fetcher))
+        cfg = expand_slices(cfg)
     counts: dict[str, dict[str, int]] = {}
     for slice in cfg.slices:
         matches = fetcher.get_json(f"matches/{slice.competition_id}/{slice.season_id}.json")
@@ -92,8 +112,9 @@ def run_fetch(cfg: Config, fetcher: Fetcher | None = None) -> dict:
         counts[_key(slice)] = {
             "matches": len(matches),
             "events_files": len(matches),
-            "three_sixty_files": found_360.count(True),
-            "three_sixty_404": found_360.count(False),
+            "three_sixty_files": found_360.count("found"),
+            "three_sixty_404": found_360.count("404"),
+            "three_sixty_invalid": found_360.count("invalid"),
         }
     fetcher.save_manifest()
     write_manifest("fetch", cfg, counts)
@@ -161,8 +182,11 @@ def run_ingest(cfg: Config, fetcher: Fetcher | None = None) -> dict:
     ``{"c/s": {matches, events, corners, corners_matched, frames_unmatched}}``; the ``ingest``
     manifest holds the same counts plus ``"pruned"``, the ``"c/s"`` of the slices it pruned. Every
     file read is recorded in the download manifest, so a cold-cache ingest leaves it complete.
-    ``ValueError`` if the config has no slices (nothing is written or pruned).
+    ``ValueError`` if the config has no slices or its catalogue is pending (nothing is written or
+    pruned): the slice list is not complete yet, and the prune would delete the other partitions.
     """
+    if cfg.catalogue_pending:
+        raise ValueError(CATALOGUE_PENDING_MESSAGE)
     _require_slices(cfg)
     fetcher = fetcher if fetcher is not None else Fetcher(cfg)
     counts: dict[str, dict[str, int]] = {}

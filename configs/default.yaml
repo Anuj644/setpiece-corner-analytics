@@ -17,8 +17,9 @@ paths:
 seed: 20261109
 
 # expected_matches: fixtures one team plays in a full season of that league (absent for tournaments).
+# tournament_matches: matches in the whole tournament (tournaments only; absent while unknown).
 slices:
-  - {competition_id: 43, season_id: 106, name: "FIFA World Cup 2022", kind: tournament, has_360: true}
+  - {competition_id: 43, season_id: 106, name: "FIFA World Cup 2022", kind: tournament, has_360: true, tournament_matches: 64}
   - {competition_id: 2, season_id: 27, name: "Premier League 2015/16", kind: league, has_360: false, expected_matches: 38}
   - {competition_id: 9, season_id: 281, name: "1. Bundesliga 2023/24", kind: league, has_360: true, expected_matches: 34}
   - {competition_id: 11, season_id: 90, name: "La Liga 2020/21", kind: league, has_360: true, expected_matches: 38}
@@ -30,9 +31,14 @@ dossier:
 
 params:
   corpus_expansion:
-    value: {enabled: false, overrides: "configs/catalogue_overrides.yaml"}
+    value: {enabled: true, overrides: "configs/catalogue_overrides.yaml"}
     status: starting_choice
     note: "Staged expansion to all catalogue slices; off until the core slices pass QA (G1 totals)."
+
+  invalid_360_matches:
+    value: [3845506]
+    status: locked
+    note: "Matches whose 360 file at the pinned revision is not valid JSON; they are treated as having no 360 file and are never downloaded. 3845506 (Women's Euro 2022): NUL bytes from byte 2,637,824, git blob e9fd4ee identical to GitHub's; found 2026-11-30. Any other bad file still stops the run."
 
   corner_side_split_y:
     value: 40
@@ -97,6 +103,10 @@ params:
     value: 2000
     status: design_choice
     note: "Match-level bootstrap replicates for 95% intervals; the team-season's matches are resampled with replacement."
+  bootstrap_min_matches:
+    value: 5
+    status: starting_choice
+    note: "An interval needs at least this many matches with an eligible corner; 2 matches give only the min-max of two match rates; proposed 2026-11-14; RQ1 to align."
   rq2_review_per_stratum:
     value: 20
     status: design_choice

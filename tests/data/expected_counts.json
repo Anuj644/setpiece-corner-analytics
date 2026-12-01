@@ -1,0 +1,482 @@
+{
+ "43/106": {
+  "matches": 64,
+  "events": 234637,
+  "corner_passes": 569,
+  "corners_with_360": 300
+ },
+ "2/27": {
+  "matches": 380,
+  "events": 1313773,
+  "corner_passes": 4107,
+  "corners_with_360": 0
+ },
+ "9/281": {
+  "matches": 34,
+  "events": 137765,
+  "corner_passes": 348,
+  "corners_with_360": 245
+ },
+ "11/90": {
+  "matches": 35,
+  "events": 139030,
+  "corner_passes": 329,
+  "corners_with_360": 250
+ },
+ "7/235": {
+  "matches": 32,
+  "events": 129490,
+  "corner_passes": 288,
+  "corners_with_360": 145
+ },
+ "9/27": {
+  "matches": 34,
+  "events": 115240,
+  "corner_passes": 355,
+  "corners_with_360": 0
+ },
+ "1267/107": {
+  "matches": 52,
+  "events": 162903,
+  "corner_passes": 460,
+  "corners_with_360": 0
+ },
+ "16/4": {
+  "matches": 1,
+  "events": 3165,
+  "corner_passes": 17,
+  "corners_with_360": 0
+ },
+ "16/1": {
+  "matches": 1,
+  "events": 3497,
+  "corner_passes": 14,
+  "corners_with_360": 0
+ },
+ "16/2": {
+  "matches": 1,
+  "events": 3400,
+  "corner_passes": 2,
+  "corners_with_360": 0
+ },
+ "16/27": {
+  "matches": 1,
+  "events": 4708,
+  "corner_passes": 13,
+  "corners_with_360": 0
+ },
+ "16/26": {
+  "matches": 1,
+  "events": 3433,
+  "corner_passes": 14,
+  "corners_with_360": 0
+ },
+ "16/25": {
+  "matches": 1,
+  "events": 4263,
+  "corner_passes": 18,
+  "corners_with_360": 0
+ },
+ "16/24": {
+  "matches": 1,
+  "events": 3338,
+  "corner_passes": 14,
+  "corners_with_360": 0
+ },
+ "16/23": {
+  "matches": 1,
+  "events": 4695,
+  "corner_passes": 21,
+  "corners_with_360": 0
+ },
+ "16/22": {
+  "matches": 1,
+  "events": 4326,
+  "corner_passes": 6,
+  "corners_with_360": 0
+ },
+ "16/21": {
+  "matches": 1,
+  "events": 3410,
+  "corner_passes": 8,
+  "corners_with_360": 0
+ },
+ "16/41": {
+  "matches": 1,
+  "events": 3329,
+  "corner_passes": 11,
+  "corners_with_360": 0
+ },
+ "16/39": {
+  "matches": 1,
+  "events": 3064,
+  "corner_passes": 10,
+  "corners_with_360": 0
+ },
+ "16/37": {
+  "matches": 1,
+  "events": 4648,
+  "corner_passes": 14,
+  "corners_with_360": 0
+ },
+ "16/44": {
+  "matches": 1,
+  "events": 3223,
+  "corner_passes": 8,
+  "corners_with_360": 0
+ },
+ "16/76": {
+  "matches": 1,
+  "events": 3384,
+  "corner_passes": 6,
+  "corners_with_360": 0
+ },
+ "16/277": {
+  "matches": 1,
+  "events": 3195,
+  "corner_passes": 8,
+  "corners_with_360": 0
+ },
+ "16/71": {
+  "matches": 1,
+  "events": 3027,
+  "corner_passes": 12,
+  "corners_with_360": 0
+ },
+ "16/276": {
+  "matches": 1,
+  "events": 3529,
+  "corner_passes": 11,
+  "corners_with_360": 0
+ },
+ "223/282": {
+  "matches": 32,
+  "events": 100324,
+  "corner_passes": 271,
+  "corners_with_360": 0
+ },
+ "87/84": {
+  "matches": 1,
+  "events": 2596,
+  "corner_passes": 13,
+  "corners_with_360": 0
+ },
+ "87/268": {
+  "matches": 1,
+  "events": 2557,
+  "corner_passes": 7,
+  "corners_with_360": 0
+ },
+ "87/279": {
+  "matches": 1,
+  "events": 2917,
+  "corner_passes": 3,
+  "corners_with_360": 0
+ },
+ "37/281": {
+  "matches": 132,
+  "events": 495189,
+  "corner_passes": 1307,
+  "corners_with_360": 0
+ },
+ "37/90": {
+  "matches": 131,
+  "events": 443295,
+  "corner_passes": 1244,
+  "corners_with_360": 0
+ },
+ "37/42": {
+  "matches": 87,
+  "events": 292253,
+  "corner_passes": 839,
+  "corners_with_360": 0
+ },
+ "37/4": {
+  "matches": 107,
+  "events": 356568,
+  "corner_passes": 975,
+  "corners_with_360": 0
+ },
+ "1470/274": {
+  "matches": 1,
+  "events": 3245,
+  "corner_passes": 10,
+  "corners_with_360": 0
+ },
+ "43/3": {
+  "matches": 64,
+  "events": 227825,
+  "corner_passes": 579,
+  "corners_with_360": 0
+ },
+ "43/55": {
+  "matches": 1,
+  "events": 3140,
+  "corner_passes": 15,
+  "corners_with_360": 0
+ },
+ "43/54": {
+  "matches": 3,
+  "events": 8471,
+  "corner_passes": 35,
+  "corners_with_360": 0
+ },
+ "43/51": {
+  "matches": 6,
+  "events": 19259,
+  "corner_passes": 60,
+  "corners_with_360": 0
+ },
+ "43/272": {
+  "matches": 6,
+  "events": 20030,
+  "corner_passes": 62,
+  "corners_with_360": 0
+ },
+ "43/270": {
+  "matches": 1,
+  "events": 3754,
+  "corner_passes": 9,
+  "corners_with_360": 0
+ },
+ "43/269": {
+  "matches": 2,
+  "events": 7341,
+  "corner_passes": 34,
+  "corners_with_360": 0
+ },
+ "135/281": {
+  "matches": 132,
+  "events": 459696,
+  "corner_passes": 1241,
+  "corners_with_360": 0
+ },
+ "1238/108": {
+  "matches": 115,
+  "events": 344667,
+  "corner_passes": 1117,
+  "corners_with_360": 0
+ },
+ "11/42": {
+  "matches": 33,
+  "events": 129058,
+  "corner_passes": 283,
+  "corners_with_360": 0
+ },
+ "11/4": {
+  "matches": 34,
+  "events": 131702,
+  "corner_passes": 331,
+  "corners_with_360": 0
+ },
+ "11/1": {
+  "matches": 36,
+  "events": 136538,
+  "corner_passes": 351,
+  "corners_with_360": 0
+ },
+ "11/2": {
+  "matches": 34,
+  "events": 124813,
+  "corner_passes": 325,
+  "corners_with_360": 0
+ },
+ "11/27": {
+  "matches": 380,
+  "events": 1295354,
+  "corner_passes": 3841,
+  "corners_with_360": 0
+ },
+ "11/26": {
+  "matches": 38,
+  "events": 142957,
+  "corner_passes": 373,
+  "corners_with_360": 0
+ },
+ "11/25": {
+  "matches": 31,
+  "events": 118016,
+  "corner_passes": 355,
+  "corners_with_360": 0
+ },
+ "11/24": {
+  "matches": 32,
+  "events": 130457,
+  "corner_passes": 284,
+  "corners_with_360": 0
+ },
+ "11/23": {
+  "matches": 37,
+  "events": 145993,
+  "corner_passes": 370,
+  "corners_with_360": 0
+ },
+ "11/22": {
+  "matches": 33,
+  "events": 130899,
+  "corner_passes": 346,
+  "corners_with_360": 0
+ },
+ "11/21": {
+  "matches": 35,
+  "events": 128395,
+  "corner_passes": 357,
+  "corners_with_360": 0
+ },
+ "11/41": {
+  "matches": 31,
+  "events": 107089,
+  "corner_passes": 294,
+  "corners_with_360": 0
+ },
+ "11/40": {
+  "matches": 27,
+  "events": 96913,
+  "corner_passes": 259,
+  "corners_with_360": 0
+ },
+ "11/39": {
+  "matches": 26,
+  "events": 92656,
+  "corner_passes": 219,
+  "corners_with_360": 0
+ },
+ "11/38": {
+  "matches": 17,
+  "events": 57668,
+  "corner_passes": 148,
+  "corners_with_360": 0
+ },
+ "11/37": {
+  "matches": 7,
+  "events": 22204,
+  "corner_passes": 85,
+  "corners_with_360": 0
+ },
+ "11/278": {
+  "matches": 1,
+  "events": 2974,
+  "corner_passes": 9,
+  "corners_with_360": 0
+ },
+ "182/281": {
+  "matches": 240,
+  "events": 835429,
+  "corner_passes": 2151,
+  "corners_with_360": 0
+ },
+ "81/48": {
+  "matches": 1,
+  "events": 3572,
+  "corner_passes": 11,
+  "corners_with_360": 0
+ },
+ "81/275": {
+  "matches": 1,
+  "events": 3086,
+  "corner_passes": 8,
+  "corners_with_360": 0
+ },
+ "7/108": {
+  "matches": 26,
+  "events": 101766,
+  "corner_passes": 223,
+  "corners_with_360": 126
+ },
+ "7/27": {
+  "matches": 377,
+  "events": 1358593,
+  "corner_passes": 3588,
+  "corners_with_360": 0
+ },
+ "44/107": {
+  "matches": 6,
+  "events": 21786,
+  "corner_passes": 57,
+  "corners_with_360": 25
+ },
+ "116/68": {
+  "matches": 1,
+  "events": 3205,
+  "corner_passes": 17,
+  "corners_with_360": 0
+ },
+ "49/107": {
+  "matches": 137,
+  "events": 462436,
+  "corner_passes": 1360,
+  "corners_with_360": 0
+ },
+ "49/3": {
+  "matches": 36,
+  "events": 114163,
+  "corner_passes": 318,
+  "corners_with_360": 0
+ },
+ "2/44": {
+  "matches": 38,
+  "events": 129401,
+  "corner_passes": 406,
+  "corners_with_360": 0
+ },
+ "12/27": {
+  "matches": 380,
+  "events": 1353739,
+  "corner_passes": 3939,
+  "corners_with_360": 0
+ },
+ "12/86": {
+  "matches": 1,
+  "events": 3005,
+  "corner_passes": 21,
+  "corners_with_360": 0
+ },
+ "131/281": {
+  "matches": 130,
+  "events": 432487,
+  "corner_passes": 1273,
+  "corners_with_360": 0
+ },
+ "55/282": {
+  "matches": 51,
+  "events": 187924,
+  "corner_passes": 508,
+  "corners_with_360": 288
+ },
+ "55/43": {
+  "matches": 51,
+  "events": 192664,
+  "corner_passes": 461,
+  "corners_with_360": 258
+ },
+ "35/75": {
+  "matches": 3,
+  "events": 10086,
+  "corner_passes": 35,
+  "corners_with_360": 0
+ },
+ "53/315": {
+  "matches": 31,
+  "events": 105658,
+  "corner_passes": 305,
+  "corners_with_360": 195
+ },
+ "53/106": {
+  "matches": 31,
+  "events": 105141,
+  "corner_passes": 327,
+  "corners_with_360": 230
+ },
+ "72/107": {
+  "matches": 64,
+  "events": 226118,
+  "corner_passes": 602,
+  "corners_with_360": 406
+ },
+ "72/30": {
+  "matches": 52,
+  "events": 176442,
+  "corner_passes": 475,
+  "corners_with_360": 0
+ }
+}

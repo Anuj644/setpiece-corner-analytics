@@ -106,7 +106,9 @@ def test_funnel_and_delivery_rates_keep_unmatched_corners(cfg):
     counts = per_team[["corners", "matched", "screened", "zone_eligible"]].to_numpy()
     assert (np.diff(counts, axis=1) <= 0).all()
     audit = (
-        coverage_audit(corners, features, cfg).query("competition_id == 43").set_index("delivery")
+        coverage_audit(corners, features, cfg)
+        .query("competition_id == 43 and season_id == 106")
+        .set_index("delivery")
     )
     assert audit.loc["short_proxy", "frame_share_of_corners"] == 0.5
     assert audit.loc["aerial_cross_proxy", "frame_share_of_corners"] == 1
