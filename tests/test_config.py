@@ -22,7 +22,8 @@ def test_default_config_values():
     assert [s.expected_matches for s in core] == [None, 38, 34, 38, 38]
     assert [s.tournament_matches for s in core] == [64, None, None, None, None]
     assert cfg.p("cap_sensitivity") == [10, 20, None]
-    assert cfg.p("short_max_length") == 10
+    assert cfg.p("short_max_length") == 18
+    assert cfg.p("short_max_length_sensitivity") == [14, 20]
     assert cfg.p("cap_seconds") == 15
     assert cfg.p("possession_cap_seconds") is None  # YAML null: no cap
     assert cfg.params["possession_cap_seconds"].status == "locked"
