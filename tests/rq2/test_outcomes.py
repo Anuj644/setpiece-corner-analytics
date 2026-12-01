@@ -9,17 +9,61 @@ from setpiece.config import Slice
 from setpiece.io import read_table, write_table
 from setpiece.rq2 import chains
 from setpiece.rq2.chains import (
+    POSSESSION_COLUMNS,
     RQ2_COLUMNS,
     ChainResult,
     Restarts,
     build_rq2_outcomes,
     restarts_from,
+    with_possession_from,
 )
 from setpiece.rq2.diagnostics import opponent_action_within
 from setpiece.stages import rq2 as rq2_stage
 from setpiece.stages.rq2 import run_rq2
 
 RS = Restarts(["Throw-in", "Goal Kick", "Free Kick", "Kick Off"], ["Free Kick", "Penalty"], ["Referee Ball-Drop"])
+
+# The columns of rq2_outcomes that come from the possession_cap_seconds chain (decision 2026-11-30).
+POSS = ["lost_possession", "restart_team", "restart_type"]
+
+
+def cut_by_the_cap():
+    """One match of slice 43/106 whose chains end differently at 15 s and with no cap.
+
+    ``a`` (team 10): a pass at 12 s, a saved shot at 18 s, a turnover at 25 s. At 15 s a time cap
+    without a shot; uncapped a shot and a lost possession.
+    ``b`` (team 10): a pass at 10 s, a pass out of play at 18 s, the defending team's goal kick. At
+    15 s a time cap; uncapped a stoppage with a defending restart.
+    ``c`` (team 20): a goal at 5 s, the same at every cap.
+    ``d`` (team 10): a pass at 10 s, another at 35 s, a turnover at 40 s. A time cap at 15, 20 and
+    30 s; uncapped a lost possession.
+    Every uncapped chain ends cleanly, so each chain is complete at every cap.
+    """
+    match = tl(
+        corner(t=0, id="a"),
+        ev_(t=12, type="Pass", id="a1"),
+        ev_(t=18, type="Shot", shot_outcome="Saved", id="a2"),
+        ev_(t=25, type="Pass", team=20, poss=6, poss_team=20, id="a3"),
+        corner(t=100, poss=7, id="b"),
+        ev_(t=110, type="Pass", poss=7, id="b1"),
+        ev_(t=118, type="Pass", poss=7, out=True, id="b2"),
+        ev_(t=140, type="Pass", pass_type="Goal Kick", team=20, poss=8, poss_team=20, id="b3"),
+        corner(t=200, team=20, poss=9, poss_team=20, id="c"),
+        ev_(t=205, type="Shot", team=20, poss=9, poss_team=20, shot_outcome="Goal", id="c1"),
+        ev_(t=220, type="Pass", pass_type="Kick Off", poss=10, id="c2"),
+        corner(t=300, poss=11, id="d"),
+        ev_(t=310, type="Pass", poss=11, id="d1"),
+        ev_(t=335, type="Pass", poss=11, id="d2"),
+        ev_(t=340, type="Pass", team=20, poss=12, poss_team=20, id="d3"),
+        ev_(t=350, type="Half End", team=20, poss=12, poss_team=20, id="end"),
+    )
+    ids = {"competition_id": 43, "season_id": 106}
+    return match.assign(**{k: pd.array([v] * len(match), dtype="Int64") for k, v in ids.items()})
+
+
+def plain(series):
+    """``series`` as a list, every null as None."""
+    return [None if pd.isna(v) else v for v in series]
 
 
 def test_one_row_per_corner_no_cross_match(two_match_events):
@@ -90,7 +134,7 @@ def test_rows_follow_the_chain_rule_and_carry_the_corner_row_ids(two_match_event
 
     lost = out.loc["m2-c2"]
     assert (lost.team_id, list(lost.included_event_ids), lost.last_included_event_id) == (40, [], "m2-c2")
-    assert (lost.end_reason, lost.lost_possession, lost.n_events, lost.sequence_duration_seconds) == ("possession_change", True, 0, 0.0)
+    assert (lost.end_reason, lost.lost_possession, lost.n_events, lost.sequence_duration_seconds) == ("defending_control", True, 0, 0.0)
 
 
 def test_nulls_stay_null(two_match_events):
@@ -148,6 +192,106 @@ def test_new_corner_by_the_other_team_is_a_defending_restart():
     out = build_rq2_outcomes(ev, 15, RS)
     assert list(out.end_reason) == ["new_corner", "timeline_end"]
     assert (out.restart_type[0], out.restart_team[0]) == ("Corner", "defending")
+
+
+# --- with_possession_from -----------------------------------------------------------------
+
+
+def capped_and_uncapped():
+    """``build_rq2_outcomes`` of ``cut_by_the_cap`` at 15 s and with no cap."""
+    events = cut_by_the_cap()
+    return build_rq2_outcomes(events, 15, RS), build_rq2_outcomes(events, None, RS)
+
+
+def test_the_possession_columns_are_the_three_of_the_decision():
+    assert POSSESSION_COLUMNS == POSS
+
+
+def test_the_fixture_chains_differ_at_15_s_and_uncapped():
+    capped, uncapped = capped_and_uncapped()
+    assert list(capped.corner_event_id) == list(uncapped.corner_event_id) == ["a", "b", "c", "d"]
+    assert list(capped.end_reason) == ["time_cap", "time_cap", "goal", "time_cap"]
+    assert list(uncapped.end_reason) == ["defending_control", "stoppage", "goal", "defending_control"]
+    assert list(capped.lost_possession) == [False, False, False, False]
+    assert list(uncapped.lost_possession) == [True, False, False, True]
+    assert plain(capped.restart_type) == plain(capped.restart_team) == [None] * 4
+    assert plain(uncapped.restart_type) == [None, "Goal Kick", None, None]
+    assert plain(uncapped.restart_team) == [None, "defending", None, None]
+    assert list(capped.shot_count) == [0, 0, 1, 0] and list(uncapped.shot_count) == [1, 0, 1, 0]
+    assert (capped.outcome_status == "complete").all() and (uncapped.outcome_status == "complete").all()
+
+
+def test_with_possession_from_takes_exactly_the_three_columns():
+    capped, uncapped = capped_and_uncapped()
+    out = with_possession_from(capped, uncapped)
+    assert list(out.columns) == list(capped.columns)
+    assert out.dtypes.equals(capped.dtypes)
+    pd.testing.assert_frame_equal(out.drop(columns=POSS), capped.drop(columns=POSS))
+    pd.testing.assert_frame_equal(out[POSS], uncapped[POSS])
+
+
+def test_with_possession_from_modifies_neither_input():
+    capped, uncapped = capped_and_uncapped()
+    before = capped.copy(), uncapped.copy()
+    out = with_possession_from(capped, uncapped)
+    pd.testing.assert_frame_equal(capped, before[0])
+    pd.testing.assert_frame_equal(uncapped, before[1])
+    assert out is not capped and out is not uncapped
+
+
+def test_with_possession_from_goes_by_position_and_keeps_the_index_of_capped():
+    capped, uncapped = capped_and_uncapped()
+    capped.index = [10, 11, 12, 13]
+    uncapped.index = [3, 2, 1, 0]  # the same rows in the same order, other labels
+    out = with_possession_from(capped, uncapped)
+    assert list(out.index) == [10, 11, 12, 13]
+    assert list(out.lost_possession) == [True, False, False, True]
+    assert plain(out.restart_type) == [None, "Goal Kick", None, None]
+
+
+def test_with_possession_from_of_a_table_and_itself_is_the_table():
+    capped, _ = capped_and_uncapped()
+    pd.testing.assert_frame_equal(with_possession_from(capped, capped), capped)
+
+
+def test_with_possession_from_needs_the_same_corners():
+    capped, uncapped = capped_and_uncapped()
+    other = uncapped.assign(corner_event_id=pd.array(["a", "b", "c", "x"], dtype="string"))
+    with pytest.raises(ValueError, match="corners"):
+        with_possession_from(capped, other)
+    with pytest.raises(ValueError, match="corners"):
+        with_possession_from(capped, uncapped.iloc[:3])  # one corner fewer
+    with pytest.raises(ValueError, match="corners"):
+        with_possession_from(capped.iloc[:3], uncapped)  # one corner more
+
+
+def test_with_possession_from_needs_the_same_order():
+    capped, uncapped = capped_and_uncapped()
+    with pytest.raises(ValueError, match="order"):
+        with_possession_from(capped, uncapped.iloc[[1, 0, 2, 3]])
+
+
+def test_with_possession_from_needs_the_same_outcome_status():
+    capped, uncapped = capped_and_uncapped()
+    other = uncapped.assign(
+        outcome_status=pd.array(["complete", "incomplete", "complete", "complete"], dtype="string")
+    )
+    with pytest.raises(ValueError, match="outcome_status.*b"):
+        with_possession_from(capped, other)
+
+
+def test_with_possession_from_compares_nulls_as_values():
+    capped, uncapped = capped_and_uncapped()
+    no_id = pd.array([None, "b", "c", "d"], dtype="string")
+    out = with_possession_from(capped.assign(corner_event_id=no_id), uncapped.assign(corner_event_id=no_id))
+    assert list(out.lost_possession) == [True, False, False, True]  # a null in both is the same
+    with pytest.raises(ValueError, match="corners"):
+        with_possession_from(capped.assign(corner_event_id=no_id), uncapped)
+    no_status = pd.array([None, "complete", "complete", "complete"], dtype="string")
+    with pytest.raises(ValueError, match="outcome_status"):
+        with_possession_from(capped, uncapped.assign(outcome_status=no_status))
+    with pytest.raises(ValueError, match="outcome_status"):
+        with_possession_from(capped.assign(outcome_status=no_status), uncapped)
 
 
 # --- restarts_from ------------------------------------------------------------------------
@@ -338,3 +482,163 @@ def test_run_rq2_slice_without_corners_still_writes_a_table(cfg_tmp, two_match_e
     assert counts["rq2_outcomes"] == {"corners": 0, "complete": 0, "shots": 0, "goals": 0}
     out = read_table("derived/rq2_outcomes", cfg)
     assert len(out) == 0 and list(out.columns) == RQ2_COLUMNS
+
+
+# --- run_rq2: possession and restarts from the possession_cap_seconds chain ----------------
+
+
+@pytest.fixture
+def cut_cfg(cfg_tmp):
+    """``cfg_tmp`` with slice 43/106 only, its events those of ``cut_by_the_cap``, and rq1's tables."""
+    cfg = dataclasses.replace(cfg_tmp, slices=SLICES[:1])
+    write_table(cut_by_the_cap(), "events", cfg, (43, 106))
+    write_rq1_inputs(cfg)
+    return cfg
+
+
+def with_param(cfg, name, value):
+    return dataclasses.replace(cfg, params={**cfg.params, name: dataclasses.replace(cfg.params[name], value=value)})
+
+
+def written(cfg, name):
+    """``derived/<name>``, its lists as lists again (``read_table`` gives numpy arrays)."""
+    out = read_table(f"derived/{name}", cfg)
+    return out.assign(included_event_ids=out.included_event_ids.map(list))
+
+
+def built(cfg, cap):
+    """``build_rq2_outcomes`` of the events on disk at ``cap``: a single-cap chain table."""
+    return build_rq2_outcomes(read_table("events", cfg), cap, restarts_from(cfg))
+
+
+def spy_on_builds(monkeypatch):
+    """The cap of every ``build_rq2_outcomes`` call the stage makes, in order."""
+    caps = []
+    real = rq2_stage.build_rq2_outcomes
+    monkeypatch.setattr(rq2_stage, "build_rq2_outcomes", lambda events, cap, restarts: caps.append(cap) or real(events, cap, restarts))
+    return caps
+
+
+def test_the_possession_cap_is_a_locked_config_param_without_a_cap(cfg):
+    param = cfg.params["possession_cap_seconds"]
+    assert param.value is None and param.status == "locked"
+    assert cfg.p("cap_seconds") == 15
+
+
+def test_run_rq2_main_table_has_possession_and_restarts_uncapped_and_the_rest_at_15_s(cut_cfg):
+    run_rq2(cut_cfg)
+    main = written(cut_cfg, "rq2_outcomes")
+    assert list(main.columns) == RQ2_COLUMNS and list(main.corner_event_id) == ["a", "b", "c", "d"]
+    # the uncapped chain: a and d lost the ball after 15 s, b's stoppage gave a defending goal kick
+    assert list(main.lost_possession) == [True, False, False, True]
+    assert plain(main.restart_type) == [None, "Goal Kick", None, None]
+    assert plain(main.restart_team) == [None, "defending", None, None]
+    # the 15 s chain: a's shot at 18 s does not count, and the end point is the one at 15 s
+    assert list(main.shot_count) == [0, 0, 1, 0] and list(main.goal) == [False, False, True, False]
+    assert list(main.end_reason) == ["time_cap", "time_cap", "goal", "time_cap"]
+    assert list(main.last_included_event_id) == ["a1", "b1", "c1", "d1"]
+    capped, uncapped = built(cut_cfg, 15), built(cut_cfg, None)
+    pd.testing.assert_frame_equal(main.drop(columns=POSS), capped.drop(columns=POSS))
+    pd.testing.assert_frame_equal(main[POSS], uncapped[POSS])
+
+
+def test_run_rq2_cap_variants_stay_single_cap_chains(cut_cfg):
+    run_rq2(cut_cfg)
+    for name, cap in [("rq2_outcomes_cap10", 10), ("rq2_outcomes_cap20", 20), ("rq2_outcomes_nocap", None)]:
+        pd.testing.assert_frame_equal(written(cut_cfg, name), built(cut_cfg, cap))
+
+
+def test_run_rq2_reuses_the_no_cap_variant_for_possession(cut_cfg, monkeypatch):
+    caps = spy_on_builds(monkeypatch)
+    run_rq2(cut_cfg)
+    assert caps == [15, 10, 20, None]  # one build per table, none extra
+
+
+def test_run_rq2_summaries_count_losses_and_restarts_uncapped_and_shots_at_15_s(cut_cfg):
+    run_rq2(cut_cfg)
+    summary = read_table("derived/rq2_summary", cut_cfg).set_index(["team_id", "measure"])
+    numerators = {
+        team: {m: int(summary.loc[(team, m), "numerator"]) for m in summary.loc[team].index}
+        for team in (10, 20)
+    }
+    assert numerators[10] == {
+        "shots_per_corner": 0, "pct_corners_with_shot": 0, "goals_per_corner": 0,
+        "losses_per_corner": 2, "defending_restarts_per_corner": 1}
+    assert numerators[20] == {
+        "shots_per_corner": 1, "pct_corners_with_shot": 1, "goals_per_corner": 1,
+        "losses_per_corner": 0, "defending_restarts_per_corner": 0}
+    assert (summary["denominator"] == summary["n_corners"]).all()  # every chain complete
+
+
+def test_run_rq2_end_reasons_describe_the_15_s_chain(cut_cfg):
+    run_rq2(cut_cfg)
+    reasons = read_table("derived/rq2_end_reasons", cut_cfg)
+    rows = sorted(
+        (int(r.team_id), r.end_reason, None if pd.isna(r.restart_type) else r.restart_type,
+         None if pd.isna(r.restart_team) else r.restart_team, int(r.n))
+        for r in reasons.itertuples()
+    )  # fmt: skip
+    # b's time cap stays a time cap without a restart: the restart columns of the 15 s chain
+    assert rows == [(10, "time_cap", None, None, 3), (20, "goal", None, None, 1)]
+
+
+def test_run_rq2_with_the_possession_cap_equal_to_cap_seconds_changes_nothing(cut_cfg, monkeypatch):
+    cfg = with_param(cut_cfg, "possession_cap_seconds", 15)
+    caps = spy_on_builds(monkeypatch)
+    counts = run_rq2(cfg)
+    assert caps == [15, 10, 20, None]
+    pd.testing.assert_frame_equal(written(cfg, "rq2_outcomes"), built(cfg, 15))
+    for name, cap in [("rq2_outcomes_cap10", 10), ("rq2_outcomes_cap20", 20), ("rq2_outcomes_nocap", None)]:
+        pd.testing.assert_frame_equal(written(cfg, name), built(cfg, cap))
+    assert counts["rq2_outcomes"] == {"corners": 4, "complete": 4, "shots": 1, "goals": 1}
+    summary = read_table("derived/rq2_summary", cfg).set_index(["team_id", "measure"])
+    assert int(summary.loc[(10, "losses_per_corner"), "numerator"]) == 0
+    assert int(summary.loc[(10, "defending_restarts_per_corner"), "numerator"]) == 0
+
+
+def test_run_rq2_possession_cap_of_a_sensitivity_variant_reuses_it(cut_cfg, monkeypatch):
+    cfg = with_param(cut_cfg, "possession_cap_seconds", 20)
+    caps = spy_on_builds(monkeypatch)
+    run_rq2(cfg)
+    assert caps == [15, 10, 20, None]
+    main = written(cfg, "rq2_outcomes")
+    pd.testing.assert_frame_equal(main[POSS], built(cfg, 20)[POSS])
+    pd.testing.assert_frame_equal(main.drop(columns=POSS), built(cfg, 15).drop(columns=POSS))
+
+
+def test_run_rq2_possession_cap_outside_the_variants_is_built_once_and_not_written(cut_cfg, monkeypatch):
+    cfg = with_param(cut_cfg, "possession_cap_seconds", 30)
+    caps = spy_on_builds(monkeypatch)
+    counts = run_rq2(cfg)
+    assert caps == [15, 10, 20, None, 30]  # once per slice, after the tables
+    main = written(cfg, "rq2_outcomes")
+    assert list(main.lost_possession) == [True, False, False, False]  # d loses the ball at 40 s
+    pd.testing.assert_frame_equal(main[POSS], built(cfg, 30)[POSS])
+    pd.testing.assert_frame_equal(main.drop(columns=POSS), built(cfg, 15).drop(columns=POSS))
+    derived = cfg.processed_dir / "derived"
+    assert sorted(p.name for p in derived.glob("rq2_outcomes*")) == [
+        "rq2_outcomes.parquet", "rq2_outcomes_cap10.parquet", "rq2_outcomes_cap20.parquet",
+        "rq2_outcomes_nocap.parquet"]
+    tables = ["rq2_outcomes", "rq2_outcomes_cap10", "rq2_outcomes_cap20", "rq2_outcomes_nocap"]
+    assert list(counts) == tables
+    manifest = json.loads((cfg.processed_dir / "manifests" / "rq2.json").read_text(encoding="utf-8"))
+    assert sorted(manifest["counts"]) == sorted([*tables, "slice_corners", "summary_rows"])
+
+
+def test_run_rq2_builds_the_extra_possession_chain_slice_by_slice(rq2_cfg, monkeypatch):
+    cfg = with_param(rq2_cfg, "possession_cap_seconds", 30)
+    caps = spy_on_builds(monkeypatch)
+    run_rq2(cfg)
+    assert caps == [15, 10, 20, None, 30] * 2  # two slices
+
+
+def test_run_rq2_stops_before_writing_when_a_status_differs_without_the_cap(cfg_tmp):
+    # complete at 15 s (a time cap), incomplete uncapped (the timeline ends): the helper refuses
+    one = tl(corner(t=0, id="c"), ev_(t=20, type="Pass", id="late"))
+    cfg = dataclasses.replace(cfg_tmp, slices=SLICES[:1])
+    write_table(one, "events", cfg, (43, 106))
+    write_rq1_inputs(cfg)
+    with pytest.raises(ValueError, match="outcome_status"):
+        run_rq2(cfg)
+    assert not list((cfg.processed_dir / "derived").glob("rq2_*"))
+    assert not (cfg.processed_dir / "manifests" / "rq2.json").exists()

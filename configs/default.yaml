@@ -82,6 +82,10 @@ params:
     value: [10, 20, null]
     status: design_choice
     note: "Cap variants rerun for RQ2 (null = no cap); a team-season is sensitive if shots per corner move by more than half its interval width."
+  possession_cap_seconds:
+    value: null
+    status: locked
+    note: "Team decision 2026-11-30 after G3: lost_possession, restart_team and restart_type of rq2_outcomes come from the chain with this cap (null = no cap); shots, goals, the end point and end_reason use cap_seconds."
   restart_pass_types:
     value: ["Throw-in", "Goal Kick", "Free Kick", "Kick Off"]
     status: starting_choice

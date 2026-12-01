@@ -1,9 +1,19 @@
 """The ``rq2`` stage: ``events`` -> ``rq2_outcomes``, one row per corner, at four time caps, and
 the summaries of the main table.
 
-The main table uses ``cap_seconds`` and has the name ``rq2_outcomes``; each ``cap_sensitivity``
-entry gives one more table (``rq2_outcomes_cap10``, ``rq2_outcomes_cap20``, ``rq2_outcomes_nocap``
-for the default config, ``null`` meaning no cap). All of them are written under ``derived/``.
+The main table has the name ``rq2_outcomes``. Its ``lost_possession``, ``restart_team`` and
+``restart_type`` come from the chain at ``possession_cap_seconds`` (``null``, no cap, by default:
+team decision 2026-11-30, after G3), every other column (shots, goals, the end point and
+``end_reason``, ``outcome_status``, the ids) from the chain at ``cap_seconds`` (15 s). An open-play
+loss and a defending restart, the two ways the defence gets the ball, are thus measured on the same
+chain, and a chain cut by the 15 s cap does not lose the loss or restart that ends it later. Each
+``cap_sensitivity`` entry gives one more table (``rq2_outcomes_cap10``, ``rq2_outcomes_cap20``,
+``rq2_outcomes_nocap`` for the default config, ``null`` meaning no cap), and these are pure
+single-cap chains: every column comes from that one cap. All of them are written under
+``derived/``. The chain at ``possession_cap_seconds`` is the variant of the same cap when there is
+one (the ``nocap`` table by default, the main chain itself when it equals ``cap_seconds``, which
+leaves the main table a pure ``cap_seconds`` table); otherwise it is built once more per slice and
+never written.
 
 A chain never crosses a match, so ``events`` is read one configured slice at a time and the outcomes
 of the slices are stacked afterwards. Every table is rebuilt whole from the configured slices.
@@ -14,10 +24,18 @@ The summaries need ``derived/team_samples`` and ``derived/rq1_corners`` from the
 two tables are read before any chain is built, and everything is computed in memory first: the
 outcome tables, the four summary tables, the figures (their folder emptied just before they are
 drawn) and the manifest are written only then, the manifest last. A data-dependent failure
-(a missing input, a team-season or corner that the rq1 tables do not know) therefore leaves every
+(a missing input, a team-season or corner that the rq1 tables do not know, a corner whose
+``outcome_status`` differs between the two chains of the main table) therefore leaves every
 file untouched. An error raised while writing (a full disk, an SVG held open by a viewer when the
 figure folder is removed, a figure that cannot be drawn) can leave new tables next to the old
 manifest.
+
+``rq2_summary`` and ``rq2_by_delivery`` read the main table, so losses and defending restarts per
+corner follow the ``possession_cap_seconds`` chain, shots and goals the ``cap_seconds`` one.
+``rq2_end_reasons`` (and its figure) describes the ``cap_seconds`` chain alone: ``end_reason``
+with that chain's own ``restart_type`` and ``restart_team``, so a time cap never shows the restart
+of a later end point, and its defending restarts can differ from ``defending_restarts_per_corner``
+in ``rq2_summary``. Each variant's summary, read by ``rq2_sensitivity``, is that of its own chain.
 """
 
 import shutil
@@ -26,7 +44,7 @@ import pandas as pd
 
 from setpiece.config import Config
 from setpiece.io import list_partitions, read_table, write_manifest, write_table
-from setpiece.rq2.chains import build_rq2_outcomes, restarts_from
+from setpiece.rq2.chains import build_rq2_outcomes, restarts_from, with_possession_from
 from setpiece.rq2.figures import save_rq2_figures
 from setpiece.rq2.summaries import (
     end_reason_table,
@@ -71,6 +89,11 @@ def _read_rq1_inputs(cfg: Config) -> tuple[pd.DataFrame, pd.DataFrame]:
 def run_rq2(cfg: Config) -> dict[str, dict[str, int]]:
     """Write ``derived/rq2_outcomes`` and its cap variants, then the summaries of the main table.
 
+    The main table is the ``cap_seconds`` chain with ``lost_possession``, ``restart_team`` and
+    ``restart_type`` taken from the ``possession_cap_seconds`` chain (``with_possession_from``);
+    the variants are single-cap chains. ``rq2_end_reasons`` is computed from the ``cap_seconds``
+    chain before that swap, the other summaries from the main table (see the module docstring).
+
     Returns ``{table: {corners, complete, shots, goals}}`` of the outcome tables. The ``rq2``
     manifest holds those counts, under ``slice_corners`` the number of corners of each slice
     (``"<competition>/<season>"``) and under ``summary_rows`` the rows of ``rq2_summary``,
@@ -78,7 +101,9 @@ def run_rq2(cfg: Config) -> dict[str, dict[str, int]]:
     ``ValueError`` if the config has no slices, ``FileNotFoundError`` naming the slices whose
     ``events`` partition is not on disk (a read would give an empty frame, so a missing slice would
     pass for one without corners), ``FileNotFoundError`` saying to run rq1 first if ``team_samples``
-    or ``rq1_corners`` is missing, and the errors of the summaries (a chain whose team-season or
+    or ``rq1_corners`` is missing, ``ValueError`` from ``with_possession_from`` if a corner's
+    ``outcome_status`` differs between the two chains (complete at ``cap_seconds``, incomplete at
+    ``possession_cap_seconds``), and the errors of the summaries (a chain whose team-season or
     corner rq1 does not know, null ids). For each of these nothing has been written: all tables
     are computed in memory before the first write. An error raised while writing (disk, an SVG
     locked by a viewer during the removal of the figure folder, a figure that cannot be drawn) can
@@ -95,19 +120,33 @@ def run_rq2(cfg: Config) -> dict[str, dict[str, int]]:
 
     restarts = restarts_from(cfg)
     variants = _variants(cfg)
+    possession_cap = cfg.p("possession_cap_seconds")
+    # the variant built at that cap anyway, the main chain first; None: one more build per slice
+    possession_variant = next((n for n, cap in variants.items() if cap == possession_cap), None)
     pieces: dict[str, list[pd.DataFrame]] = {name: [] for name in variants}
+    capped_pieces: list[pd.DataFrame] = []  # the main table before the swap, for rq2_end_reasons
     slice_corners: dict[str, int] = {}
     for slice in cfg.slices:
         events = read_table("events", cfg, [(slice.competition_id, slice.season_id)])
-        for name, cap in variants.items():
-            pieces[name].append(build_rq2_outcomes(events, cap, restarts))
+        built = {name: build_rq2_outcomes(events, cap, restarts) for name, cap in variants.items()}
+        if possession_variant is None:
+            possession = build_rq2_outcomes(events, possession_cap, restarts)
+        else:
+            possession = built[possession_variant]
+        capped = built[MAIN_TABLE]
+        capped_pieces.append(capped)
+        if possession is not capped:  # the same cap leaves the main table as it is
+            built[MAIN_TABLE] = with_possession_from(capped, possession)
+        for name, outcomes in built.items():
+            pieces[name].append(outcomes)
         # one row per corner pass whatever the cap, so any variant gives the slice's corners
-        slice_corners[f"{slice.competition_id}/{slice.season_id}"] = len(pieces[MAIN_TABLE][-1])
-        del events  # a big league season is gigabytes; only the slice at hand is kept
+        slice_corners[f"{slice.competition_id}/{slice.season_id}"] = len(capped)
+        del events, built, possession  # a big league season is gigabytes; keep only the slice's
     outcomes_by_name = {
         name: pd.concat(frames, ignore_index=True) for name, frames in pieces.items()
     }
-    del pieces
+    capped_main = pd.concat(capped_pieces, ignore_index=True)
+    del pieces, capped_pieces
     counts = {name: _counts(outcomes) for name, outcomes in outcomes_by_name.items()}
 
     summaries = {name: summarise_rq2(o, samples, cfg) for name, o in outcomes_by_name.items()}
@@ -122,7 +161,8 @@ def run_rq2(cfg: Config) -> dict[str, dict[str, int]]:
         "rq2_summary": summary,
         "rq2_sensitivity": sensitivity_flags(summary, alternatives),
         "rq2_by_delivery": rates_by_delivery(main, rq1, cfg),
-        "rq2_end_reasons": end_reason_table(main, samples, cfg),
+        # the cap_seconds chain alone: a time cap never shows the restart of a later end point
+        "rq2_end_reasons": end_reason_table(capped_main, samples, cfg),
     }
 
     # Everything is computed: from here on only writes.
