@@ -115,5 +115,5 @@ def test_build_rq1_corners_short_proxy_ground_pass(cfg):
     # corner_row with technique=None sets pass_height=Ground Pass
     r = build_rq1_corners(ev, cfg).iloc[0]
     assert r.pass_height == "Ground Pass"
-    # pass_length default is 15.0 which is > 10, so short_proxy should be False
-    assert r.short_corner_proxy is False or bool(r.short_corner_proxy) is False
+    # pass_length default is 15.0 which is <= 18, so short_proxy should be True now
+    assert r.short_corner_proxy is True or bool(r.short_corner_proxy) is True

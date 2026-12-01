@@ -15,7 +15,14 @@ from setpiece.io import list_partitions, read_table, write_manifest, write_table
 from setpiece.rq1.consistency import run_consistency
 from setpiece.rq1.corners import RQ1_CORNERS_COLUMNS, RQ1_CORNERS_DTYPES, build_rq1_corners
 from setpiece.rq1.figures import save_team_figures
-from setpiece.rq1.summaries import SUMMARY_COLUMNS, SUMMARY_DTYPES, summarise_rq1
+from setpiece.rq1.summaries import (
+    SHORT_SENSITIVITY_COLUMNS,
+    SHORT_SENSITIVITY_DTYPES,
+    SUMMARY_COLUMNS,
+    SUMMARY_DTYPES,
+    short_cutoff_sensitivity,
+    summarise_rq1,
+)
 
 
 def _stack(parts: list[pd.DataFrame], columns: list[str], dtypes: dict[str, str]) -> pd.DataFrame:
@@ -36,15 +43,16 @@ def _slices_without_events(cfg: Config) -> list[tuple[int, int]]:
 def run_rq1(cfg: Config, with_consistency: bool = False) -> dict:
     """Run the RQ1 stage and return its counts (also written to ``manifests/rq1.json``).
 
-    Writes ``derived/rq1_corners``, ``derived/rq1_summary`` and ``derived/team_samples``, and the
-    figures ``reports/figures/rq1/<comp>_<season>_<team_id>_<attribute>.svg`` (plus
-    ``_endpoints.svg``) for every team-season with corners. The stage is a full rebuild: it deletes
-    the old figures first, so a slice that left the config leaves none behind.
+    Writes ``derived/rq1_corners``, ``derived/rq1_summary``, ``derived/team_samples`` and
+    ``derived/rq1_short_sensitivity``, and the figures
+    ``reports/figures/rq1/<comp>_<season>_<team_id>_<attribute>.svg`` (plus ``_endpoints.svg``)
+    for every team-season with corners. The stage is a full rebuild: it deletes the old figures
+    first, so a slice that left the config leaves none behind.
 
     ``FileNotFoundError`` ("run ingest first") when a configured slice has no ``events``
     partition, rather than writing zero corners for it. A partition with no rows is fine.
 
-    With `with_consistency` it also writes `derived/rq1_consistency` (the optional delivery-
+    With ``with_consistency`` it also writes ``derived/rq1_consistency`` (the optional delivery-
     consistency permutation test).
     """
     missing = _slices_without_events(cfg)
@@ -57,7 +65,7 @@ def run_rq1(cfg: Config, with_consistency: bool = False) -> dict:
     for old in fig_dir.glob("*.svg"):
         old.unlink()
 
-    corners_parts, samples_parts, summary_parts = [], [], []
+    corners_parts, samples_parts, summary_parts, short_parts = [], [], [], []
     per_slice: dict[str, dict[str, int]] = {}
 
     for sl in cfg.slices:
@@ -75,6 +83,7 @@ def run_rq1(cfg: Config, with_consistency: bool = False) -> dict:
         corners_parts.append(rq1)
         samples_parts.append(samples)
         summary_parts.append(summary)
+        short_parts.append(short_cutoff_sensitivity(rq1, samples, cfg))
         per_slice[f"{sl.competition_id}/{sl.season_id}"] = {
             "events": n_events,
             "corners": len(rq1),
@@ -84,9 +93,11 @@ def run_rq1(cfg: Config, with_consistency: bool = False) -> dict:
     corners = _stack(corners_parts, RQ1_CORNERS_COLUMNS, RQ1_CORNERS_DTYPES)
     samples = _stack(samples_parts, TEAM_SAMPLE_COLUMNS, TEAM_SAMPLE_DTYPES)
     summary = _stack(summary_parts, SUMMARY_COLUMNS, SUMMARY_DTYPES)
+    short = _stack(short_parts, SHORT_SENSITIVITY_COLUMNS, SHORT_SENSITIVITY_DTYPES)
     write_table(corners, "derived/rq1_corners", cfg, None)
     write_table(samples, "derived/team_samples", cfg, None)
     write_table(summary, "derived/rq1_summary", cfg, None)
+    write_table(short, "derived/rq1_short_sensitivity", cfg, None)
     if with_consistency:
         consistency = run_consistency(corners, samples, cfg)
         write_table(consistency, "derived/rq1_consistency", cfg, None)
@@ -97,6 +108,7 @@ def run_rq1(cfg: Config, with_consistency: bool = False) -> dict:
         "team_seasons": len(samples),  # every team that played, with or without a corner
         "teams_with_corners": sum(s["teams_with_corners"] for s in per_slice.values()),
         "summary_rows": len(summary),
+        "short_sensitivity_rows": len(short),
         "slices": per_slice,
     }
     if with_consistency:
