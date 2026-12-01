@@ -93,10 +93,10 @@ def run_rq1(cfg: Config, with_consistency: bool = False) -> dict:
     corners = _stack(corners_parts, RQ1_CORNERS_COLUMNS, RQ1_CORNERS_DTYPES)
     samples = _stack(samples_parts, TEAM_SAMPLE_COLUMNS, TEAM_SAMPLE_DTYPES)
     summary = _stack(summary_parts, SUMMARY_COLUMNS, SUMMARY_DTYPES)
-    short = _stack(short_parts, SHORT_SENSITIVITY_COLUMNS, SHORT_SENSITIVITY_DTYPES)
     write_table(corners, "derived/rq1_corners", cfg, None)
     write_table(samples, "derived/team_samples", cfg, None)
     write_table(summary, "derived/rq1_summary", cfg, None)
+    short = _stack(short_parts, SHORT_SENSITIVITY_COLUMNS, SHORT_SENSITIVITY_DTYPES)
     write_table(short, "derived/rq1_short_sensitivity", cfg, None)
     if with_consistency:
         consistency = run_consistency(corners, samples, cfg)

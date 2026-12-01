@@ -41,8 +41,9 @@ def two_match_events():
     opposing clearance out of play (a stoppage, then a goal kick); team 20's corner is the last
     event pair of the match, so its chain runs off the end of the timeline.
 
-    Match 2 (slice 9/281, team 30 against 40): team 30's corner draws an opposing touch and then a
-    goal; team 40's corner ends in a turnover and the half.
+    Match 2 (slice 9/281, team 30 against 40): team 30's corner draws an opposing touch (a
+    clearance, not control) and then a goal; team 40's corner ends in a turnover (the other team's
+    completed pass: defending control) and the half.
     """
     match1 = tl(
         corner(t=0, id="c1"),
@@ -56,7 +57,7 @@ def two_match_events():
     match2 = tl(
         ev_(t=10, type="Pass", team=40, poss=4, poss_team=40, id="lead"),
         corner(t=100, team=30, poss=5, poss_team=30, id="c1"),
-        ev_(t=103, type="Pass", team=40, poss=5, poss_team=30, id="opp"),
+        ev_(t=103, type="Clearance", team=40, poss=5, poss_team=30, id="opp"),
         ev_(t=106, type="Shot", team=30, poss=5, poss_team=30, shot_outcome="Goal", id="goal"),
         ev_(t=110, type="Pass", pass_type="Kick Off", team=40, poss=6, poss_team=40, id="ko"),
         corner(t=200, team=40, poss=7, poss_team=40, id="c2"),

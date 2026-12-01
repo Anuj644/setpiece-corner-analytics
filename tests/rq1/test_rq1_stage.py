@@ -77,8 +77,8 @@ def test_summary_category_is_text_whatever_the_attribute(cfg_tmp_with_events):
     summary = read_table("derived/rq1_summary", cfg_tmp_with_events)
     assert all(isinstance(c, str) for c in summary.category)
     proxy = summary[(summary.attribute == "short_corner_proxy") & (summary.team_id == 1)]
-    # per team: 3 short (True, length 6 and 15 ≤ 18), 3 long (False, length 20 > 18), 3 high or no-height (False/Unknown)
-    # "long" kind uses pass_length=15.0 which is now short (≤ 18); only length 20 is not short
+    # per team: 6 ground passes of 6 and 15 (True at short_max_length 18), 3 high (False),
+    # 3 without a height (Unknown)
     assert proxy.set_index("category").n.to_dict() == {"True": 6, "False": 3, "Unknown": 3}
     assert (proxy.denominator == 12).all()
 

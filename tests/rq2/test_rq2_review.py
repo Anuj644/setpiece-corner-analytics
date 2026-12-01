@@ -45,8 +45,8 @@ KEY_COLUMNS = [
 # capitalised event type "Shot" is raw data and must stay visible, and the sheet's header names
 # shot_count and lost_possession by design, so those two are only searched for in the data rows.
 LEAKS = [
-    "end_reason", "time_cap", "possession_change", "lost_possession", "outcome_status", "stratum",
-    "clearance_first", "repeat_other", "shot", "short", "last_included_event_id",
+    "end_reason", "time_cap", "possession_change", "defending_control", "lost_possession",
+    "outcome_status", "stratum", "clearance_first", "repeat_other", "shot", "short", "last_included_event_id",
 ]  # fmt: skip
 
 

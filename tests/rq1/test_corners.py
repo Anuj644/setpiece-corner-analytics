@@ -110,10 +110,10 @@ def test_build_rq1_corners_filters_only_corners(cfg):
 
 def test_build_rq1_corners_short_proxy_ground_pass(cfg):
     ev = events_df(
-        [corner_row(event_id="g1", start_y=0.1, end=(110, 35), technique=None)]
+        [corner_row(event_id="g1", start_y=0.1, end=(110, 35), technique=None, pass_length=25.0)]
     )
     # corner_row with technique=None sets pass_height=Ground Pass
     r = build_rq1_corners(ev, cfg).iloc[0]
     assert r.pass_height == "Ground Pass"
-    # pass_length default is 15.0 which is <= 18, so short_proxy should be True now
-    assert r.short_corner_proxy is True or bool(r.short_corner_proxy) is True
+    # pass_length 25 is above short_max_length, so short_proxy should be False
+    assert r.short_corner_proxy is False or bool(r.short_corner_proxy) is False
