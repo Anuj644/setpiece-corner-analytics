@@ -28,7 +28,8 @@ def test_world_cup_snapshot_and_visibility_counts(rq3_audit_data):
     table = audit.query("competition_id == 43 and season_id == 106").set_index("delivery")
     columns = ["corners", "frames", "frames_meeting_player_count", "frames_showing_all_zones"]
     assert tuple(table.loc["all", columns]) == (569, 300, 286, 140)
-    assert tuple(table.loc["short_proxy", ["corners", "frames"]]) == (41, 13)
+    # short_max_length 18 since PR #21 (41 short corners and 13 frames at the old cutoff of 10)
+    assert tuple(table.loc["short_proxy", ["corners", "frames"]]) == (76, 20)
     assert tuple(table.loc["aerial_cross_proxy", ["corners", "frames"]]) == (460, 266)
 
 

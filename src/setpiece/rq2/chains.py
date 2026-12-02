@@ -8,7 +8,9 @@ Two rules of the team decision of 2026-11-30 (after G3) close gaps of the StatsB
 stoppage records. R1: the defending team's first controlled action (``is_defending_control``) ends
 the chain as ``defending_control``, a lost possession, even when the ``possession_id`` stays the
 corner's. And a pass with outcome ``Out`` or ``Pass Offside`` (``DEAD_BALL_PASS_OUTCOMES``), which
-never carries the ``out`` flag, is a stoppage like an event that does.
+never carries the ``out`` flag, is a stoppage like an event that does. Since 2026-12-01 (option B)
+the ``rq2`` stage applies R1 to the possession chain only: ``build_chain`` and
+``build_rq2_outcomes`` take ``defending_control=False`` for the shot chains.
 
 Values read out of the nullable ``events`` dtypes are normalised once, at the row boundary: any
 null (``pd.NA``, NaN, None) becomes None and numpy scalars become Python ones, so the rule is
@@ -241,15 +243,20 @@ def _is_stoppage(e: _Row) -> bool:
 
 
 def build_chain(
-    match_events: pd.DataFrame, corner_pos: int, cap_seconds: float | None, restarts: Restarts
+    match_events: pd.DataFrame,
+    corner_pos: int,
+    cap_seconds: float | None,
+    restarts: Restarts,
+    defending_control: bool = True,
 ) -> ChainResult:
     """How the phase after the corner at position ``corner_pos`` ends (spec 8.1).
 
     ``match_events`` is one match sorted by ``event_index`` and ``corner_pos`` the positional index
     of the corner in it. ``cap_seconds=None`` means no time cap. The checks run in the order of the
     spec: period end, new corner, restart, defending control (``is_defending_control``, whatever
-    the event's ``possession_id``), possession change, time cap; the event that meets one is left
-    out. Then the included event may end the chain as a goal or a stoppage (the ``out`` flag, a
+    the event's ``possession_id``; skipped when ``defending_control`` is false, as for the shot
+    chains of option B, decision of 2026-12-01), possession change, time cap; the event that meets
+    one is left out. Then the included event may end the chain as a goal or a stoppage (the ``out`` flag, a
     pass with a ``DEAD_BALL_PASS_OUTCOMES`` outcome, a foul without advantage, an Offside).
     ``lost_possession`` is true for a defending-control ending, and for a possession change to a
     possession of the defending team.
@@ -287,7 +294,7 @@ def build_chain(
             end_reason, excluded = "restart", e
             break
         # R1: StatsBomb often keeps the corner's possession_id after the defence has the ball
-        if is_defending_control(e, attacking):
+        if defending_control and is_defending_control(e, attacking):
             end_reason, excluded = "defending_control", e
             break
         if (
@@ -418,14 +425,18 @@ def iter_match_corners(events: pd.DataFrame) -> Iterator[tuple[pd.DataFrame, np.
 
 
 def build_rq2_outcomes(
-    events: pd.DataFrame, cap_seconds: float | None, restarts: Restarts
+    events: pd.DataFrame,
+    cap_seconds: float | None,
+    restarts: Restarts,
+    defending_control: bool = True,
 ) -> pd.DataFrame:
     """One row per corner pass of ``events``: how its phase ends (``RQ2_COLUMNS``, ``RQ2_DTYPES``).
 
     The matches are handled one at a time, in ``match_id`` order and within a match in
     ``event_index`` order, so a chain never reaches into another match. ``competition_id``,
     ``season_id`` and ``team_id`` (the corner taker) are those of the corner row. Nulls stay null.
-    ``cap_seconds=None`` means no time cap. No corners gives an empty frame with the columns.
+    ``cap_seconds=None`` means no time cap. ``defending_control`` false leaves R1 out (see
+    ``build_chain``). No corners gives an empty frame with the columns.
     """
     columns: dict[str, list] = {name: [] for name in RQ2_COLUMNS}
     chain_fields = [field.name for field in dataclasses.fields(ChainResult)]
@@ -436,7 +447,7 @@ def build_rq2_outcomes(
             corners["season_id"], corners["team_id"],
         ):  # fmt: skip
             match_id, event_id, competition_id, season_id, team_id = map(_scalar, ids)
-            result = build_chain(match, int(pos), cap_seconds, restarts)
+            result = build_chain(match, int(pos), cap_seconds, restarts, defending_control)
             columns["match_id"].append(match_id)
             columns["corner_event_id"].append(event_id)
             for name in chain_fields:

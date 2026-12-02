@@ -506,17 +506,36 @@ def written(cfg, name):
     return out.assign(included_event_ids=out.included_event_ids.map(list))
 
 
+FLAG = "defending_control_ends_shot_chain"
+
+
 def built(cfg, cap):
-    """``build_rq2_outcomes`` of the events on disk at ``cap``: a single-cap chain table."""
-    return build_rq2_outcomes(read_table("events", cfg), cap, restarts_from(cfg))
+    """``build_rq2_outcomes`` of the events on disk at ``cap``, as the stage builds a shot chain:
+    a single-cap chain table, with R1 only if ``defending_control_ends_shot_chain`` says so."""
+    return build_rq2_outcomes(read_table("events", cfg), cap, restarts_from(cfg), defending_control=cfg.p(FLAG))
+
+
+def possession_built(cfg, cap):
+    """The possession chain at ``cap``: R1 always ends it (option B, 2026-12-01)."""
+    return build_rq2_outcomes(read_table("events", cfg), cap, restarts_from(cfg), defending_control=True)
+
+
+def r1_everywhere(cfg):
+    """``cfg`` with R1 ending the shot chains too (the rule before option B)."""
+    return with_param(cfg, FLAG, True)
 
 
 def spy_on_builds(monkeypatch):
-    """The cap of every ``build_rq2_outcomes`` call the stage makes, in order."""
-    caps = []
+    """``(cap, defending_control)`` of every ``build_rq2_outcomes`` call the stage makes, in order."""
+    calls = []
     real = rq2_stage.build_rq2_outcomes
-    monkeypatch.setattr(rq2_stage, "build_rq2_outcomes", lambda events, cap, restarts: caps.append(cap) or real(events, cap, restarts))
-    return caps
+
+    def spy(events, cap, restarts, defending_control=True):
+        calls.append((cap, defending_control))
+        return real(events, cap, restarts, defending_control=defending_control)
+
+    monkeypatch.setattr(rq2_stage, "build_rq2_outcomes", spy)
+    return calls
 
 
 def test_the_possession_cap_is_a_locked_config_param_without_a_cap(cfg):
@@ -537,7 +556,7 @@ def test_run_rq2_main_table_has_possession_and_restarts_uncapped_and_the_rest_at
     assert list(main.shot_count) == [0, 0, 1, 0] and list(main.goal) == [False, False, True, False]
     assert list(main.end_reason) == ["time_cap", "time_cap", "goal", "time_cap"]
     assert list(main.last_included_event_id) == ["a1", "b1", "c1", "d1"]
-    capped, uncapped = built(cut_cfg, 15), built(cut_cfg, None)
+    capped, uncapped = built(cut_cfg, 15), possession_built(cut_cfg, None)
     pd.testing.assert_frame_equal(main.drop(columns=POSS), capped.drop(columns=POSS))
     pd.testing.assert_frame_equal(main[POSS], uncapped[POSS])
 
@@ -548,10 +567,16 @@ def test_run_rq2_cap_variants_stay_single_cap_chains(cut_cfg):
         pd.testing.assert_frame_equal(written(cut_cfg, name), built(cut_cfg, cap))
 
 
-def test_run_rq2_reuses_the_no_cap_variant_for_possession(cut_cfg, monkeypatch):
+def test_run_rq2_with_r1_everywhere_reuses_the_no_cap_variant_for_possession(cut_cfg, monkeypatch):
+    caps = spy_on_builds(monkeypatch)
+    run_rq2(r1_everywhere(cut_cfg))
+    assert caps == [(15, True), (10, True), (20, True), (None, True)]  # one build per table, none extra
+
+
+def test_run_rq2_builds_the_possession_chain_with_r1_and_the_shot_chains_without(cut_cfg, monkeypatch):
     caps = spy_on_builds(monkeypatch)
     run_rq2(cut_cfg)
-    assert caps == [15, 10, 20, None]  # one build per table, none extra
+    assert caps == [(15, False), (10, False), (20, False), (None, False), (None, True)]
 
 
 def test_run_rq2_summaries_count_losses_and_restarts_uncapped_and_shots_at_15_s(cut_cfg):
@@ -583,10 +608,10 @@ def test_run_rq2_end_reasons_describe_the_15_s_chain(cut_cfg):
 
 
 def test_run_rq2_with_the_possession_cap_equal_to_cap_seconds_changes_nothing(cut_cfg, monkeypatch):
-    cfg = with_param(cut_cfg, "possession_cap_seconds", 15)
+    cfg = r1_everywhere(with_param(cut_cfg, "possession_cap_seconds", 15))
     caps = spy_on_builds(monkeypatch)
     counts = run_rq2(cfg)
-    assert caps == [15, 10, 20, None]
+    assert caps == [(15, True), (10, True), (20, True), (None, True)]
     pd.testing.assert_frame_equal(written(cfg, "rq2_outcomes"), built(cfg, 15))
     for name, cap in [("rq2_outcomes_cap10", 10), ("rq2_outcomes_cap20", 20), ("rq2_outcomes_nocap", None)]:
         pd.testing.assert_frame_equal(written(cfg, name), built(cfg, cap))
@@ -597,10 +622,10 @@ def test_run_rq2_with_the_possession_cap_equal_to_cap_seconds_changes_nothing(cu
 
 
 def test_run_rq2_possession_cap_of_a_sensitivity_variant_reuses_it(cut_cfg, monkeypatch):
-    cfg = with_param(cut_cfg, "possession_cap_seconds", 20)
+    cfg = r1_everywhere(with_param(cut_cfg, "possession_cap_seconds", 20))
     caps = spy_on_builds(monkeypatch)
     run_rq2(cfg)
-    assert caps == [15, 10, 20, None]
+    assert caps == [(15, True), (10, True), (20, True), (None, True)]
     main = written(cfg, "rq2_outcomes")
     pd.testing.assert_frame_equal(main[POSS], built(cfg, 20)[POSS])
     pd.testing.assert_frame_equal(main.drop(columns=POSS), built(cfg, 15).drop(columns=POSS))
@@ -610,10 +635,10 @@ def test_run_rq2_possession_cap_outside_the_variants_is_built_once_and_not_writt
     cfg = with_param(cut_cfg, "possession_cap_seconds", 30)
     caps = spy_on_builds(monkeypatch)
     counts = run_rq2(cfg)
-    assert caps == [15, 10, 20, None, 30]  # once per slice, after the tables
+    assert caps == [(15, False), (10, False), (20, False), (None, False), (30, True)]  # once per slice, after the tables
     main = written(cfg, "rq2_outcomes")
     assert list(main.lost_possession) == [True, False, False, False]  # d loses the ball at 40 s
-    pd.testing.assert_frame_equal(main[POSS], built(cfg, 30)[POSS])
+    pd.testing.assert_frame_equal(main[POSS], possession_built(cfg, 30)[POSS])
     pd.testing.assert_frame_equal(main.drop(columns=POSS), built(cfg, 15).drop(columns=POSS))
     derived = cfg.processed_dir / "derived"
     assert sorted(p.name for p in derived.glob("rq2_outcomes*")) == [
@@ -629,7 +654,49 @@ def test_run_rq2_builds_the_extra_possession_chain_slice_by_slice(rq2_cfg, monke
     cfg = with_param(rq2_cfg, "possession_cap_seconds", 30)
     caps = spy_on_builds(monkeypatch)
     run_rq2(cfg)
-    assert caps == [15, 10, 20, None, 30] * 2  # two slices
+    assert caps == [(15, False), (10, False), (20, False), (None, False), (30, True)] * 2  # two slices
+
+
+# --- option B (2026-12-01): R1 ends the possession chain only ---------------------------------
+
+
+@pytest.fixture
+def brief_control_cfg(cfg_tmp):
+    """Slice 43/106 with one corner: the defence carries the ball inside the corner's possession,
+    is dispossessed, and the attackers score at 5 s; then the kick-off."""
+    match = tl(
+        corner(t=0, id="c"),
+        ev_(t=2, type="Carry", team=20, id="dc"),
+        ev_(t=3, type="Dispossessed", team=20, id="dd"),
+        ev_(t=5, type="Shot", shot_outcome="Goal", id="g"),
+        ev_(t=30, type="Pass", pass_type="Kick Off", team=20, poss=6, poss_team=20, id="ko"),
+    )
+    ids = {"competition_id": 43, "season_id": 106}
+    match = match.assign(**{k: pd.array([v] * len(match), dtype="Int64") for k, v in ids.items()})
+    cfg = dataclasses.replace(cfg_tmp, slices=SLICES[:1])
+    write_table(match, "events", cfg, (43, 106))
+    write_rq1_inputs(cfg)
+    return cfg
+
+
+def test_run_rq2_counts_the_goal_after_brief_defending_control_and_the_loss(brief_control_cfg):
+    run_rq2(brief_control_cfg)
+    main = written(brief_control_cfg, "rq2_outcomes")
+    assert (bool(main.goal[0]), int(main.shot_count[0]), main.end_reason[0]) == (True, 1, "goal")
+    assert bool(main.lost_possession[0]) is True  # from the R1 possession chain
+    for name in ("rq2_outcomes_cap10", "rq2_outcomes_cap20", "rq2_outcomes_nocap"):
+        variant = written(brief_control_cfg, name)
+        assert (bool(variant.goal[0]), variant.end_reason[0], bool(variant.lost_possession[0])) == (
+            True, "goal", False), name
+    reasons = read_table("derived/rq2_end_reasons", brief_control_cfg)
+    assert list(reasons.end_reason) == ["goal"]
+
+
+def test_run_rq2_with_r1_everywhere_drops_that_goal(brief_control_cfg):
+    run_rq2(r1_everywhere(brief_control_cfg))
+    main = written(brief_control_cfg, "rq2_outcomes")
+    assert (bool(main.goal[0]), int(main.shot_count[0]), main.end_reason[0], bool(main.lost_possession[0])) == (
+        False, 0, "defending_control", True)
 
 
 def test_run_rq2_stops_before_writing_when_a_status_differs_without_the_cap(cfg_tmp):
