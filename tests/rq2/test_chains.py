@@ -8,7 +8,7 @@ from setpiece.rq2.chains import END_REASONS, ChainResult, Restarts, build_chain,
 from setpiece.rq2.figures import END_REASON_COLOURS
 
 CAP = 15
-RS = Restarts(["Throw-in", "Goal Kick", "Free Kick", "Kick Off"], ["Free Kick", "Penalty"], ["Referee Ball-Drop"])
+RS = Restarts(["Throw-in", "Goal Kick", "Free Kick", "Kick Off"], ["Free Kick", "Penalty", "Corner"], ["Referee Ball-Drop"])
 
 def test_period_end():
     ev = tl(corner(t=0), ev_(t=2, type="Clearance", team=20), ev_(t=3, type="Half End"))
@@ -269,10 +269,12 @@ def test_shots_are_counted_and_the_first_is_named():
     assert build_chain(tl(corner(t=0), ev_(t=2, type="Half End")), 0, CAP, RS).first_shot_event_id is None
 
 
-def test_a_corner_shot_is_a_shot_not_a_new_corner():
+def test_a_corner_shot_is_a_restart_not_a_shot_of_the_chain():
+    # G7 (2026-12-02): like a free-kick shot, a corner taken straight at goal restarts play, so it
+    # belongs to the new corner; before G7 it counted as a shot of the chain (none does in the corpus)
     ev = tl(corner(t=0), ev_(t=2, type="Shot", shot_type="Corner", shot_outcome="Off T"), ev_(t=3, type="Half End"))
     r = build_chain(ev, 0, CAP, RS)
-    assert (r.end_reason, r.shot_count) == ("period_end", 1)
+    assert (r.end_reason, r.restart_type, r.shot_count) == ("restart", "Corner", 0)
 
 
 def test_older_possession_id_is_still_a_change():
@@ -371,6 +373,17 @@ def test_restarts_from_config_reads_the_three_params(cfg):
     ev = tl(ev_(t=0, type="Pass", pass_type="Throw-in"), ev_(t=0, type="Pass", pass_type="Kick Off"),
             ev_(t=0, type="Shot", shot_type="Free Kick"), ev_(t=0, type="Half Start"))
     assert [r.match(row) for _, row in ev.iterrows()] == [None, "Kick Off", None, "Half Start"]
+
+
+def test_a_corner_taken_as_a_shot_is_a_restart(cfg):
+    # G7 (2026-12-02): StatsBomb records a corner taken straight at goal as a Shot with shot_type
+    # Corner and no Corner pass; two corners in the corpus restart this way after a stoppage.
+    rs = Restarts.from_config(cfg)
+    after_stoppage = tl(corner(t=0, poss=5), ev_(t=3, type="Clearance", team=20, poss=5, out=True),
+                        ev_(t=40, type="Shot", shot_type="Corner", shot_outcome="Goal", team=10, poss=6, poss_team=10),
+                        ev_(t=90, type="Pass", pass_type="Kick Off", team=20, poss=7, poss_team=20))
+    r = build_chain(after_stoppage, 0, CAP, rs)
+    assert (r.end_reason, r.restart_type, r.restart_team, r.goal) == ("stoppage", "Corner", "attacking", False)
 
 
 def test_new_corner_restart_side_is_the_side_of_the_next_corner_taker():

@@ -31,6 +31,8 @@ def test_default_config_values():
     # G3 option B (2026-12-01): R1 ends the possession chain only, not the shot chains
     assert cfg.p("defending_control_ends_shot_chain") is False
     assert cfg.params["defending_control_ends_shot_chain"].status == "locked"
+    assert cfg.p("restart_shot_types") == ["Free Kick", "Penalty", "Corner"]
+    assert cfg.params["restart_shot_types"].status == "locked"  # G7, corner taken as a shot (2026-12-02)
     assert cfg.p("keepers_in_counts") is True
     assert cfg.params["penalty_handling"].status == "locked"
 

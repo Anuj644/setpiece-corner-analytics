@@ -99,9 +99,9 @@ params:
     status: starting_choice
     note: "A pass of these types ends the RQ2 chain as a restart; the restart check comes before the possession check."
   restart_shot_types:
-    value: ["Free Kick", "Penalty"]
-    status: starting_choice
-    note: "A shot of these types ends the RQ2 chain as a restart; proposed 2026-11-10, pending review."
+    value: ["Free Kick", "Penalty", "Corner"]
+    status: locked
+    note: "A shot of these types ends the RQ2 chain as a restart. Locked at G7 (Shantanu, 2026-12-02): Corner (a corner taken straight at goal) was added because two corners taken as a shot right after a stoppage were missed as restarts; no such shot lies inside a chain. A kick-off shot cannot follow a chain. G3: restart type and team agree with the consensus in 80 of 80 chains."
   restart_event_types:
     value: ["Referee Ball-Drop"]
     status: starting_choice
