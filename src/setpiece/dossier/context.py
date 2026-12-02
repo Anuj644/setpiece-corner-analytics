@@ -4,7 +4,6 @@ from datetime import UTC, datetime
 from io import StringIO
 
 import matplotlib.pyplot as plt
-import pandas as pd
 
 from setpiece.config import Config
 from setpiece.coverage import TEAM_KEY, build_coverage
