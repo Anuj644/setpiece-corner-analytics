@@ -24,7 +24,7 @@ def test_help_lists_all_stages(capsys):
         assert stage in out
 
 def test_unimplemented_stage_returns_2(capsys):
-    stage = "paper-assets"
+    stage = "all"
     assert main([stage]) == 2
     assert "not implemented yet" in capsys.readouterr().err
 
@@ -230,7 +230,9 @@ def all_runners(monkeypatch):
 
 
 def test_the_gated_stages_are_every_implemented_stage_but_fetch():
-    assert set(GATED_STAGES) == {"ingest", "qa", "rq1", "forecast", "rq2", "rq3", "coverage", "dossier"}
+    assert set(GATED_STAGES) == {
+        "ingest", "qa", "rq1", "forecast", "rq2", "rq3", "coverage", "dossier", "paper-assets"
+    }
 
 
 @pytest.mark.parametrize("stage", GATED_STAGES)
