@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from setpiece.config import CATALOGUE_PENDING_MESSAGE, ConfigError, load_config
+from setpiece.coverage import run_coverage
 from setpiece.qa import QAResult, run_qa
 from setpiece.rq1.review import run_review_export_rq1
 from setpiece.rq2.review import run_review_export_rq2
@@ -40,6 +41,7 @@ RUNNERS = {
     "forecast": run_forecast,
     "rq2": run_rq2,
     "rq3": run_rq3,
+    "coverage": run_coverage,
 }
 
 
