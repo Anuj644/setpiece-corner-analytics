@@ -19,14 +19,21 @@ def test_help_lists_all_stages(capsys):
     except SystemExit:
         pass
     out = capsys.readouterr().out
-    for stage in ["fetch", "ingest", "qa", "rq1", "forecast", "rq2", "rq3",
-                  "coverage", "dossier", "paper-assets", "all", "review-export"]:
+    for stage in [
+        "fetch",
+        "ingest",
+        "qa",
+        "rq1",
+        "forecast",
+        "rq2",
+        "rq3",
+        "coverage",
+        "dossier",
+        "paper-assets",
+        "all",
+        "review-export",
+    ]:
         assert stage in out
-
-def test_unimplemented_stage_returns_2(capsys):
-    stage = "all"
-    assert main([stage]) == 2
-    assert "not implemented yet" in capsys.readouterr().err
 
 
 # --- fetch and ingest wiring ---------------------------------------------------------------
@@ -79,11 +86,10 @@ def test_missing_config_file_returns_1_without_running(tmp_path, calls, capsys):
     assert calls == []
 
 
-def test_unimplemented_stage_does_not_read_the_config(tmp_path, calls, capsys):
-    stage = next(s for s in cli.STAGES if s not in cli.RUNNERS)
+def test_all_rejects_a_missing_config(tmp_path, calls, capsys):
     broken = tmp_path / "not-a-configs-dir" / "default.yaml"
-    assert main([stage, "--config", str(broken)]) == 2
-    assert f"stage '{stage}' not implemented yet" in capsys.readouterr().err
+    assert main(["all", "--config", str(broken)]) == 1
+    assert "setpiece:" in capsys.readouterr().err
     assert calls == []
 
 
@@ -205,7 +211,7 @@ def test_review_export_needs_a_target(capsys):
 # --- the catalogue gate: expansion on, catalogue.json not built yet ------------------------------
 
 GATE_MESSAGE = "catalogue not built; run fetch first"
-GATED_STAGES = [stage for stage in cli.RUNNERS if stage != "fetch"]
+GATED_STAGES = [stage for stage in cli.RUNNERS if stage not in {"fetch", "all"}]
 
 
 @pytest.fixture
@@ -229,9 +235,17 @@ def all_runners(monkeypatch):
     return seen
 
 
-def test_the_gated_stages_are_every_implemented_stage_but_fetch():
+def test_the_gated_stages_exclude_stages_that_fetch_the_catalogue():
     assert set(GATED_STAGES) == {
-        "ingest", "qa", "rq1", "forecast", "rq2", "rq3", "coverage", "dossier", "paper-assets"
+        "ingest",
+        "qa",
+        "rq1",
+        "forecast",
+        "rq2",
+        "rq3",
+        "coverage",
+        "dossier",
+        "paper-assets",
     }
 
 
@@ -267,9 +281,22 @@ def test_stages_run_once_the_catalogue_is_built(stage, pending_config_path, all_
     sha = load_config(pending_config_path).sha
     cache = pending_config_path.parent.parent / "data" / "raw" / sha
     cache.mkdir(parents=True)
-    (cache / "catalogue.json").write_text(json.dumps([
-        {"competition_id": 12, "season_id": 27, "name": "Serie A 2015/2016", "kind": "league",
-         "has_360": False, "expected_matches": None, "core": False}]), encoding="utf-8")
+    (cache / "catalogue.json").write_text(
+        json.dumps(
+            [
+                {
+                    "competition_id": 12,
+                    "season_id": 27,
+                    "name": "Serie A 2015/2016",
+                    "kind": "league",
+                    "has_360": False,
+                    "expected_matches": None,
+                    "core": False,
+                }
+            ]
+        ),
+        encoding="utf-8",
+    )
     assert main([stage, "--config", str(pending_config_path)]) == 0
     [(ran, cfg)] = all_runners
     assert ran == stage and cfg.catalogue_pending is False and len(cfg.slices) == 6
