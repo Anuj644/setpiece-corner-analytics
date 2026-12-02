@@ -197,8 +197,19 @@ def build_coverage(cfg: Config) -> pd.DataFrame:
     return samples[COVERAGE_COLUMNS].sort_values(TEAM_KEY, ignore_index=True)
 
 
+def rank_candidates(coverage: pd.DataFrame) -> pd.DataFrame:
+    """Order each route by the available evidence, then by stable team-season keys."""
+    ranked = coverage.assign(route=coverage["spatial_available"].map({True: "A", False: "B"}))
+    return ranked.sort_values(
+        ["route", "zone_eligible_360", "corners", "matches_in_sample", *TEAM_KEY],
+        ascending=[True, False, False, False, True, True, True],
+        ignore_index=True,
+    )
+
+
 def run_coverage(cfg: Config) -> dict:
     table = build_coverage(cfg)
     cfg.reports_dir.mkdir(parents=True, exist_ok=True)
     table.to_csv(cfg.reports_dir / "coverage.csv", index=False)
+    rank_candidates(table).to_csv(cfg.reports_dir / "coverage_candidates.csv", index=False)
     return {"team_seasons": len(table)}

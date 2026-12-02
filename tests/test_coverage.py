@@ -327,3 +327,13 @@ def test_coverage_columns_and_spatial_flag(cfg_tmp_with_all_derived):
     assert cov.set_index("team_id").loc[904, "incomplete_chains"] == 1
     assert cov.set_index("team_id").loc[1, "forecast_supported"]
     assert cov.set_index("team_id").loc[2, "corners"] == 0
+
+
+def test_rank_candidates_orders_within_route(cfg_tmp_with_all_derived):
+    from setpiece import coverage
+
+    ranked = coverage.rank_candidates(coverage.build_coverage(cfg_tmp_with_all_derived))
+    assert ranked.route.tolist() == ["A", "B", "B"]
+    assert (ranked.route == "A").eq(ranked.spatial_available).all()
+    assert ranked.query("route == 'A'").zone_eligible_360.is_monotonic_decreasing
+    assert ranked.query("route == 'B'").corners.is_monotonic_decreasing
