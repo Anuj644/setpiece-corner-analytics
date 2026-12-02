@@ -1,0 +1,21 @@
+image,zone,your_count,stored_count,recount_reading,explanation,verdict
+representative_0_2.png,att_far_central_deep,1,2,2,"attacker hidden under a defender: a red-tinted fringe runs down the left edge of the defender at (109.7,40.3) below the bottom of the visible attacker at (109.2,39.6), i.e. a second attacker almost fully covered at about (109.5,40.1), below the y'=40 line; missed in pass 1",consistent
+representative_0_3.png,att_near_central_deep,1,2,1 or 2,"marker on the y'=40 line: the attacker only ~30% visible between two defenders at (112.3,40.0) has its centre 0.5 px below the drawn line (y'~40.0 on the frame scale); I counted it far, stored has it near",consistent
+representative_0_3.png,att_far_central_deep,3,2,2 or 3,"same attacker on the y'=40 line as in att_near_central_deep (moved between near and far)",consistent
+snapshot_001.png,def_near_central_six,2,3,2 or 3,"marker on the y'=40 line: keeper square centred exactly on the drawn line at (117.0,39.8); I applied the spec edge rule (far), stored has it near, matching the frame scale (y'~39.8)",consistent
+snapshot_001.png,def_far_central_six,1,0,0 or 1,"same keeper on the y'=40 line (moved between near and far)",consistent
+snapshot_002.png,def_near_central_six,2,3,2 or 3,"marker on the y'=40 line: keeper square centred exactly on the drawn line at (116.5,39.8); counted far by the edge rule, stored near",consistent
+snapshot_002.png,def_far_central_six,1,0,0 or 1,"same keeper on the y'=40 line",consistent
+snapshot_007.png,att_near_central_deep,1,2,1 or 2,"marker on the y'=40 line: attacker at (109.5,39.9), centre 0.5 px below the drawn line; counted far, stored near",consistent
+snapshot_007.png,att_far_central_deep,4,3,3 or 4,"same attacker on the y'=40 line",consistent
+snapshot_008.png,def_near_central_six,5,6,5 or 6,"marker on the y'=40 line: defender at (117.9,39.9), partly behind the keeper, centre 0.5 px below the drawn line; counted far, stored near",consistent
+snapshot_008.png,def_far_central_six,3,2,2 or 3,"same defender on the y'=40 line",consistent
+snapshot_013.png,def_near_central_six,2,3,2 or 3,"marker on the y'=40 line: keeper square centred exactly on the drawn line at (117.6,39.8); counted far by the edge rule, stored near",consistent
+snapshot_013.png,def_far_central_six,3,2,2 or 3,"same keeper on the y'=40 line",consistent
+snapshot_018.png,att_near_central_six,0,1,0 or 1,"marker on the y'=40 line: attacker at (116.3,39.9), partly behind the keeper, centre 0.5 px below the drawn line; counted far, stored near",consistent
+snapshot_018.png,att_far_central_six,1,0,0 or 1,"same attacker on the y'=40 line",consistent
+snapshot_024.png,att_near_central_deep,1,2,1 or 2,"marker on the y'=40 line: attacker at (102.7,39.9), centre 0.5 px below the drawn line; counted far, stored near",consistent
+snapshot_024.png,att_far_central_deep,2,1,1 or 2,"same attacker on the y'=40 line",consistent
+snapshot_024.png,def_near_central_six,2,3,2 or 3,"marker on the goal line: the defender clipped by the axes at (120.1,36.6) is centred only 0.5 px beyond x=120; I left it out, stored counts it (recorded x within 120)",consistent
+snapshot_024.png,def_far_central_six,4,3,3 or 4,"marker on the goal line: two far_six defenders are clipped at x=120, the keeper square (full-width centre on x=120.0, y'~40.6) and a defender at (119.9,43.9) 0.5 px inside; one of them must be recorded just beyond x=120; the image cannot resolve this",consistent
+snapshot_029.png,att_far_central_deep,2,3,3,"attacker hidden by another attacker and two defenders: the red blob at (108.2,43.2) is 10 core px wide where one marker is 9 px, and red continues under the defenders' top edge on its left, so two attackers nearly coincide (offset 1-2 px); I counted one in pass 1",consistent
