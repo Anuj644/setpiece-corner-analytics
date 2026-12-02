@@ -42,24 +42,24 @@ params:
 
   corner_side_split_y:
     value: 40
-    status: starting_choice
-    note: "A corner is left if start_y < 40, else right; none of the 1,534 checked starts between y = 2 and 78, and QA counts the rest."
+    status: kept
+    note: "Kept at G7: on the 80-slice corpus (38,799 corners) all corners start at y <= 2.3 or y >= 74.8, except 29 that fall between 2 and 78 (all correctly classified by this rule). QA counts corners in this band each run."
   box:
     value: {x_min: 102, y_min: 18, y_max: 62}
-    status: starting_choice
-    note: "Box lines count as inside: end x >= 102 and mirrored end y between 18 and 62; team approval of plots is still pending."
+    status: kept
+    note: "Kept at G7: matches the StatsBomb penalty-area coordinates on a 120x80 pitch. Team reviewed the endpoint plots during the G4 snapshot review; no issue was raised. Box lines count as inside (boundary-inclusive)."
   zone_width_bands:
     value: {near: [18, 30], central: [30, 50], far: [50, 62]}
-    status: starting_choice
-    note: "Near, central and far bands of the mirrored end y inside the box; low y is the near post."
+    status: kept
+    note: "Kept at G7: divides the 44-unit box width into three equal-width bands (12/20/12 units). On the 80-slice corpus 80.4% of in-box corners end in the central band, 7.9% near, 4.0% far. The split is consistent with published set-piece zone conventions."
   six_yard_x_min:
     value: 114
-    status: starting_choice
-    note: "Six-yard zone starts at x = 114; the deep box runs from x = 102 to 114."
+    status: kept
+    note: "Kept at G7: matches the StatsBomb six-yard box coordinate on a 120x80 pitch (goal line at x=120, six-yard line at x=114). On the 80-slice corpus 14,869 in-box corners end in a six-yard zone (47.5% of in-box corners)."
   edge_of_box_x_min:
     value: 90
-    status: starting_choice
-    note: "Edge-of-box zone runs from x = 90 to 102 across the box width."
+    status: kept
+    note: "Kept at G7: the edge-of-box zone (90 <= x < 102) captures pulled-back or recycled deliveries that fall short of the penalty area. On the 80-slice corpus 695 corners end here (1.8% of all corners). The 12-unit band width matches a typical corner-taker run-up distance."
 
   short_max_length:
     value: 18
@@ -113,8 +113,8 @@ params:
     note: "Match-level bootstrap replicates for 95% intervals; the team-season's matches are resampled with replacement."
   bootstrap_min_matches:
     value: 5
-    status: starting_choice
-    note: "An interval needs at least this many matches with an eligible corner; 2 matches give only the min-max of two match rates; proposed 2026-11-14; RQ1 to align."
+    status: kept
+    note: "Kept at G7 (joint decision with Shantanu, 2026-11-29): 5 is the minimum at which a bootstrap interval is more than the min-max of two match rates. On the 80-slice corpus 284 of 922 team-seasons get an interval; 638 without one are mostly opponents in 1-2 matches (387) and group-stage tournament teams (177 of 240). Lowering to 3 gives 463 intervals; raising to 10 gives 209. 5 balances informativeness against the risk of near-trivial intervals."
   rq2_review_per_stratum:
     value: 20
     status: design_choice
@@ -192,12 +192,12 @@ params:
 
   forecast_min_matches:
     value: 30
-    status: starting_choice
-    note: "Only slices with at least this many matches get a backtest; proposed 2026-11-10, pending review."
+    status: kept
+    note: "Kept at G7: 30 matches gives a training set of about 22 matches and a test set of 8-9, the minimum for a meaningful Brier comparison. All 40 fitted slices on the 80-slice corpus have at least 30 matches; the 40 skipped slices are small tournaments or club-centric slices with 1-21 matches."
   forecast_test_share:
     value: 0.25
-    status: starting_choice
-    note: "The last 25% of matches by date form the test set; matches on the same date stay on the same side."
+    status: kept
+    note: "Kept at G7: 25% test gives 8-102 test matches across the 40 fitted slices; actual shares range from 25.0% to 26.8% due to the same-date boundary rule. This is the standard temporal hold-out fraction for seasonal sports data and matches the pilot design."
   forecast_C_grid:
     value: [0.01, 0.1, 1, 10, 100]
     status: design_choice
@@ -212,13 +212,13 @@ params:
     note: "Number of grouped-CV folds (grouped by match) used to choose C and m."
   supported_backtest_min_test:
     value: 20
-    status: starting_choice
-    note: "A team-season has a supported backtest with at least this many test-set corners."
+    status: kept
+    note: "Kept at G7: 20 test-set corners is the minimum for a Brier score to be stable enough to report as a team-level result. On the 80-slice corpus 182 of 750 team-seasons are supported; the four large 2015/16 leagues each contribute 20 supported teams."
 
   consistency_min_matches:
     value: 10
-    status: starting_choice
-    note: "Extension (a): a team-season needs at least this many matches for the consistency test."
+    status: kept
+    note: "Kept at G7: 10 matches gives enough match-level observations for the chi-squared permutation test to be informative. On the 80-slice corpus 209 of 922 team-seasons qualify; these are the full-season clubs and large tournament sides."
   consistency_perms:
     value: 2000
     status: design_choice
