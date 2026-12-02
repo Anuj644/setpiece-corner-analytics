@@ -21,7 +21,7 @@ from setpiece.rq2.diagnostics import opponent_action_within
 from setpiece.stages import rq2 as rq2_stage
 from setpiece.stages.rq2 import run_rq2
 
-RS = Restarts(["Throw-in", "Goal Kick", "Free Kick", "Kick Off"], ["Free Kick", "Penalty"], ["Referee Ball-Drop"])
+RS = Restarts(["Throw-in", "Goal Kick", "Free Kick", "Kick Off"], ["Free Kick", "Penalty", "Corner"], ["Referee Ball-Drop"])
 
 # The columns of rq2_outcomes that come from the possession_cap_seconds chain (decision 2026-11-30).
 POSS = ["lost_possession", "restart_team", "restart_type"]

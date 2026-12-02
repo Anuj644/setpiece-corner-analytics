@@ -167,7 +167,7 @@ def test_interval_is_nan_below_the_minimum_of_informative_matches(summary):
 
 def test_the_interval_minimum_is_a_config_param(cfg):
     param = cfg.params["bootstrap_min_matches"]
-    assert param.value == 5 and param.status == "starting_choice"
+    assert param.value == 5 and param.status == "kept"  # G7 (2026-12-02)
 
 
 def test_an_interval_needs_the_configured_number_of_informative_matches(samples, cfg):

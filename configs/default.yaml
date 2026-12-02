@@ -32,8 +32,8 @@ dossier:
 params:
   corpus_expansion:
     value: {enabled: true, overrides: "configs/catalogue_overrides.yaml"}
-    status: starting_choice
-    note: "Staged expansion to all catalogue slices; off until the core slices pass QA (G1 totals)."
+    status: locked
+    note: "Locked at G7 (Shantanu, 2026-12-02): on since Task 9b; gate G1 (2026-11-30) confirmed 80 slices, 3,961 matches and 38,799 corner passes with QA 0 errors. Season lengths and tournament totals are sourced in the overrides file; one corrupt 360 file is listed in invalid_360_matches."
 
   invalid_360_matches:
     value: [3845506]
@@ -96,16 +96,16 @@ params:
     note: "Decision by Shantanu 2026-12-01 after the G3 spot check (option B): R1, the defending team's first controlled action, ends only the possession chain (possession_cap_seconds). The chains for shots, goals, the end point and end_reason (cap_seconds and the cap_sensitivity variants) run on through it to a possession change, stoppage, restart, the cap or the period end, so a goal scored after the defence briefly had the ball counts. true = R1 ends every chain."
   restart_pass_types:
     value: ["Throw-in", "Goal Kick", "Free Kick", "Kick Off"]
-    status: starting_choice
-    note: "A pass of these types ends the RQ2 chain as a restart; the restart check comes before the possession check."
+    status: kept
+    note: "A pass of these types ends the RQ2 chain as a restart; the restart check comes before the possession check. Kept at G7 (Shantanu, 2026-12-02): these four, plus Corner through the new-corner rule, are all the restart pass types in the corpus (Recovery and Interception are open play). G3: restart type and team agree with the consensus in 80 of 80 chains."
   restart_shot_types:
-    value: ["Free Kick", "Penalty"]
-    status: starting_choice
-    note: "A shot of these types ends the RQ2 chain as a restart; proposed 2026-11-10, pending review."
+    value: ["Free Kick", "Penalty", "Corner"]
+    status: locked
+    note: "A shot of these types ends the RQ2 chain as a restart. Locked at G7 (Shantanu, 2026-12-02): Corner (a corner taken straight at goal) was added because two corners taken as a shot right after a stoppage were missed as restarts; no such shot lies inside a chain. A kick-off shot cannot follow a chain. G3: restart type and team agree with the consensus in 80 of 80 chains."
   restart_event_types:
     value: ["Referee Ball-Drop"]
-    status: starting_choice
-    note: "An event of this type ends the RQ2 chain as a restart; proposed 2026-11-10, pending review."
+    status: kept
+    note: "An event of this type ends the RQ2 chain as a restart. Kept at G7 (Shantanu, 2026-12-02): the drop ball is the only restart event type in the corpus (Half Start and Half End are handled by the period end). G3: restart type and team agree with the consensus in 80 of 80 chains."
   penalty_handling:
     value: "flag_only"
     status: locked
@@ -117,8 +117,8 @@ params:
     note: "Match-level bootstrap replicates for 95% intervals; the team-season's matches are resampled with replacement."
   bootstrap_min_matches:
     value: 5
-    status: starting_choice
-    note: "An interval needs at least this many matches with an eligible corner; 2 matches give only the min-max of two match rates; proposed 2026-11-14; RQ1 to align."
+    status: kept
+    note: "An interval needs at least this many matches with an eligible corner; 2 matches give only the min-max of two match rates. Kept at G7 (Shantanu, 2026-12-02): decided jointly for RQ1 and RQ2 on 2026-11-29, intervals padded with (0, 0) to all of the team-season's matches. On the expanded corpus 284 of 922 team-seasons get an interval; the rest are mostly opponents seen in one or two matches and tournament teams with fewer than five matches."
   rq2_review_per_stratum:
     value: 20
     status: design_choice
