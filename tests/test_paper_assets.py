@@ -10,6 +10,26 @@ def test_booktabs_and_escaping():
     assert "\\toprule" in tex and "\\bottomrule" in tex and "\\&" in tex and "\\label{tab:x}" in tex
 
 
+def test_delivery_mix_includes_teams_without_the_category_in_denominator():
+    from setpiece.paper_assets import _delivery_mix
+
+    source = pd.DataFrame(
+        [(1, 1, 10, "technique", "Inswinging", 8, 8), (1, 1, 20, "technique", "Unknown", 2, 2)],
+        columns=[
+            "competition_id",
+            "season_id",
+            "team_id",
+            "attribute",
+            "category",
+            "n",
+            "denominator",
+        ],
+    )
+    mix = _delivery_mix(source).set_index("category")
+    assert mix.loc["Inswinging", "denominator"] == 10
+    assert mix.loc["Inswinging", "pct"] == 80
+
+
 def test_stage_writes_expected_files(cfg_tmp_one_slice, fake_session_with_fixtures):
     from setpiece.paper_assets import run_paper_assets
     from setpiece.sources import Fetcher

@@ -7,7 +7,7 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 from setpiece.config import Config
-from setpiece.coverage import COVERAGE_COUNTS, build_coverage
+from setpiece.coverage import TEAM_KEY, build_coverage
 from setpiece.io import read_table, write_manifest
 from setpiece.plots.snapshot import plot_snapshot
 from setpiece.rq1.figures import plot_attribute_bars
@@ -55,27 +55,49 @@ def _review_agreement(cfg):
     return pd.DataFrame(result.items(), columns=["Statistic", "Value"])
 
 
+def _delivery_mix(summary):
+    """Use the full corpus denominator even for categories absent from some teams."""
+    present = summary.loc[summary["denominator"].gt(0)]
+    totals = (
+        present.drop_duplicates([*TEAM_KEY, "attribute"]).groupby("attribute")["denominator"].sum()
+    )
+    mix = present.groupby(["attribute", "category"], as_index=False)["n"].sum()
+    mix["denominator"] = mix["attribute"].map(totals)
+    mix["pct"] = 100 * mix["n"] / mix["denominator"]
+    # Team-level bootstrap intervals cannot be pooled.
+    return mix.assign(ci_lo=float("nan"), ci_hi=float("nan"))
+
+
+def _corpus_coverage(coverage, cfg):
+    core = {(s.competition_id, s.season_id) for s in cfg.core_slices}
+    mask = pd.MultiIndex.from_frame(coverage[TEAM_KEY[:2]]).isin(core)
+    rows = []
+    for label, part in (
+        ("Full corpus", coverage),
+        ("Core slices", coverage.loc[mask]),
+        ("Expansion only", coverage.loc[~mask]),
+    ):
+        if not part.empty:
+            rows.append(
+                {
+                    "Pool": label,
+                    "Slices": len(part[TEAM_KEY[:2]].drop_duplicates()),
+                    "Matches": part.matches_in_sample.sum() // 2,
+                    "Corners": part.corners.sum(),
+                    "Complete chains": part.complete_chains.sum(),
+                    "Matched 360": part.matched_360.sum(),
+                    "Eligible 360": part.zone_eligible_360.sum(),
+                }
+            )
+    return pd.DataFrame(rows)
+
+
 def _paper_tables(cfg):
     def derived(name):
         return read_table(f"derived/{name}", cfg)
 
-    coverage = build_coverage(cfg)
-    counts = (
-        coverage.groupby("slice_name")
-        .agg(
-            team_seasons=("team_id", "size"),
-            **{name: (name, "sum") for name in COVERAGE_COUNTS},
-            supported_backtests=("forecast_supported", "sum"),
-        )
-        .reset_index()
-    )
-    rq1 = derived("rq1_summary")
-    delivery = rq1.groupby(["attribute", "category"], as_index=False)[["n", "denominator"]].sum()
-    delivery["pct"] = (
-        100 * delivery["n"] / delivery["denominator"].where(delivery["denominator"] > 0)
-    )
-    # These are corpus-weighted point estimates. Pooling team-level intervals would be invalid.
-    delivery[["ci_lo", "ci_hi"]] = float("nan")
+    counts = _corpus_coverage(build_coverage(cfg), cfg)
+    delivery = _delivery_mix(derived("rq1_summary"))
     rq2 = derived("rq2_summary")
     rates = rq2.groupby("measure", as_index=False)[
         ["numerator", "denominator", "n_incomplete"]
@@ -103,7 +125,7 @@ def _paper_tables(cfg):
     ].drop_duplicates()
     forecasts = derived("forecast_results")
     tables = {
-        "corpus_coverage": (counts, "Coverage by configured competition-season"),
+        "corpus_coverage": (counts, "Coverage of the core and expanded corpus"),
         "rq1_delivery": (delivery.drop(columns=["ci_lo", "ci_hi"]), "Corpus-weighted delivery mix"),
         "rq2_outcomes": (rates, "Outcomes per eligible corner across the corpus"),
         "rq2_agreement": (_review_agreement(cfg), "Independent AI label agreement for RQ2"),
