@@ -33,6 +33,9 @@ def test_default_config_values():
     assert cfg.params["defending_control_ends_shot_chain"].status == "locked"
     assert cfg.p("restart_shot_types") == ["Free Kick", "Penalty", "Corner"]
     assert cfg.params["restart_shot_types"].status == "locked"  # G7, corner taken as a shot (2026-12-02)
+    for name, status in [("corpus_expansion", "locked"), ("restart_pass_types", "kept"),
+                         ("restart_event_types", "kept"), ("bootstrap_min_matches", "kept")]:  # G7 (2026-12-02)
+        assert cfg.params[name].status == status
     assert cfg.p("keepers_in_counts") is True
     assert cfg.params["penalty_handling"].status == "locked"
 
