@@ -11,6 +11,7 @@ from setpiece.qa import QAResult, run_qa
 from setpiece.rq1.review import run_review_export_rq1
 from setpiece.rq2.review import run_review_export_rq2
 from setpiece.rq3.review import run_review_export_rq3
+from setpiece.stages.dossier import NoDossierTeams, run_dossier
 from setpiece.stages.forecast import run_forecast
 from setpiece.stages.ingest import run_fetch, run_ingest
 from setpiece.stages.rq1 import run_rq1
@@ -42,6 +43,7 @@ RUNNERS = {
     "rq2": run_rq2,
     "rq3": run_rq3,
     "coverage": run_coverage,
+    "dossier": run_dossier,
 }
 
 
@@ -116,6 +118,10 @@ def main(argv: list[str] | None = None) -> int:
     if cfg.catalogue_pending and args.stage != "fetch":  # fetch builds the catalogue
         print(CATALOGUE_PENDING_MESSAGE, file=sys.stderr)
         return 1
-    result = run(cfg)
+    try:
+        result = run(cfg)
+    except NoDossierTeams as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
     exit_code = EXIT_CODES.get(args.stage)
     return exit_code(result) if exit_code is not None else 0
