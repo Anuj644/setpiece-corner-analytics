@@ -1,0 +1,10 @@
+\section{Limitations}
+\label{sec:limitations}
+The proposal changed in five ways. The delivery forecast is a historical backtest of first deliveries ending in the box (D1). Route B supports event-only dossiers (D2), and the measured coverage led to six dossiers (D3). RQ3 uses four central zones to improve the usable spatial sample (D4). RQ2 uses a 15-second cap for shots and goals, with 10-second, 20-second, and uncapped sensitivity variants (D5). The possession-loss chain is uncapped and can end on the defence's first controlled action.
+
+Camera coverage and event linkage affect which corners enter RQ3. Freeze-frames describe positioning at the kick, while runs and marking changes unfold over time. The delivery mix can differ between eligible frames and the full event sample. Partial-season and tournament samples limit extrapolation across opponents and seasons.
+
+\paragraph{Why the intervals differ.}
+RQ1 and RQ2 bootstrap the full list of sampled fixtures. A match with no qualifying observations receives a zero numerator and denominator. RQ1 withholds an interval below five matches with a corner. RQ2 uses the same floor for matches with a complete eligible chain. Each valid replicate aggregates the resampled numerators and denominators.
+
+RQ3 cluster shares condition on zone-eligible snapshots assigned in the primary fit. The bootstrap resamples the contributing matches, holds the fitted assignments fixed, and pools snapshot counts within each replicate. Matches with no eligible assignment are outside that sampling frame. RQ3 reports intervals without the five-match suppression rule. With few contributing matches an interval can be wide or degenerate. The reported uncertainty describes the observed spatial sample and excludes uncertainty from missing camera coverage or refitting the clusters.

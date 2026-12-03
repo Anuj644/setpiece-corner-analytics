@@ -1,0 +1,37 @@
+\documentclass[sigconf,nonacm]{acmart}
+\settopmatter{printacmref=false,printfolios=true}
+\setlength{\emergencystretch}{2em}
+\graphicspath{{figures/}}
+
+\title{From Corner Delivery to Central-Box Setup: A Reproducible Football Analytics Study}
+\author{Shantanu Gumaste}
+\affiliation{\institution{Carleton University}\city{Ottawa}\country{Canada}}
+\author{Anuj Abhyankar}
+\affiliation{\institution{Carleton University}\city{Ottawa}\country{Canada}}
+\author{Shiv Avashia}
+\affiliation{\institution{Carleton University}\city{Ottawa}\country{Canada}}
+
+\begin{document}
+\begin{abstract}
+We use StatsBomb Open Data to study corner-kick delivery, subsequent outcomes, and observed central-box setups. The pipeline links event records to eligible freeze-frames, tests the sensitivity of outcomes and spatial groups, and produces team-season scouting dossiers with explicit denominators and spatial coverage.
+\end{abstract}
+\maketitle
+\input{sections/01_intro}
+\input{sections/02_related}
+\input{sections/03_data}
+\input{sections/04_methods}
+\input{sections/05_evaluation}
+\input{sections/06_results}
+\input{sections/07_dossier}
+\input{sections/08_limitations}
+\input{sections/09_conclusion}
+
+\paragraph{Code availability.}
+The pipeline and reproducing instructions are in the \href{https://github.com/Anuj644/setpiece-corner-analytics}{public GitHub repository}.
+
+\begin{acks}
+Data provided by StatsBomb Open Data~\cite{statsbombopen}.
+\end{acks}
+\bibliographystyle{ACM-Reference-Format}
+\bibliography{references}
+\end{document}

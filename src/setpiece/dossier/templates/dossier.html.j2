@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ header.team_name }} | {{ header.slice_name }}</title>
+<style>
+body{margin:2rem auto;max-width:75rem;padding:0 1rem;color:#18231f;font:1rem/1.5 system-ui,sans-serif}
+a{color:#186049} h1,h2,h3{line-height:1.2} h2{margin-top:2rem;border-bottom:2px solid #397c63;padding-bottom:.35em}
+table{border-collapse:collapse;width:100%;margin:1em 0} th,td{text-align:left;padding:.35em .5em;border-bottom:1px solid #cbd8d1;vertical-align:top}
+thead{background:#edf4ef} .plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22rem),1fr));gap:1rem}
+figure{margin:.5rem 0} svg{max-width:100%;height:auto} code{overflow-wrap:anywhere} .wide{overflow-x:auto}
+@media print{body{margin:0} figure,tr{break-inside:avoid} thead{display:table-header-group}}
+</style>
+</head>
+<body>
+{% macro val(v) -%}
+{{ 'Unavailable' if v is none or v is undefined else ('%.3f'|format(v) if v is float else v) }}
+{%- endmacro %}
+{% macro interval(row) -%}
+{% if row.ci_lo is defined and row.ci_lo is not none and row.ci_hi is not none %}{{ val(row.ci_lo) }}–{{ val(row.ci_hi) }}{% else %}Withheld{% endif %}
+{%- endmacro %}
+{% macro rates(rows, by_delivery=false) -%}
+<div class="wide"><table><thead><tr>{% if by_delivery %}<th>Attribute</th><th>Category</th>{% endif %}<th>Measure</th><th>Value</th><th>Numerator</th><th>Eligible corners</th><th>Incomplete</th><th>95% interval</th></tr></thead><tbody>
+{% for row in rows %}<tr>{% if by_delivery %}<td>{{ row.attribute }}</td><td>{{ row.category }}</td>{% endif %}<td>{{ row.measure|replace('_', ' ') }}</td><td>{{ val(row.value) }}</td><td>{{ row.numerator }}</td><td>{{ row.denominator }}</td><td>{{ val(row.n_incomplete) }}</td><td>{{ interval(row) }}</td></tr>{% endfor %}
+</tbody></table></div>
+{%- endmacro %}
+<header>
+<h1>{{ header.team_name }}</h1>
+<p>{{ header.slice_name }} · Season {{ header.season_id }}</p>
+<p>Observed corner dates {{ val(header.date_min) }} to {{ val(header.date_max) }} · {{ header.matches_in_sample }} matches · {{ header.sample_label }}</p>
+<p>StatsBomb Open Data revision <code>{{ header.sha }}</code> · Generated {{ header.generated_utc }} · <a href="#definitions">Method definitions</a></p>
+</header>
+<main>
+<section>
+<h2>Delivery</h2>
+<p>{{ header.corners }} corners. Shares use all corners in the team-season.</p>
+{% if bootstrap_min_matches is defined and header.matches_in_sample == bootstrap_min_matches %}
+<p>This sample has {{ bootstrap_min_matches }} matches. RQ1 and RQ2 intervals require that many matches with a corner or a complete chain, respectively.</p>
+{% endif %}
+<table><thead><tr><th>Attribute</th><th>Category</th><th>Count</th><th>All corners</th><th>Share (%)</th><th>95% interval (%)</th></tr></thead><tbody>
+{% for row in delivery.rows %}<tr><td>{{ row.attribute|replace('_', ' ') }}</td><td>{{ row.category }}</td><td>{{ row.n }}</td><td>{{ row.denominator }}</td><td>{{ val(row.pct) }}</td><td>{{ interval(row) }}</td></tr>{% endfor %}
+</tbody></table>
+<div class="plots">{% for figure in delivery.figures %}<figure>{{ figure.svg|safe }}<figcaption>{{ figure.name|replace('_', ' ') }}</figcaption></figure>{% endfor %}</div>
+{% if forecast %}
+<h3>Historical delivery forecast</h3>
+<p>Historical as-of-date probability that the first delivery ends in the penalty box (backtest; not a tactical prediction).</p>
+<p>As of {{ forecast.as_of_date }} · {{ forecast.method }} · Left {{ val(forecast.p_left) }} · Right {{ val(forecast.p_right) }} · {{ forecast.n_test_corners }} team test corners.</p>
+<table><thead><tr><th>Method</th><th>Brier score</th><th>Slice test corners</th><th>Difference vs model</th><th>95% interval</th></tr></thead><tbody>
+{% for row in forecast.brier %}<tr><td>{{ row.method }}{% if row.chosen %} (chosen){% endif %}</td><td>{{ val(row.brier) }}</td><td>{{ val(row.n_test_corners) }}</td><td>{{ val(row.diff_vs_model) }}</td><td>{{ interval(row) }}</td></tr>{% endfor %}
+</tbody></table>
+{% endif %}
+{% if consistency %}
+<h3>Exploratory delivery consistency</h3>
+<table><thead><tr>{% for name in consistency[0] %}<th>{{ name|replace('_', ' ') }}</th>{% endfor %}</tr></thead><tbody>
+{% for row in consistency %}<tr>{% for v in row.values() %}<td>{{ val(v) }}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table>
+{% endif %}
+</section>
+<section>
+<h2>Outcomes</h2>
+<p>{{ header.complete_chains }} eligible of {{ header.corners }} corners ({{ header.incomplete_chains }} incomplete).</p>
+{{ rates(outcomes.values()|selectattr('measure', 'defined')) }}
+{% if outcomes.sensitivity is not none %}
+<p>Shots-per-corner time-cap sensitivity: {{ val(outcomes.sensitivity.sensitive) }}.</p>
+{% endif %}
+<h3>Chain end reasons</h3>
+<table><thead><tr><th>End reason</th><th>Restart</th><th>Restart team</th><th>Chains</th><th>All corners</th><th>Share</th><th>95% interval</th></tr></thead><tbody>
+{% for row in outcomes.end_reasons %}<tr><td>{{ row.end_reason }}</td><td>{{ val(row.restart_type) }}</td><td>{{ val(row.restart_team) }}</td><td>{{ row.n }}</td><td>{{ row.n_corners }}</td><td>{{ val(row.share) }}</td><td>{{ interval(row) }}</td></tr>{% endfor %}
+</tbody></table>
+<h3>Rates by delivery type for the competition-season</h3>
+{{ rates(outcomes.by_delivery, true) }}
+</section>
+<section>
+<h2>Static setups</h2>
+{% if spatial %}
+<p>{{ spatial.funnel.matched }} matched windows of {{ spatial.funnel.corners }} corners · {{ spatial.funnel.screened }} pass the initial screen · {{ spatial.funnel.zone_eligible }} zone-eligible · {{ spatial.funnel.excluded }} excluded.</p>
+<p>{{ spatial.caveat }} Ground deliveries: {{ spatial.funnel.ground_all }}/{{ spatial.funnel.corners }} overall and {{ spatial.funnel.ground_eligible }}/{{ spatial.funnel.zone_eligible }} among zone-eligible snapshots. Fitted pool: {{ spatial.pool }}.</p>
+{% if spatial.shares|selectattr('denominator', 'gt', 0)|list %}
+<p>Cluster-share intervals resample matches that contribute eligible assignments to the fitted pool.</p>
+<table><thead><tr><th>Cluster</th><th>Snapshots</th><th>Eligible in fit</th><th>Share</th><th>95% interval</th></tr></thead><tbody>
+{% for row in spatial.shares if row.denominator > 0 %}<tr><td>{{ row.cluster }}</td><td>{{ row.n }}</td><td>{{ row.denominator }}</td><td>{{ val(row.share) }}</td><td>{{ interval(row) }}</td></tr>{% endfor %}
+</tbody></table>
+{% elif spatial.outside_primary_pool %}
+<p>This team-season is outside the primary fit. Cluster shares would require assignments from the all-360 refit.</p>
+{% else %}<p>Cluster shares are unavailable for this team-season in the fitted pool.</p>{% endif %}
+<div class="plots">{% for row in spatial.representatives %}<figure>{{ row.svg|safe }}<figcaption>{% if row.label is none %}Eligible snapshot{% else %}Cluster {{ row.label }} representative{% endif %} · Match {{ row.match_id }} · Event {{ row.event_id }}</figcaption></figure>{% endfor %}</div>
+{% else %}
+<p>Spatial data unavailable for this team-season.</p>
+{% endif %}
+</section>
+<section id="definitions">
+<h2>Definitions and limitations</h2>
+<table><thead><tr><th>Parameter</th><th>Value</th><th>Status</th><th>Method note</th></tr></thead><tbody>
+{% for row in definitions %}<tr><td><code>{{ row.name }}</code></td><td><code>{{ row.value|tojson }}</code></td><td>{{ row.status }}</td><td>{{ row.note }}</td></tr>{% endfor %}
+</tbody></table>
+</section>
+</main>
+</body>
+</html>

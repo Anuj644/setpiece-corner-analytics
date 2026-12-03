@@ -6,10 +6,14 @@ import sys
 from pathlib import Path
 
 from setpiece.config import CATALOGUE_PENDING_MESSAGE, ConfigError, load_config
+from setpiece.coverage import run_coverage
+from setpiece.paper_assets import run_paper_assets
 from setpiece.qa import QAResult, run_qa
 from setpiece.rq1.review import run_review_export_rq1
 from setpiece.rq2.review import run_review_export_rq2
 from setpiece.rq3.review import run_review_export_rq3
+from setpiece.stages.all import run_all
+from setpiece.stages.dossier import NoDossierTeams, run_dossier
 from setpiece.stages.forecast import run_forecast
 from setpiece.stages.ingest import run_fetch, run_ingest
 from setpiece.stages.rq1 import run_rq1
@@ -31,7 +35,7 @@ STAGES = (
     "review-export",
 )
 
-# The stages that exist so far: each is called with the loaded Config. The rest exit with 2.
+# Each stage runner is called with the loaded Config.
 RUNNERS = {
     "fetch": run_fetch,
     "ingest": run_ingest,
@@ -40,6 +44,10 @@ RUNNERS = {
     "forecast": run_forecast,
     "rq2": run_rq2,
     "rq3": run_rq3,
+    "coverage": run_coverage,
+    "dossier": run_dossier,
+    "paper-assets": run_paper_assets,
+    "all": run_all,
 }
 
 
@@ -64,6 +72,7 @@ def _qa_exit_code(result: QAResult) -> int:
 # What a stage's return value means for the exit code. A stage not listed exits 0 once it returns.
 EXIT_CODES = {
     "qa": _qa_exit_code,
+    "all": int,
 }
 
 # src/setpiece/cli.py -> repo root
@@ -111,9 +120,13 @@ def main(argv: list[str] | None = None) -> int:
     except (ConfigError, OSError) as exc:
         print(f"setpiece: {exc}", file=sys.stderr)
         return 1
-    if cfg.catalogue_pending and args.stage != "fetch":  # fetch builds the catalogue
+    if cfg.catalogue_pending and args.stage not in {"fetch", "all"}:
         print(CATALOGUE_PENDING_MESSAGE, file=sys.stderr)
         return 1
-    result = run(cfg)
+    try:
+        result = run(cfg)
+    except NoDossierTeams as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
     exit_code = EXIT_CODES.get(args.stage)
     return exit_code(result) if exit_code is not None else 0
