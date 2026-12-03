@@ -2,7 +2,29 @@
 \subsection{RQ1: Delivery and historical forecast}
 % Task 41c.
 \subsection{RQ2: Outcomes after a corner}
+\label{sec:rq2-methods}
 % Task 41d.
+\paragraph{Chain rule.}
+The attacking team is the corner taker's team. Starting with the event after the corner, we walk both teams' events in the source's event order. The phase ends at the first of the following, checked in this order:
+\begin{itemize}
+\item the period ends;
+\item another corner is taken;
+\item play restarts: a throw-in, goal kick, free kick or kick-off pass, a free-kick, penalty or corner shot, or a drop ball;
+\item the source's possession number changes;
+\item the phase passes 15 seconds after the corner;
+\item the attacking team scores, with the scoring event included;
+\item the ball goes dead, with that event included: an event flagged out, a foul without advantage, an offside, or a pass with outcome Out or Pass Offside.
+\end{itemize}
+The restart check comes before the possession check because every restart opens a new possession in the source. A dead-ball ending records the restart that follows it in the same period: its type and whether the attacking or the defending team takes it.
+
+\paragraph{Measures.}
+Shots are the attacking team's shots inside the 15-second phase; an own goal counts once as a goal. A penalty awarded in the phase is flagged, but the penalty shot is not counted because it follows a restart. Possession loss, the restart type and the restart team come from a second chain with the same rule and no time cap. That chain also ends at the defending team's first controlled action: a ball recovery not marked as failed, a completed pass, a carry or a won tackle. A possession loss is therefore an open-play turnover, never a restart. This extra end applies only to the possession chain. A goal scored seconds after a brief defensive touch still counts as a corner goal.
+
+\paragraph{Rates and intervals.}
+For each team-season we report shots per corner, the share of corners with a shot, goals per corner, possession losses per corner, and defending restarts per corner. The denominator is the team-season's eligible corners, those whose phase is complete; all 38{,}799 corners are. Intervals are 95\% match-bootstrap intervals over the team-season's sampled matches, with a zero contribution from a match without a corner. We withhold the interval below five matches with a corner. To test the cap, we rerun the rule at 10 and 20 seconds and without a cap. A team-season is flagged as cap-sensitive if its shots per corner moves by more than half the width of its interval under any variant.
+
+\paragraph{Validation (gate G3).}
+We drew 80 phases from the core slices with a fixed seed, in four strata: short corners, corners with shots, corners where a clearance comes first, and other cases. Two AI reviewers, a Claude subagent and ChatGPT, labelled each phase independently from its raw event timeline without seeing the rule's output. Each marked the last event of the phase, the attacking shots, the goal and whether possession was lost. Agreement between the reviewers is therefore agreement between two AI models. The team set the labelling conventions, an AI adjudicator applied them to all 80 phases, and the team confirmed the resulting consensus. Two rule changes came from this review: passes out of play or offside end the phase, and the possession chain ends at the defence's first controlled action. With the final rule, the rule agreed with the consensus on shots in 77 of 80 phases (Cohen's $\kappa = 0.92$), and on goals and possession losses in all 80. The exact last event matched in 44 of 80 phases. This is partly because the consensus has no time limit, while the rule stops at 15 seconds. A blind AI check of 38 corners outside the reviewed matches agreed with the possession chain in every case.
 \subsection{RQ3: Observed central-box setups}
 \label{sec:rq3-methods}
 \paragraph{Eligibility and orientation.}

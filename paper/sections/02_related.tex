@@ -1,3 +1,10 @@
 \section{Related work}
-% Task 41a: develop the related-work comparison and restore any proposal references.
-\noindent Related-work anchors include tracking-based corner playbooks~\cite{shaw2020}, event-based corner analysis~\cite{munoz2024}, and TacticAI~\cite{wang2024}.
+% Task 41a: related-work comparison with the proposal references.
+\paragraph{Tracking-based corner analysis.}
+Shaw and Gopaladesikan~\cite{shaw2020} classify corners by the runs of the attacking players in tracking data. This identifies each team's recurring routines and lets an analyst search for corners that match a routine. They also identify whether defenders mark zonally or player-to-player. TacticAI~\cite{wang2024} models corners as graphs of player positions from tracking data. It predicts the receiver and whether a shot follows, and it suggests position changes that experts rated favourably. Both approaches rely on full player tracking, which open data do not provide.
+
+\paragraph{Event-based corner analysis.}
+Mu{\~n}oz et al.~\cite{munoz2024} study corners with event data. They turn spatiotemporal events into sequences, mine the sequential patterns that attacking teams use, and relate them to contextual information to find when a tactic is more likely to succeed.
+
+\paragraph{Our position.}
+We work only with open event data and the freeze-frames at the moment of the kick. We do not reconstruct runs or evaluate tactics. Instead we describe deliveries, define and validate what counts as the phase after a corner, and describe the static setups that the frames can show. Each step reports its coverage and denominators, so the results can be reproduced and their limits can be checked.
