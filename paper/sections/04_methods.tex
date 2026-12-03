@@ -1,0 +1,17 @@
+\section{Methods}
+\subsection{RQ1: Delivery and historical forecast}
+% Task 41c.
+\subsection{RQ2: Outcomes after a corner}
+% Task 41d.
+\subsection{RQ3: Observed central-box setups}
+\label{sec:rq3-methods}
+\paragraph{Eligibility and orientation.}
+We link StatsBomb 360 freeze-frames to corner passes by event identifier within each match~\cite{statsbombopen}. A frame must contain finite player coordinates, valid team and goalkeeper flags, and a nondegenerate visible-area polygon. At least 90\% of observed player centers must lie inside or on that polygon. We mirror right-side corners into the left-corner reference by replacing \(y\) with \(80-y\) for both players and the camera polygon.
+
+We form four central-box zones by crossing near- and far-central \(y\)-bands (30--40 and 40--50) with the six-yard and deep \(x\)-bands (114--120 and 102--114). A zone passes when every point on its one-unit grid lies inside or on the polygon. We require all four zones to pass. At shared boundaries, \(x=114\) belongs to the six-yard band and \(y=40\) to the far-central band. We count observed attackers and defenders separately in each zone, including goalkeepers, yielding eight raw counts per frame. The coverage funnel records all corners, linked snapshots, screened snapshots, and zone-eligible snapshots.
+
+\paragraph{Clustering and stability.}
+The primary fit pools the core competition-seasons with 360 data (\texttt{core\_360}). Fitting requires at least 50 eligible snapshots and two contributing matches. We use \(k\)-means with 50 initializations for each \(k\) from 2 to 5 and score separation with silhouette~\cite{rousseeuw1987}. Stability uses 100 refits, each drawing 80\% of whole matches without replacement. We compare each refit with the original fit on the draw's snapshots using the adjusted Rand index (ARI)~\cite{hubert1985}. Per cluster, we average the maximum Jaccard overlap with any refit cluster~\cite{hennig2007}. We select the highest silhouette among fits with mean ARI of at least 0.6 and break ties in favor of smaller \(k\). A feasible \(k=2\) fallback is flagged as weak if no candidate meets the ARI floor. In a stable fit, we report a cluster as supported when its mean best-overlap Jaccard is at least 0.6.
+
+\paragraph{Sensitivity and review.}
+At the selected \(k\), we refit with a buffered visibility grid, without goalkeepers, with a minimum of 16 observed players, and with polygon-consistency thresholds of 80\% and 100\%. An additional fit pools all slices with eligible 360 snapshots. Comparisons use their shared eligible snapshots, with centroids aligned by minimum total squared distance. Claude and ChatGPT reviewed 39 rendered G4 panels for displayed orientation, visible-area alignment, and player counts by zone. The single-panel render shows the transformed view. Validating the reflection directly against the source requires a paired view.
