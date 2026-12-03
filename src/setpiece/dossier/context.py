@@ -21,7 +21,7 @@ def _records(table):
 
 
 def _svg(text):
-    return text[text.index("<svg") :]
+    return "\n".join(line.rstrip() for line in text[text.index("<svg") :].splitlines())
 
 
 def _forecast(cfg, pair, team_id):
@@ -76,6 +76,8 @@ def _spatial(cfg, pair, team_id):
         "shares": _records(own("rq3_team_shares")),
         "representatives": reps,
         "pool": cfg.p("rq3_pool"),
+        "outside_primary_pool": cfg.p("rq3_pool") == "core_360"
+        and pair not in {(s.competition_id, s.season_id) for s in cfg.core_slices if s.has_360},
         "caveat": "Camera coverage and the visibility screen can change the delivery mix. "
         "Compare ground deliveries among all corners and among eligible snapshots. "
         "The cluster shares describe the fitted pool.",
@@ -128,6 +130,7 @@ def build_context(cfg: Config, competition_id: int, season_id: int, team_id: int
         else None,
         "outcomes": outcomes,
         "spatial": _spatial(cfg, pair, team_id) if header["spatial_available"] else None,
+        "bootstrap_min_matches": cfg.p("bootstrap_min_matches"),
         "definitions": [
             {"name": name, "value": param.value, "status": param.status, "note": param.note}
             for name, param in cfg.params.items()

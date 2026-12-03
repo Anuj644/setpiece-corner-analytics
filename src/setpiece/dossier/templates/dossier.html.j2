@@ -35,6 +35,9 @@ figure{margin:.5rem 0} svg{max-width:100%;height:auto} code{overflow-wrap:anywhe
 <section>
 <h2>Delivery</h2>
 <p>{{ header.corners }} corners. Shares use all corners in the team-season.</p>
+{% if bootstrap_min_matches is defined and header.matches_in_sample == bootstrap_min_matches %}
+<p>This sample has {{ bootstrap_min_matches }} matches. RQ1 and RQ2 intervals require that many matches with a corner or a complete chain, respectively.</p>
+{% endif %}
 <table><thead><tr><th>Attribute</th><th>Category</th><th>Count</th><th>All corners</th><th>Share (%)</th><th>95% interval (%)</th></tr></thead><tbody>
 {% for row in delivery.rows %}<tr><td>{{ row.attribute|replace('_', ' ') }}</td><td>{{ row.category }}</td><td>{{ row.n }}</td><td>{{ row.denominator }}</td><td>{{ val(row.pct) }}</td><td>{{ interval(row) }}</td></tr>{% endfor %}
 </tbody></table>
@@ -74,9 +77,12 @@ figure{margin:.5rem 0} svg{max-width:100%;height:auto} code{overflow-wrap:anywhe
 <p>{{ spatial.funnel.matched }} matched windows of {{ spatial.funnel.corners }} corners · {{ spatial.funnel.screened }} pass the initial screen · {{ spatial.funnel.zone_eligible }} zone-eligible · {{ spatial.funnel.excluded }} excluded.</p>
 <p>{{ spatial.caveat }} Ground deliveries: {{ spatial.funnel.ground_all }}/{{ spatial.funnel.corners }} overall and {{ spatial.funnel.ground_eligible }}/{{ spatial.funnel.zone_eligible }} among zone-eligible snapshots. Fitted pool: {{ spatial.pool }}.</p>
 {% if spatial.shares|selectattr('denominator', 'gt', 0)|list %}
+<p>Cluster-share intervals resample matches that contribute eligible assignments to the fitted pool.</p>
 <table><thead><tr><th>Cluster</th><th>Snapshots</th><th>Eligible in fit</th><th>Share</th><th>95% interval</th></tr></thead><tbody>
 {% for row in spatial.shares if row.denominator > 0 %}<tr><td>{{ row.cluster }}</td><td>{{ row.n }}</td><td>{{ row.denominator }}</td><td>{{ val(row.share) }}</td><td>{{ interval(row) }}</td></tr>{% endfor %}
 </tbody></table>
+{% elif spatial.outside_primary_pool %}
+<p>This team-season is outside the primary fit. Cluster shares would require assignments from the all-360 refit.</p>
 {% else %}<p>Cluster shares are unavailable for this team-season in the fitted pool.</p>{% endif %}
 <div class="plots">{% for row in spatial.representatives %}<figure>{{ row.svg|safe }}<figcaption>{% if row.label is none %}Eligible snapshot{% else %}Cluster {{ row.label }} representative{% endif %} · Match {{ row.match_id }} · Event {{ row.event_id }}</figcaption></figure>{% endfor %}</div>
 {% else %}
