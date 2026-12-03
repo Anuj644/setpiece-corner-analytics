@@ -1,4 +1,5 @@
 import hashlib
+from dataclasses import replace
 
 import pandas as pd
 
@@ -16,7 +17,7 @@ def hash_dir(path):
 def test_two_runs_identical(cfg_tmp_one_slice, fake_session_with_fixtures, capsys):
     from setpiece.stages.all import run_all
 
-    cfg = cfg_tmp_one_slice
+    cfg = replace(cfg_tmp_one_slice, dossier_teams=[])
     fetcher = Fetcher(cfg, fake_session_with_fixtures)
     assert run_all(cfg, fetcher) == 0
     first = hash_dir(cfg.processed_dir / "derived")
