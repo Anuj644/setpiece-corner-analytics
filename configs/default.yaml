@@ -27,7 +27,16 @@ slices:
 
 # Filled at gate G5 with {competition_id, season_id, team_id}.
 dossier:
-  teams: []
+  # G5: at least 40 corners, five sampled matches and 20 supported forecast
+  # test corners. Route A also requires 15 eligible 360 snapshots.
+  # Use at most one season per team.
+  teams:
+    - {competition_id: 9, season_id: 281, team_id: 904}  # Bayer Leverkusen
+    - {competition_id: 11, season_id: 90, team_id: 217}  # Barcelona
+    - {competition_id: 7, season_id: 235, team_id: 131}  # Paris Saint-Germain
+    - {competition_id: 55, season_id: 282, team_id: 780}  # Portugal
+    - {competition_id: 2, season_id: 27, team_id: 24}  # Liverpool
+    - {competition_id: 49, season_id: 107, team_id: 9100}  # Angel City
 
 params:
   corpus_expansion:
