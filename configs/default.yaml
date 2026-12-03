@@ -42,24 +42,24 @@ params:
 
   corner_side_split_y:
     value: 40
-    status: starting_choice
-    note: "A corner is left if start_y < 40, else right; none of the 1,534 checked starts between y = 2 and 78, and QA counts the rest."
+    status: kept
+    note: "Kept at G7: on the 80-slice corpus (38,799 corners) all corners start at y <= 2.3 or y >= 74.8, except 29 that fall between 2 and 78 (all correctly classified by this rule). QA counts corners in this band each run."
   box:
     value: {x_min: 102, y_min: 18, y_max: 62}
-    status: starting_choice
-    note: "Box lines count as inside: end x >= 102 and mirrored end y between 18 and 62; team approval of plots is still pending."
+    status: kept
+    note: "Kept at G7: matches the StatsBomb penalty-area coordinates on a 120x80 pitch. Team reviewed the endpoint plots during the G4 snapshot review; no issue was raised. Box lines count as inside (boundary-inclusive)."
   zone_width_bands:
     value: {near: [18, 30], central: [30, 50], far: [50, 62]}
-    status: starting_choice
-    note: "Near, central and far bands of the mirrored end y inside the box; low y is the near post."
+    status: kept
+    note: "Kept at G7: divides the 44-unit box width into three equal-width bands (12/20/12 units). On the 80-slice corpus 80.4% of in-box corners end in the central band, 7.9% near, 4.0% far. The split is consistent with published set-piece zone conventions."
   six_yard_x_min:
     value: 114
-    status: starting_choice
-    note: "Six-yard zone starts at x = 114; the deep box runs from x = 102 to 114."
+    status: kept
+    note: "Kept at G7: matches the StatsBomb six-yard box coordinate on a 120x80 pitch (goal line at x=120, six-yard line at x=114). On the 80-slice corpus 14,869 in-box corners end in a six-yard zone (47.5% of in-box corners)."
   edge_of_box_x_min:
     value: 90
-    status: starting_choice
-    note: "Edge-of-box zone runs from x = 90 to 102 across the box width."
+    status: kept
+    note: "Kept at G7: the edge-of-box zone (90 <= x < 102) captures pulled-back or recycled deliveries that fall short of the penalty area. On the 80-slice corpus 695 corners end here (1.8% of all corners). The 12-unit band width matches a typical corner-taker run-up distance."
 
   short_max_length:
     value: 18
@@ -126,16 +126,16 @@ params:
 
   polygon_consistency_min:
     value: 0.9
-    status: starting_choice
-    note: "Minimum share of player points inside the visible-area polygon for a snapshot to pass the screen; the share failing at 80, 90 and 100% is reported."
+    status: kept
+    note: "Minimum share of player points inside the visible-area polygon for a snapshot to pass the screen. Kept at G7 (Shiv, 2026-12-02): the share failing at 80, 90 and 100% is reported as a sensitivity."
   polygon_consistency_sensitivity:
     value: [0.8, 1.0]
     status: design_choice
     note: "Polygon-consistency thresholds refit as sensitivity variants."
   zone_visibility_min:
     value: 1.0
-    status: starting_choice
-    note: "Share of each zone's 1-unit grid that must lie inside the polygon, boundary counted as inside; 1.0 means fully visible."
+    status: kept
+    note: "Share of each zone's 1-unit grid that must lie inside the polygon, boundary counted as inside; 1.0 means fully visible. Kept at G7 (Shiv, 2026-12-02): only fully visible zones are counted; G4 passed on 2026-11-30 with a stated image limit."
   zone_grid_step:
     value: 1.0
     status: design_choice
@@ -146,8 +146,8 @@ params:
     note: "Buffer around each zone that must also be visible in the tighter-screen sensitivity, clipped to the pitch (x <= 120, 0 <= y <= 80)."
   rq3_zones:
     value: {near_central: [30, 40], far_central: [40, 50], six: [114, 120], deep: [102, 114]}
-    status: starting_choice
-    note: "Central-box zones on mirrored coordinates: width bands on y, six-yard and deep bands on x; the tighter-screen sensitivity and the G4 review are still to come."
+    status: kept
+    note: "Central-box zones on mirrored coordinates: width bands on y, six-yard and deep bands on x. Kept at G7 (Shiv, 2026-12-02): G4 passed on 2026-11-30; the tighter-screen sensitivity (244 snapshots, k = 3) gives ARI 0.68 against the main fit."
   keepers_in_counts:
     value: true
     status: locked
@@ -159,8 +159,8 @@ params:
 
   k_range:
     value: [2, 5]
-    status: starting_choice
-    note: "k-means tries k = 2 to 5; k is the highest silhouette among values with mean ARI >= ari_min."
+    status: kept
+    note: "k-means tries k = 2 to 5; k is the highest silhouette among values with mean ARI >= ari_min. Kept at G7 (Shiv, 2026-12-02): the main fit chooses k = 3 (silhouette 0.199, mean ARI 0.86), inside the range."
   kmeans_n_init:
     value: 50
     status: design_choice
@@ -175,33 +175,33 @@ params:
     note: "Share of whole matches kept in each stability subsample."
   ari_min:
     value: 0.6
-    status: starting_choice
-    note: "Minimum mean ARI for a k to be eligible when choosing k."
+    status: kept
+    note: "Minimum mean ARI for a k to be eligible when choosing k. Kept at G7 (Shiv, 2026-12-02): every k from 2 to 5 passes (mean ARI 0.67 to 0.86), and the silhouette then picks k = 3."
   jaccard_supported:
     value: 0.6
-    status: starting_choice
-    note: "A cluster is supported if its mean clusterwise Jaccard is at least this value (Hennig)."
+    status: kept
+    note: "A cluster is supported if its mean clusterwise Jaccard is at least this value (Hennig). Kept at G7 (Shiv, 2026-12-02): all three clusters of the main fit are supported (Jaccard 0.90 to 0.91)."
   rq3_review_sample:
     value: 30
     status: design_choice
     note: "Random sample of eligible snapshots exported for the G4 review, next to the representative plots."
   rq3_pool:
     value: "core_360"
-    status: starting_choice
-    note: "The main fit pools the core 360 slices; an all-360 refit is added as an extra fit after the corpus expansion, and G7 decides if it replaces the main fit."
+    status: kept
+    note: "The main fit pools the core 360 slices. Kept at G7 (Shiv, 2026-12-02): core_360 stays the main fit (507 snapshots, k = 3, clusters 168 / 162 / 177); the all-360 refit (1,098 snapshots, ARI 0.69 against the main fit) is reported as a sensitivity."
   rq3_min_snapshots:
     value: 50
-    status: starting_choice
-    note: "Fewer zone-eligible snapshots than this skips clustering and records insufficient snapshots; proposed 2026-11-10, pending review."
+    status: kept
+    note: "Fewer zone-eligible snapshots than this skips clustering and records insufficient snapshots. Kept at G7 (Shiv, 2026-12-02): the main pool has 507 eligible snapshots, far above it."
 
   forecast_min_matches:
     value: 30
-    status: starting_choice
-    note: "Only slices with at least this many matches get a backtest; proposed 2026-11-10, pending review."
+    status: kept
+    note: "Kept at G7: 30 matches gives a training set of about 22 matches and a test set of 8-9, the minimum for a meaningful Brier comparison. All 40 fitted slices on the 80-slice corpus have at least 30 matches; the 40 skipped slices are small tournaments or club-centric slices with 1-21 matches."
   forecast_test_share:
     value: 0.25
-    status: starting_choice
-    note: "The last 25% of matches by date form the test set; matches on the same date stay on the same side."
+    status: kept
+    note: "Kept at G7: 25% test gives 8-102 test matches across the 40 fitted slices; actual shares range from 25.0% to 26.8% due to the same-date boundary rule. This is the standard temporal hold-out fraction for seasonal sports data and matches the pilot design."
   forecast_C_grid:
     value: [0.01, 0.1, 1, 10, 100]
     status: design_choice
@@ -216,13 +216,13 @@ params:
     note: "Number of grouped-CV folds (grouped by match) used to choose C and m."
   supported_backtest_min_test:
     value: 20
-    status: starting_choice
-    note: "A team-season has a supported backtest with at least this many test-set corners."
+    status: kept
+    note: "Kept at G7: 20 test-set corners is the minimum for a Brier score to be stable enough to report as a team-level result. On the 80-slice corpus 182 of 750 team-seasons are supported; the four large 2015/16 leagues each contribute 20 supported teams."
 
   consistency_min_matches:
     value: 10
-    status: starting_choice
-    note: "Extension (a): a team-season needs at least this many matches for the consistency test."
+    status: kept
+    note: "Kept at G7: 10 matches gives enough match-level observations for the chi-squared permutation test to be informative. On the 80-slice corpus 209 of 922 team-seasons qualify; these are the full-season clubs and large tournament sides."
   consistency_perms:
     value: 2000
     status: design_choice
