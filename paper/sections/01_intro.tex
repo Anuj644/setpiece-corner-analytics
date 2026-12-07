@@ -1,4 +1,20 @@
 \section{Introduction}
 % Task 41a: P6-a motivation, questions, and contributions.
-This project addresses the corner-kick analysis task in the CARDS
-research program~\cite{cards2026}.
+Corners are among the most frequent set pieces in football, and clubs prepare them in detail. Much published work on corners uses tracking data, which is rarely public. This project addresses the corner-kick analysis task (P6-a, set-piece mining on open data) in the CARDS research program~\cite{cards2026}. It asks how much can be learned about corners from StatsBomb Open Data alone~\cite{statsbombopen}.
+
+We study three questions:
+\begin{itemize}
+\item \textbf{RQ1, delivery.} How do teams deliver corners: technique, height, side, short corners and where the first delivery ends? As an extension, we backtest a forecast of whether the first delivery ends in the penalty box.
+\item \textbf{RQ2, outcomes.} What happens after a corner? We define a rule for the phase that follows each corner, check it against AI-assisted labels reviewed by the team, and report shots, goals and possession losses per corner.
+\item \textbf{RQ3, setups.} Which static central-box setups appear in the 360 freeze-frames taken at the kick?
+\end{itemize}
+
+The analysis is descriptive: we do not predict goals, recommend tactics or make causal claims about delivery choices.
+
+\paragraph{Contributions.}
+\begin{enumerate}
+\item A reproducible pipeline over the whole open-data catalogue at a pinned revision: 80 competition-seasons, 3{,}961 matches and 38{,}799 corners. Every rate carries its denominator and, where at least five matches support it, a match-bootstrap interval.
+\item A corner-phase rule for RQ2, checked against a consensus built from two AI-assisted labellings and by an AI-assisted blind check outside that sample; the team reviewed and confirmed both. Its time cap is examined with 10-second, 20-second and uncapped variants.
+\item Exploratory clusters of central-box setups with silhouette, stability and visibility checks, reported whether or not the clusters are strong.
+\item Six team-season scouting dossiers that state their sample coverage and, where 360 data allow, their spatial coverage.
+\end{enumerate}

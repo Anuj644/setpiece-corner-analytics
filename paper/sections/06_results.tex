@@ -1,11 +1,24 @@
 \section{Results}
-% Task 41f: add interpretation with table provenance.
+% Task 41f: add interpretation with table provenance. RQ1 and RQ3 go in their own subsections.
 % \input{tables/rq1_delivery}
-% \input{tables/rq2_outcomes}
-% \input{tables/rq2_sensitivity}
 % \input{tables/rq3_k_selection}
 % \input{tables/rq3_sensitivity}
 % \input{tables/forecast_backtest}
-% Individual figure placeholders: rq1_zones, rq1_technique, rq2_rates,
+% Individual figure placeholders: rq1_zones, rq1_technique,
 % rq3_centroids, rq3_representatives, forecast_reliability.
+% (rq2_rates repeats Table rq2_outcomes, so RQ2 uses the table.)
 % Example: \includegraphics[width=\columnwidth]{rq3_centroids}
+\subsection{RQ2: Outcomes after a corner}
+\label{sec:rq2-results}
+\paragraph{Corpus rates.}
+Across the 38{,}799 corners, the attacking team took 14{,}493 shots within the 15-second phase, 0.374 per corner, and 33.6\% of corners produced at least one shot (Table~\ref{tab:rq2_outcomes}). The phases produced 1{,}323 goals, 0.034 per corner or about one goal every 29 corners. The attacking team lost possession in open play after 41.7\% of corners, and the defending team took the next restart after 31.6\%. A penalty was awarded within the phase after 132 corners; the penalty kick itself is not counted, because it follows a restart.
+
+\input{tables/rq2_outcomes}
+
+\paragraph{How the phase ends.}
+Thirty percent of phases end when the ball goes out of play or play stops for a foul or offside, and 24.4\% are still live when they reach the 15-second cap (Table~\ref{tab:rq2_end_reasons}). Another 22.6\% end at a change of possession and 16.1\% at a restart; 3.4\% end in a goal. Shots after the cap in those still-live phases appear only in the 20-second and uncapped variants (Section~\ref{sec:rq2-evaluation}).
+
+\input{tables/rq2_end_reasons}
+
+\paragraph{Team-seasons.}
+Rates vary between team-seasons. Among the 284 team-seasons with an interval, shots per corner have a median of 0.38, the middle half lies between 0.33 and 0.45, and the range is 0.15 to 0.84. We describe these differences without attributing them to delivery choices or tactics. The dossiers report each selected team-season's rates with their denominators.

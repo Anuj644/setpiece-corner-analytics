@@ -1,3 +1,19 @@
 \section{Data, coverage, and ingestion}
+\label{sec:data}
 % Task 41b: catalogue, QA, event/360 linkage, and sample labels.
-% Asset: \input{tables/corpus_coverage} (use a two-column-wide float).
+\paragraph{Source and corpus.}
+We use StatsBomb Open Data at the pinned revision \texttt{4b73468}~\cite{statsbombopen}. Five core competition-seasons were ingested first: the FIFA World Cup 2022, Premier League 2015/16, Bundesliga 2023/24, La Liga 2020/21 and Ligue 1 2022/23. We then added every other competition-season in the catalogue at the same revision. The corpus has 80 competition-seasons, 3{,}961 matches, 13{,}911{,}986 events and 38{,}799 corners (Table~\ref{tab:corpus_coverage}). A corner is a pass whose type is Corner. The 33 corners taken straight at goal, which the source records as shots, are counted separately and never merged with the passes.
+
+\input{tables/corpus_coverage}
+
+\paragraph{Ingestion and linkage.}
+The pipeline downloads the raw files at the pinned revision and flattens them into one event table and one table of corner freeze-frames. Freeze-frames join to corners by event identifier within each match, with no fuzzy matching. One 360 file at the pinned revision is corrupt (a Women's Euro 2022 match); we treat that match as having no 360 data. One command, \texttt{python -m setpiece all}, downloads the data at the pinned revision and rebuilds every table and figure in this paper and the six dossiers; the repository's README gives the steps.
+
+\paragraph{360 coverage.}
+Freeze-frames exist only for 11 of the 80 competition-seasons and, within them, not for every corner: these 11 hold 4{,}017 corners, of which 2{,}468 have a matched frame (6.4\% of all 38{,}799 corners). Of the matched frames, 2{,}437 pass the frame screens and 1{,}098 show all four central-box zones. The core slices contribute 507 of these, which form the primary RQ3 fit (Section~\ref{sec:rq3-methods}).
+
+\paragraph{Sample labels.}
+Open data are often club-centric: one club's season is covered in full, while each opponent appears in only one or two matches. Every team-season therefore carries a label, such as a complete season, an incomplete season ($k$ of $n$ matches), a full or partial tournament, or an unknown season length. The labels come from sourced season lengths and tournament sizes, not from counting teams in the data. They appear in every summary and dossier, and an incomplete sample is never presented as a full season.
+
+\paragraph{Quality checks.}
+The QA stage reports no errors on the full corpus. It reports warnings we keep visible rather than repair. These include 1{,}532 events with coordinates out of range and 29 corners recorded more than two units from the touchline, all still assigned the right side. There are also 1{,}429 corners whose technique and height disagree, and 616 events whose timestamp is earlier than the previous one; event order always comes from the source's event index. On the World Cup 2022 and the three club slices (Bundesliga, La Liga and Ligue 1) the pipeline reproduces the reference counts of an earlier exploratory audit, for example 64 matches, 234{,}637 events, 569 corners and 300 corners with a matched frame for the World Cup. Only two zone-visibility figures of the audit do not reproduce, because its geometry is unknown.

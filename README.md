@@ -32,8 +32,14 @@ python -m setpiece --help
 The full run executes `fetch`, `ingest`, `qa`, `rq1`, `forecast`, `rq2`,
 `rq3`, `coverage`, `dossier` and `paper-assets` in that order. Each stage is also
 available separately. `review-export rq1`, `review-export rq2` and `review-export rq3`
-generate review material. Until the team selects team-seasons in `dossier.teams`,
-`all` reports the empty dossier selection and continues to paper assets.
+generate review material. The six dossier team-seasons are listed under `dossier.teams`
+in `configs/default.yaml`; a run rewrites `reports/dossiers/`, and `git diff` then shows
+any difference from the committed dossiers (the generation and run time stamps always
+change).
+
+The download and processed tables need about 3 GB of disk (1.5 GB each). On a Windows
+laptop, the stages from `fetch` to `forecast` took about 35 minutes in the 2026-12-01
+run; a first download can take longer.
 
 | Output | Location |
 | --- | --- |
@@ -55,9 +61,10 @@ Cup 2022, Premier League 2015/16, Bundesliga 2023/24, La Liga 2020/21 and Ligue 
 ```
 python -m pytest
 python -m pytest -m data
-ruff check .
-ruff format --check .
+ruff check src tests
 ```
+
+`pytest -m data` needs the pinned data from a full run.
 
 CI: GitHub Actions planned (future work).
 
@@ -96,8 +103,8 @@ manifest for the counts and status.
 The G4 export writes three representative images per cluster when available and a
 seeded sample of up to 30 eligible snapshots under `reports/review/rq3/`. Reviewers
 fill in a copy of `review.csv` to record camera alignment, orientation, and zone-count
-checks. The review evidence from the two AI reviewers is recorded separately from the
-automated checks.
+checks. The AI-assisted review evidence, checked by the team, is recorded separately
+from the automated checks.
 
 ## Attribution
 
