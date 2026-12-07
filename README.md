@@ -61,9 +61,10 @@ Cup 2022, Premier League 2015/16, Bundesliga 2023/24, La Liga 2020/21 and Ligue 
 ```
 python -m pytest
 python -m pytest -m data
-ruff check .
-ruff format --check .
+ruff check src tests
 ```
+
+`pytest -m data` needs the pinned data from a full run.
 
 CI: GitHub Actions planned (future work).
 
