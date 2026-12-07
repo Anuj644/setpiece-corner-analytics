@@ -54,13 +54,103 @@ def to_booktabs(df: pd.DataFrame, caption: str, label: str, wide: bool = False) 
 _WIDE_TABLES = {"corpus_coverage"}
 
 
+_AGREEMENT_STATISTICS = {
+    "Last event exact": "boundary_exact",
+    "Shots exact": "exact_shot_count",
+    "Shots kappa": "kappa_shot_count",
+    "Goals exact": "exact_goal",
+    "Goals kappa": "kappa_goal",
+    "Possession lost exact": "exact_lost_possession",
+    "Possession lost kappa": "kappa_lost_possession",
+}
+
+
 def _review_agreement(cfg):
+    """The two AI labellings of the RQ2 review sample against each other; empty without them."""
     folder = cfg.reports_dir / "review" / "rq2"
     paths = [folder / "labels_claude.csv", folder / "labels_chatgpt.csv"]
     if not all(p.is_file() for p in paths):
-        return pd.DataFrame()
+        return pd.DataFrame(), 0
     result = agreement(*(pd.read_csv(path) for path in paths))
-    return pd.DataFrame(result.items(), columns=["Statistic", "Value"])
+    rows = [(label, result[key]) for label, key in _AGREEMENT_STATISTICS.items()]
+    return pd.DataFrame(rows, columns=["Statistic", "Value"]), result["n"]
+
+
+_RQ2_MEASURES = {
+    "shots_per_corner": "Shots per corner",
+    "pct_corners_with_shot": "Share of corners with a shot",
+    "goals_per_corner": "Goals per corner",
+    "losses_per_corner": "Possession losses per corner",
+    "defending_restarts_per_corner": "Defending restarts per corner",
+}
+_CAP_LABELS = {"cap10": "10 s", "cap20": "20 s", "nocap": "No cap"}
+_END_REASONS = {
+    "stoppage": "Ball out of play, foul or offside",
+    "time_cap": "15-second cap",
+    "possession_change": "Possession change",
+    "restart": "Restart",
+    "goal": "Goal",
+    "new_corner": "Another corner",
+    "period_end": "End of the period",
+}
+
+
+def _rq2_outcome_table(rates):
+    """The corpus RQ2 rates with readable labels, in a fixed order."""
+    order = list(_RQ2_MEASURES)
+    shown = rates.loc[rates["measure"].isin(order)].copy()
+    shown = shown.assign(_order=shown["measure"].map(order.index)).sort_values("_order")
+    return pd.DataFrame(
+        {
+            "Measure": shown["measure"].map(_RQ2_MEASURES).to_numpy(),
+            "Count": shown["numerator"].to_numpy(),
+            "Eligible corners": shown["denominator"].to_numpy(),
+            "Rate": shown["value"].to_numpy(),
+        }
+    )
+
+
+def _rq2_cap_table(caps, rates):
+    """Shots per corner at the main cap, then at each alternative cap."""
+    if "measure" in caps.columns:
+        caps = caps.loc[caps["measure"] == "shots_per_corner"]
+    main = rates.loc[rates["measure"] == "shots_per_corner"]
+    rows = []
+    if len(main):
+        rows.append(
+            {
+                "Cap": "15 s (main)",
+                "Shots": main["numerator"].sum(),
+                "Eligible corners": main["denominator"].sum(),
+            }
+        )
+    for name in caps.columns:
+        variant = name.removeprefix("numerator_")
+        if name.startswith("numerator_") and f"denominator_{variant}" in caps.columns:
+            rows.append(
+                {
+                    "Cap": _CAP_LABELS.get(variant, variant),
+                    "Shots": caps[name].sum(),
+                    "Eligible corners": caps[f"denominator_{variant}"].sum(),
+                }
+            )
+    table = pd.DataFrame(rows)
+    if len(table):
+        eligible = table["Eligible corners"]
+        table["Shots per corner"] = table["Shots"] / eligible.where(eligible > 0)
+    return table
+
+
+def _rq2_end_reasons(outcomes):
+    """How the main phase ends, most common first."""
+    counts = outcomes["end_reason"].astype("string").value_counts()
+    return pd.DataFrame(
+        {
+            "Phase ends at": [_END_REASONS.get(r, r.replace("_", " ")) for r in counts.index],
+            "Corners": counts.to_numpy(),
+            "Share": (counts / counts.sum()).to_numpy(),
+        }
+    )
 
 
 _RULE_VARIANTS = {
@@ -145,22 +235,8 @@ def _paper_tables(cfg):
         ["numerator", "denominator", "n_incomplete"]
     ].sum()
     rates["value"] = rates["numerator"] / rates["denominator"].where(rates["denominator"] > 0)
-    caps = derived("rq2_sensitivity")
-    by_cap = [
-        {
-            "Cap variant": name.removeprefix("numerator_"),
-            "Shots": caps[name].sum(),
-            "Eligible corners": caps[f"denominator_{name.removeprefix('numerator_')}"].sum(),
-        }
-        for name in caps.columns
-        if name.startswith("numerator_")
-        and f"denominator_{name.removeprefix('numerator_')}" in caps.columns
-    ]
-    sensitivity = pd.DataFrame(by_cap)
-    if len(sensitivity):
-        sensitivity["Shots per corner"] = sensitivity["Shots"] / sensitivity[
-            "Eligible corners"
-        ].where(sensitivity["Eligible corners"] > 0)
+    sensitivity = _rq2_cap_table(derived("rq2_sensitivity"), rates)
+    labeller_agreement, n_labelled = _review_agreement(cfg)
     k_selection = derived("rq3_k_table").drop(columns="jaccard")
     rq3_sensitivity = derived("rq3_sensitivity")[
         ["profile", "status", "k", "eligible_snapshots", "shared_snapshots", "ari"]
@@ -170,13 +246,23 @@ def _paper_tables(cfg):
     tables = {
         "corpus_coverage": (counts, "Coverage of the core and expanded corpus"),
         "rq1_delivery": (delivery.drop(columns=["ci_lo", "ci_hi"]), "Corpus-weighted delivery mix"),
-        "rq2_outcomes": (rates, "Outcomes per eligible corner across the corpus"),
-        "rq2_agreement": (_review_agreement(cfg), "Independent AI label agreement for RQ2"),
+        "rq2_outcomes": (
+            _rq2_outcome_table(rates),
+            "Outcomes per eligible corner across the corpus",
+        ),
+        "rq2_agreement": (
+            labeller_agreement,
+            f"Agreement between the two AI labellings of the {n_labelled} reviewed RQ2 phases",
+        ),
         "rq2_rule_agreement": (
             rule_agreement,
             f"RQ2 chain rule against the consensus labels of {n_reviewed} reviewed phases",
         ),
-        "rq2_sensitivity": (sensitivity, "Shots under the alternative chain caps"),
+        "rq2_sensitivity": (sensitivity, "Shots per corner at each chain cap"),
+        "rq2_end_reasons": (
+            _rq2_end_reasons(derived("rq2_outcomes")),
+            "How the 15-second phase after a corner ends",
+        ),
         "rq3_k_selection": (k_selection, "Central-box clustering model selection"),
         "rq3_sensitivity": (rq3_sensitivity, "Central-box clustering sensitivity"),
         "forecast_backtest": (

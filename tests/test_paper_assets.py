@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 
 def test_booktabs_and_escaping():
@@ -55,11 +56,12 @@ def test_stage_writes_expected_files(cfg_tmp_one_slice, fake_session_with_fixtur
     run_forecast(cfg)
     run_rq2(cfg)
     run_rq3(cfg)
-    assert run_paper_assets(cfg)["tables"] == 9
+    assert run_paper_assets(cfg)["tables"] == 10
     tables = cfg.paper_dir / "tables"
     assert (tables / "rq2_outcomes.tex").exists()
     assert "No data" in (tables / "forecast_backtest.tex").read_text(encoding="utf-8")
     assert "No data" in (tables / "rq2_rule_agreement.tex").read_text(encoding="utf-8")
+    assert "Phase ends at" in (tables / "rq2_end_reasons.tex").read_text(encoding="utf-8")
     coverage = (tables / "corpus_coverage.tex").read_text(encoding="utf-8")
     assert coverage.startswith("\\begin{table*}") and coverage.endswith("\\end{table*}\n")
     assert (tables / "rq2_outcomes.tex").read_text(encoding="utf-8").startswith("\\begin{table}")
@@ -125,3 +127,80 @@ def test_rule_agreement_is_empty_without_the_review_files(cfg_tmp):
 
     table, n = _rule_agreement(cfg_tmp)
     assert table.empty and n == 0
+
+
+def test_rq2_outcome_table_has_readable_labels_in_a_fixed_order():
+    from setpiece.paper_assets import _rq2_outcome_table
+
+    rates = pd.DataFrame(
+        {
+            "measure": ["goals_per_corner", "shots_per_corner"],
+            "numerator": [3, 40],
+            "denominator": [100, 100],
+            "n_incomplete": [0, 0],
+            "value": [0.03, 0.4],
+        }
+    )
+    table = _rq2_outcome_table(rates)
+    assert table.columns.tolist() == ["Measure", "Count", "Eligible corners", "Rate"]
+    assert table["Measure"].tolist() == ["Shots per corner", "Goals per corner"]
+    assert table["Count"].tolist() == [40, 3]
+
+
+def test_rq2_cap_table_starts_with_the_main_cap():
+    from setpiece.paper_assets import _rq2_cap_table
+
+    rates = pd.DataFrame(
+        {"measure": ["shots_per_corner"], "numerator": [40], "denominator": [100], "value": [0.4]}
+    )
+    caps = pd.DataFrame(
+        {
+            "numerator_cap10": [30],
+            "denominator_cap10": [100],
+            "numerator_nocap": [50],
+            "denominator_nocap": [100],
+        }
+    )
+    table = _rq2_cap_table(caps, rates)
+    assert table["Cap"].tolist() == ["15 s (main)", "10 s", "No cap"]
+    assert table["Shots"].tolist() == [40, 30, 50]
+    assert table["Shots per corner"].tolist() == [0.4, 0.3, 0.5]
+
+
+def test_rq2_end_reasons_counts_each_ending_once():
+    from setpiece.paper_assets import _rq2_end_reasons
+
+    outcomes = pd.DataFrame(
+        {"end_reason": ["stoppage", "time_cap", "stoppage", "goal", "something_new"]}
+    )
+    table = _rq2_end_reasons(outcomes)
+    assert table["Phase ends at"].tolist()[0] == "Ball out of play, foul or offside"
+    assert table["Corners"].tolist() == [2, 1, 1, 1]
+    assert "something new" in table["Phase ends at"].tolist()
+    assert table["Share"].sum() == pytest.approx(1.0)
+
+
+def test_labeller_agreement_has_readable_statistics(cfg_tmp):
+    from setpiece.paper_assets import _review_agreement
+
+    folder = cfg_tmp.reports_dir / "review" / "rq2"
+    folder.mkdir(parents=True)
+    labels = pd.DataFrame(
+        {
+            "review_id": [1, 2],
+            "corner_event_id": ["c1", "c2"],
+            "last_event_id": ["e1", "e2"],
+            "shot_count": [0, 1],
+            "goal": [0, 0],
+            "lost_possession": [1, 0],
+        }
+    )
+    labels.to_csv(folder / "labels_claude.csv", index=False)
+    labels.assign(last_event_id=["e1", "x"]).to_csv(folder / "labels_chatgpt.csv", index=False)
+
+    table, n = _review_agreement(cfg_tmp)
+
+    assert n == 2
+    rows = table.set_index("Statistic")["Value"]
+    assert rows["Last event exact"] == 0.5 and rows["Shots exact"] == 1.0
+    assert "n" not in rows.index
