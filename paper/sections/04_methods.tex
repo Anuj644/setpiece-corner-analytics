@@ -1,6 +1,31 @@
 \section{Methods}
 \subsection{RQ1: Delivery and historical forecast}
-% Task 41c.
+\label{sec:rq1-methods}
+
+\paragraph{Corner geometry.}
+StatsBomb coordinates place the goal line at \(x=120\) and the touchline at \(y=0\) or \(y=80\), with the attacking team always moving toward \(x=120\)~\cite{statsbombopen}. A corner is left-side when \(\mathit{start\_y} < 40\) and right-side otherwise; all 38{,}799 corners in our corpus start at \(y \leq 2.3\) or \(y \geq 74.8\), except for 22 that fall within that band and are still correctly classified by the rule. We mirror right-side delivery endpoints with \(y' = 80 - y\) so that low \(y'\) always denotes the near post.
+
+We define the penalty area as \(x \geq 102\) with \(18 \leq y' \leq 62\) (boundary counts as inside) and the six-yard box as \(x \geq 114\) within the same width. Inside the area we distinguish eight fine zones by crossing three width bands---near (\(18 \leq y' < 30\)), central (\(30 \leq y' \leq 50\)), and far (\(50 < y' \leq 62\))---with two depth bands---six-yard (\(x \geq 114\)) and deep (\(102 \leq x < 114\)). We also mark an edge-of-box zone (\(90 \leq x < 102\)) for deliveries that fall short of the area, and group the eight fine zones into four coarse zones: near, central, far, and outside the box. All zone boundaries are stored in \texttt{configs/default.yaml}; none are hard-coded.
+
+\paragraph{Short-corner proxy.}
+We label a corner pass as a short corner when its height is \emph{Ground Pass} and its length is at most 18 units. We chose 18 through a two-round G2 review. In band 8--14 (60 corners, two independent labellers: Anuj's labels in \texttt{reports/review/rq1/short\_labels\_anuj.csv} and an independent Claude review), every corner was labelled short and none reached the penalty area. In band 14--25 (60 corners, Anuj's labels in \texttt{reports/review/rq1\_band2/short\_labels\_anuj.csv}; identical result from an independent Claude review), no corner below 18.9 units reached the area, while the in-box rate jumped to 24\% in the 18--20 band. The population distribution over all 7{,}227 ground-pass corners in the corpus shows zero in-box deliveries below 16 units, one at 16.76, and a sharp rise above 18. We report sensitivity results at cutoffs of 14 and 20. Ground-pass corners record no swing technique in the StatsBomb source; we label their technique \emph{Unknown} rather than filling it, because the absence reflects that no swing is recorded for a ball rolled along the ground. The same label is applied to any other corner where technique is absent in the source (1{,}429 non-ground-pass corners across the corpus); in all cases \emph{Unknown} means not supplied, never inferred.
+
+\paragraph{Delivery summaries and bootstrap intervals.}
+For each team-season we compute corner shares by technique, delivery height, side, short-corner proxy, and endpoint zone, together with 95\% confidence intervals. Because corners from the same match share opponent and game plan, we resample whole matches with replacement rather than individual corners~\cite{efron1993}. With \(n\) matches, one replicate draws \(n\) matches with replacement and computes the share as the ratio of pooled numerators to pooled denominators; we take 2{,}000 replicates and report the 2.5th and 97.5th percentiles. We require at least five matches with a corner for an interval to be shown; with fewer, the interval would reflect only the range of one or two match rates.
+
+\paragraph{Historical forecast (professor-requested extension, D1).}
+\label{sec:forecast-methods}
+Our supervisor requested a probability forecast for whether the first delivery ends inside the penalty area, framed as a historical backtest of a team's tendency---not a tactical predictor~\cite{cards2026}. We evaluate three methods on each qualifying slice (at least 30 matches): an L2-regularised logistic regression on team identity and corner side, a league-by-side rate, and a shrunk team-by-side rate.
+
+The shrunk rate for team \(t\) on side \(s\) is
+\[
+  \hat{p}_{ts} = \frac{k_{ts} + m\,\hat{p}_s}{n_{ts} + m},
+\]
+where \(k_{ts}\) is the team's in-box count, \(n_{ts}\) its corner count, \(\hat{p}_s\) the league rate for side \(s\), and \(m\) a shrinkage weight chosen by grouped cross-validation (grouped by match). We sort each slice's matches chronologically, assign the last 25\% to the test set (keeping same-date matches together), train on the remainder, and score with the Brier score (mean squared error between binary outcome and predicted probability). We select the simplest baseline for which either its Brier score is at most the model's or the bootstrap confidence interval on the difference includes zero; if no baseline qualifies, we use the logistic model. A team-season's backtest is \emph{supported} when the test set contains at least 20 of its corners.
+
+Across 40 qualifying slices, the rule chose \texttt{league\_side} in 29 cases, \texttt{team\_side\_shrunk} in 7, and the logistic model in 4. The model was chosen only where it was clearly better (Serie A 2015/16, Bundesliga 2023/24, La Liga 2008/09, UEFA Women's Euro 2025). Across four large 2015/16 leagues used as replications of the Premier League pilot, two replicate the pilot's choice of \texttt{team\_side\_shrunk} (La Liga and Ligue 1) and two do not (Bundesliga chose \texttt{league\_side}, Serie A chose the model). Of 750 team-seasons in the backtested slices, 182 have a supported result.
+
+\input{tables/forecast_backtest}
 \subsection{RQ2: Outcomes after a corner}
 % Task 41d.
 \subsection{RQ3: Observed central-box setups}

@@ -56,7 +56,7 @@ params:
   box:
     value: {x_min: 102, y_min: 18, y_max: 62}
     status: kept
-    note: "Kept at G7: matches the StatsBomb penalty-area coordinates on a 120x80 pitch. Team reviewed the endpoint plots during the G4 snapshot review; no issue was raised. Box lines count as inside (boundary-inclusive)."
+    note: "Kept at G7: matches the StatsBomb penalty-area coordinates on a 120x80 pitch. The team reviewed the RQ1 endpoint zone figures and raised no issue with the boundary placement. Box lines count as inside (boundary-inclusive)."
   zone_width_bands:
     value: {near: [18, 30], central: [30, 50], far: [50, 62]}
     status: kept
