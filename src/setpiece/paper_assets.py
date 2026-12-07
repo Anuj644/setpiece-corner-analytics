@@ -252,7 +252,7 @@ def _paper_tables(cfg):
         ),
         "rq2_agreement": (
             labeller_agreement,
-            f"Agreement between the two AI labellings of the {n_labelled} reviewed RQ2 phases",
+            f"Agreement between the two AI-assisted labellings of the {n_labelled} RQ2 phases",
         ),
         "rq2_rule_agreement": (
             rule_agreement,
