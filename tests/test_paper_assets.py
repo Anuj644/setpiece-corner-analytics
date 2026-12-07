@@ -8,6 +8,14 @@ def test_booktabs_and_escaping():
         pd.DataFrame({"team": ["Paris Saint-Germain & co"], "n": [170]}), "Cap", "tab:x"
     )
     assert "\\toprule" in tex and "\\bottomrule" in tex and "\\&" in tex and "\\label{tab:x}" in tex
+    assert tex.startswith("\\begin{table}\n") and tex.endswith("\\end{table}\n")
+
+
+def test_a_wide_table_spans_both_columns():
+    from setpiece.paper_assets import to_booktabs
+
+    tex = to_booktabs(pd.DataFrame({"n": [1]}), "Cap", "tab:x", wide=True)
+    assert tex.startswith("\\begin{table*}\n") and tex.endswith("\\end{table*}\n")
 
 
 def test_delivery_mix_includes_teams_without_the_category_in_denominator():
@@ -52,6 +60,9 @@ def test_stage_writes_expected_files(cfg_tmp_one_slice, fake_session_with_fixtur
     assert (tables / "rq2_outcomes.tex").exists()
     assert "No data" in (tables / "forecast_backtest.tex").read_text(encoding="utf-8")
     assert "No data" in (tables / "rq2_rule_agreement.tex").read_text(encoding="utf-8")
+    coverage = (tables / "corpus_coverage.tex").read_text(encoding="utf-8")
+    assert coverage.startswith("\\begin{table*}") and coverage.endswith("\\end{table*}\n")
+    assert (tables / "rq2_outcomes.tex").read_text(encoding="utf-8").startswith("\\begin{table}")
     assert (cfg.paper_dir / "figures" / "rq1_zones.pdf").read_bytes().startswith(b"%PDF")
 
 

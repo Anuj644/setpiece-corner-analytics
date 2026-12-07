@@ -32,18 +32,26 @@ _LATEX_SPECIAL = str.maketrans(
 )
 
 
-def to_booktabs(df: pd.DataFrame, caption: str, label: str) -> str:
-    """Format a LaTeX table with escaped text cells and a booktabs tabular."""
+def to_booktabs(df: pd.DataFrame, caption: str, label: str, wide: bool = False) -> str:
+    """Format a LaTeX table with escaped text cells and a booktabs tabular.
+
+    ``wide`` uses ``table*``, which spans both columns of the two-column paper.
+    """
     if not re.fullmatch(r"[A-Za-z0-9:._-]+", label):
         raise ValueError(f"invalid LaTeX table label: {label!r}")
     if df.empty:
         df = pd.DataFrame({"Status": ["No data"]})
     tabular = df.to_latex(index=False, escape=True, na_rep="--", float_format="%.3f")
+    env = "table*" if wide else "table"
     return (
-        "\\begin{table}\n\\centering\n"
+        f"\\begin{{{env}}}\n\\centering\n"
         f"\\caption{{{caption.translate(_LATEX_SPECIAL)}}}\n\\label{{{label}}}\n"
-        f"{tabular}\\end{{table}}\n"
+        f"{tabular}\\end{{{env}}}\n"
     )
+
+
+# Tables too wide for one column of the two-column paper.
+_WIDE_TABLES = {"corpus_coverage"}
 
 
 def _review_agreement(cfg):
@@ -280,7 +288,7 @@ def run_paper_assets(cfg: Config) -> dict:
     figures.mkdir(parents=True, exist_ok=True)
     for key, (frame, caption) in tables.items():
         (folder / f"{key}.tex").write_text(
-            to_booktabs(frame, caption, f"tab:{key}"), encoding="utf-8"
+            to_booktabs(frame, caption, f"tab:{key}", wide=key in _WIDE_TABLES), encoding="utf-8"
         )
     written = _paper_figures(cfg, figures, delivery, rates, forecasts)
     for name in (
