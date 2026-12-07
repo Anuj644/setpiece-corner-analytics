@@ -102,8 +102,8 @@ manifest for the counts and status.
 The G4 export writes three representative images per cluster when available and a
 seeded sample of up to 30 eligible snapshots under `reports/review/rq3/`. Reviewers
 fill in a copy of `review.csv` to record camera alignment, orientation, and zone-count
-checks. The review evidence from the two AI reviewers is recorded separately from the
-automated checks.
+checks. The AI-assisted review evidence, checked by the team, is recorded separately
+from the automated checks.
 
 ## Attribution
 
