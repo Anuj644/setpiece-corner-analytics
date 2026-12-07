@@ -13,9 +13,9 @@ We label a corner pass as a short corner when its height is \emph{Ground Pass} a
 \paragraph{Delivery summaries and bootstrap intervals.}
 For each team-season we compute corner shares by technique, delivery height, side, short-corner proxy, and endpoint zone, together with 95\% confidence intervals. Because corners from the same match share opponent and game plan, we resample whole matches with replacement rather than individual corners~\cite{efron1993}. With \(n\) matches, one replicate draws \(n\) matches with replacement and computes the share as the ratio of pooled numerators to pooled denominators; we take 2{,}000 replicates and report the 2.5th and 97.5th percentiles. We require at least five matches with a corner for an interval to be shown; with fewer, the interval would reflect only the range of one or two match rates.
 
-\paragraph{Historical forecast (professor-requested extension, D1).}
+\paragraph{Historical forecast (deviation D1).}
 \label{sec:forecast-methods}
-Our supervisor requested a probability forecast for whether the first delivery ends inside the penalty area, framed as a historical backtest of a team's tendency---not a tactical predictor~\cite{cards2026}. We evaluate three methods on each qualifying slice (at least 30 matches): an L2-regularised logistic regression on team identity and corner side, a league-by-side rate, and a shrunk team-by-side rate.
+This pipeline includes a probability forecast for whether the first delivery ends inside the penalty area, framed as a historical backtest of a team's tendency---not a tactical predictor~\cite{cards2026}. We evaluate three methods on each qualifying slice (at least 30 matches): an L2-regularised logistic regression on team identity and corner side, a league-by-side rate, and a shrunk team-by-side rate.
 
 The shrunk rate for team \(t\) on side \(s\) is
 \[
