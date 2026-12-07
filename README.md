@@ -32,8 +32,14 @@ python -m setpiece --help
 The full run executes `fetch`, `ingest`, `qa`, `rq1`, `forecast`, `rq2`,
 `rq3`, `coverage`, `dossier` and `paper-assets` in that order. Each stage is also
 available separately. `review-export rq1`, `review-export rq2` and `review-export rq3`
-generate review material. Until the team selects team-seasons in `dossier.teams`,
-`all` reports the empty dossier selection and continues to paper assets.
+generate review material. The six dossier team-seasons are listed under `dossier.teams`
+in `configs/default.yaml`; a run rewrites `reports/dossiers/`, and `git diff` then shows
+any difference from the committed dossiers (the generation and run time stamps always
+change).
+
+The download and processed tables need about 3 GB of disk (1.5 GB each). On a Windows
+laptop, the stages from `fetch` to `forecast` took about 35 minutes in the 2026-12-01
+run; a first download can take longer.
 
 | Output | Location |
 | --- | --- |

@@ -11,7 +11,7 @@ from setpiece.coverage import TEAM_KEY, build_coverage
 from setpiece.io import read_table, write_manifest
 from setpiece.plots.snapshot import plot_snapshot
 from setpiece.rq1.figures import plot_attribute_bars
-from setpiece.rq2.review import agreement
+from setpiece.rq2.review import agreement, rule_labels, rule_vs_consensus, sample_from_key
 from setpiece.rq3.figures import save_cluster_profiles
 from setpiece.rq3.report import EVENT_KEY, representative_rows
 from setpiece.stages.forecast import _forecast_slice
@@ -53,6 +53,40 @@ def _review_agreement(cfg):
         return pd.DataFrame()
     result = agreement(*(pd.read_csv(path) for path in paths))
     return pd.DataFrame(result.items(), columns=["Statistic", "Value"])
+
+
+_RULE_VARIANTS = {
+    "15 s (main)": "derived/rq2_outcomes",
+    "10 s": "derived/rq2_outcomes_cap10",
+    "20 s": "derived/rq2_outcomes_cap20",
+    "No cap": "derived/rq2_outcomes_nocap",
+}
+_RULE_STATISTICS = {
+    "Last event exact": "boundary_exact",
+    "Shots exact": "exact_shot_count",
+    "Shots kappa": "kappa_shot_count",
+    "Goals exact": "exact_goal",
+    "Possession lost exact": "exact_lost_possession",
+}
+
+
+def _rule_agreement(cfg):
+    """The chain rule at each cap against the G3 consensus; empty without the review files."""
+    key_path = cfg.reports_dir / "review_key" / "rq2" / "key.csv"
+    consensus_path = cfg.reports_dir / "review" / "rq2" / "labels_consensus.csv"
+    if not (key_path.is_file() and consensus_path.is_file()):
+        return pd.DataFrame(), 0
+    key = pd.read_csv(key_path, dtype={"corner_event_id": str})
+    consensus = pd.read_csv(consensus_path, dtype={"last_event_id": str})
+    consensus = consensus[["review_id", "last_event_id", "shot_count", "goal", "lost_possession"]]
+    table = pd.DataFrame({"Statistic": list(_RULE_STATISTICS)})
+    n = 0
+    for variant, name in _RULE_VARIANTS.items():
+        rule = rule_labels(sample_from_key(key, read_table(name, cfg)))
+        result = rule_vs_consensus(rule, consensus)
+        n = result["n"]
+        table[variant] = [result[stat] for stat in _RULE_STATISTICS.values()]
+    return table, n
 
 
 def _delivery_mix(summary):
@@ -124,11 +158,16 @@ def _paper_tables(cfg):
         ["profile", "status", "k", "eligible_snapshots", "shared_snapshots", "ari"]
     ].drop_duplicates()
     forecasts = derived("forecast_results")
+    rule_agreement, n_reviewed = _rule_agreement(cfg)
     tables = {
         "corpus_coverage": (counts, "Coverage of the core and expanded corpus"),
         "rq1_delivery": (delivery.drop(columns=["ci_lo", "ci_hi"]), "Corpus-weighted delivery mix"),
         "rq2_outcomes": (rates, "Outcomes per eligible corner across the corpus"),
         "rq2_agreement": (_review_agreement(cfg), "Independent AI label agreement for RQ2"),
+        "rq2_rule_agreement": (
+            rule_agreement,
+            f"RQ2 chain rule against the consensus labels of {n_reviewed} reviewed phases",
+        ),
         "rq2_sensitivity": (sensitivity, "Shots under the alternative chain caps"),
         "rq3_k_selection": (k_selection, "Central-box clustering model selection"),
         "rq3_sensitivity": (rq3_sensitivity, "Central-box clustering sensitivity"),
