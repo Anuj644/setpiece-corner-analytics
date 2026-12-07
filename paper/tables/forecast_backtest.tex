@@ -1,131 +1,30 @@
 \begin{table}
 \centering
-\caption{Historical forecast backtests by competition-season}
+\caption{Forecast backtest results for nine selected slices. Brier scores
+  for all three methods; \textbf{M} = model chosen, \textbf{L} =
+  \texttt{league\_side} chosen, \textbf{S} = \texttt{team\_side\_shrunk}
+  chosen. Lower Brier is better. The five core slices appear first,
+  followed by the four 2015/16 replication leagues.}
 \label{tab:forecast_backtest}
-\begin{tabular}{rrlrrr}
+\begin{tabular}{lrrrrc}
 \toprule
-competition\_id & season\_id & method & brier & n\_test\_corners & chosen \\
+Slice & Model & League & Shrunk & Chosen & Test corners \\
 \midrule
-43 & 106 & model & 0.201 & 139 & False \\
-43 & 106 & league\_side & 0.203 & 139 & True \\
-43 & 106 & team\_side\_shrunk & 0.211 & 139 & False \\
-2 & 27 & model & 0.142 & 1134 & False \\
-2 & 27 & league\_side & 0.146 & 1134 & False \\
-2 & 27 & team\_side\_shrunk & 0.142 & 1134 & True \\
-9 & 281 & model & 0.158 & 92 & True \\
-9 & 281 & league\_side & 0.171 & 92 & False \\
-9 & 281 & team\_side\_shrunk & 0.169 & 92 & False \\
-11 & 90 & model & 0.265 & 71 & False \\
-11 & 90 & league\_side & 0.245 & 71 & True \\
-11 & 90 & team\_side\_shrunk & 0.296 & 71 & False \\
-7 & 235 & model & 0.194 & 81 & False \\
-7 & 235 & league\_side & 0.201 & 81 & True \\
-7 & 235 & team\_side\_shrunk & 0.200 & 81 & False \\
-9 & 27 & model & 0.112 & 87 & False \\
-9 & 27 & league\_side & 0.087 & 87 & True \\
-9 & 27 & team\_side\_shrunk & 0.090 & 87 & False \\
-1267 & 107 & model & 0.120 & 118 & False \\
-1267 & 107 & league\_side & 0.120 & 118 & True \\
-1267 & 107 & team\_side\_shrunk & 0.118 & 118 & False \\
-223 & 282 & model & 0.127 & 66 & False \\
-223 & 282 & league\_side & 0.127 & 66 & True \\
-223 & 282 & team\_side\_shrunk & 0.127 & 66 & False \\
-37 & 281 & model & 0.143 & 355 & False \\
-37 & 281 & league\_side & 0.147 & 355 & False \\
-37 & 281 & team\_side\_shrunk & 0.141 & 355 & True \\
-37 & 90 & model & 0.128 & 307 & False \\
-37 & 90 & league\_side & 0.129 & 307 & True \\
-37 & 90 & team\_side\_shrunk & 0.129 & 307 & False \\
-37 & 42 & model & 0.116 & 202 & False \\
-37 & 42 & league\_side & 0.124 & 202 & False \\
-37 & 42 & team\_side\_shrunk & 0.118 & 202 & True \\
-37 & 4 & model & 0.145 & 254 & False \\
-37 & 4 & league\_side & 0.146 & 254 & True \\
-37 & 4 & team\_side\_shrunk & 0.145 & 254 & False \\
-43 & 3 & model & 0.143 & 163 & False \\
-43 & 3 & league\_side & 0.143 & 163 & True \\
-43 & 3 & team\_side\_shrunk & 0.142 & 163 & False \\
-135 & 281 & model & 0.087 & 293 & False \\
-135 & 281 & league\_side & 0.084 & 293 & True \\
-135 & 281 & team\_side\_shrunk & 0.087 & 293 & False \\
-1238 & 108 & model & 0.138 & 288 & False \\
-1238 & 108 & league\_side & 0.136 & 288 & True \\
-1238 & 108 & team\_side\_shrunk & 0.136 & 288 & False \\
-11 & 42 & model & 0.207 & 77 & False \\
-11 & 42 & league\_side & 0.207 & 77 & True \\
-11 & 42 & team\_side\_shrunk & 0.206 & 77 & False \\
-11 & 4 & model & 0.246 & 65 & False \\
-11 & 4 & league\_side & 0.244 & 65 & True \\
-11 & 4 & team\_side\_shrunk & 0.249 & 65 & False \\
-11 & 1 & model & 0.220 & 96 & False \\
-11 & 1 & league\_side & 0.222 & 96 & True \\
-11 & 1 & team\_side\_shrunk & 0.221 & 96 & False \\
-11 & 2 & model & 0.208 & 83 & False \\
-11 & 2 & league\_side & 0.208 & 83 & True \\
-11 & 2 & team\_side\_shrunk & 0.209 & 83 & False \\
-11 & 27 & model & 0.151 & 961 & False \\
-11 & 27 & league\_side & 0.155 & 961 & False \\
-11 & 27 & team\_side\_shrunk & 0.151 & 961 & True \\
-11 & 26 & model & 0.233 & 104 & False \\
-11 & 26 & league\_side & 0.219 & 104 & True \\
-11 & 26 & team\_side\_shrunk & 0.238 & 104 & False \\
-11 & 25 & model & 0.209 & 99 & False \\
-11 & 25 & league\_side & 0.214 & 99 & True \\
-11 & 25 & team\_side\_shrunk & 0.226 & 99 & False \\
-11 & 24 & model & 0.207 & 63 & False \\
-11 & 24 & league\_side & 0.203 & 63 & True \\
-11 & 24 & team\_side\_shrunk & 0.220 & 63 & False \\
-11 & 23 & model & 0.213 & 110 & False \\
-11 & 23 & league\_side & 0.211 & 110 & True \\
-11 & 23 & team\_side\_shrunk & 0.220 & 110 & False \\
-11 & 22 & model & 0.238 & 81 & False \\
-11 & 22 & league\_side & 0.238 & 81 & True \\
-11 & 22 & team\_side\_shrunk & 0.228 & 81 & False \\
-11 & 21 & model & 0.170 & 96 & False \\
-11 & 21 & league\_side & 0.176 & 96 & True \\
-11 & 21 & team\_side\_shrunk & 0.172 & 96 & False \\
-11 & 41 & model & 0.161 & 83 & True \\
-11 & 41 & league\_side & 0.167 & 83 & False \\
-11 & 41 & team\_side\_shrunk & 0.167 & 83 & False \\
-182 & 281 & model & 0.121 & 524 & False \\
-182 & 281 & league\_side & 0.127 & 524 & True \\
-182 & 281 & team\_side\_shrunk & 0.123 & 524 & False \\
-7 & 27 & model & 0.124 & 949 & False \\
-7 & 27 & league\_side & 0.127 & 949 & False \\
-7 & 27 & team\_side\_shrunk & 0.124 & 949 & True \\
-49 & 107 & model & 0.127 & 354 & False \\
-49 & 107 & league\_side & 0.126 & 354 & True \\
-49 & 107 & team\_side\_shrunk & 0.127 & 354 & False \\
-49 & 3 & model & 0.082 & 88 & False \\
-49 & 3 & league\_side & 0.083 & 88 & True \\
-49 & 3 & team\_side\_shrunk & 0.085 & 88 & False \\
-2 & 44 & model & 0.169 & 111 & False \\
-2 & 44 & league\_side & 0.170 & 111 & False \\
-2 & 44 & team\_side\_shrunk & 0.170 & 111 & True \\
-12 & 27 & model & 0.172 & 1053 & True \\
-12 & 27 & league\_side & 0.176 & 1053 & False \\
-12 & 27 & team\_side\_shrunk & 0.175 & 1053 & False \\
-131 & 281 & model & 0.125 & 304 & False \\
-131 & 281 & league\_side & 0.126 & 304 & True \\
-131 & 281 & team\_side\_shrunk & 0.126 & 304 & False \\
-55 & 282 & model & 0.178 & 140 & False \\
-55 & 282 & league\_side & 0.163 & 140 & True \\
-55 & 282 & team\_side\_shrunk & 0.168 & 140 & False \\
-55 & 43 & model & 0.142 & 133 & False \\
-55 & 43 & league\_side & 0.140 & 133 & True \\
-55 & 43 & team\_side\_shrunk & 0.139 & 133 & False \\
-53 & 315 & model & 0.126 & 91 & True \\
-53 & 315 & league\_side & 0.133 & 91 & False \\
-53 & 315 & team\_side\_shrunk & 0.130 & 91 & False \\
-53 & 106 & model & 0.053 & 111 & False \\
-53 & 106 & league\_side & 0.053 & 111 & True \\
-53 & 106 & team\_side\_shrunk & 0.052 & 111 & False \\
-72 & 107 & model & 0.088 & 145 & False \\
-72 & 107 & league\_side & 0.091 & 145 & False \\
-72 & 107 & team\_side\_shrunk & 0.087 & 145 & True \\
-72 & 30 & model & 0.116 & 112 & False \\
-72 & 30 & league\_side & 0.117 & 112 & True \\
-72 & 30 & team\_side\_shrunk & 0.116 & 112 & False \\
+World Cup 2022           & 0.201 & 0.203 & 0.211 & L &  139 \\
+Premier League 2015/16   & 0.142 & 0.146 & 0.142 & S & 1134 \\
+Bundesliga 2023/24       & 0.158 & 0.171 & 0.169 & M &   92 \\
+La Liga 2020/21          & 0.265 & 0.245 & 0.296 & L &   71 \\
+Ligue 1 2022/23          & 0.194 & 0.201 & 0.200 & L &   81 \\
+\midrule
+Bundesliga 2015/16$^{a}$ & 0.112 & 0.087 & 0.090 & L &   87 \\
+La Liga 2015/16          & 0.151 & 0.155 & 0.151 & S &  961 \\
+Ligue 1 2015/16          & 0.124 & 0.127 & 0.124 & S &  949 \\
+Serie A 2015/16          & 0.172 & 0.176 & 0.175 & M & 1053 \\
 \bottomrule
 \end{tabular}
+\smallskip
+\begin{minipage}{\columnwidth}
+\small $^{a}$Club-centric slice (one club, 9 test matches, 1 supported
+team); result carries little weight.
+\end{minipage}
 \end{table}
