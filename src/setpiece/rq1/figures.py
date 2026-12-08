@@ -77,6 +77,9 @@ def plot_attribute_bars(
     for y, (_, row) in zip(positions, data.iterrows(), strict=True):
         x = max((v for v in (row["pct"], row["ci_hi"]) if pd.notna(v)), default=0.0)
         ax.text(x, y, f"  {row['n']}/{row['denominator']}", va="center", fontsize=7)
+    # Expand the right margin so labels never clip against the axes boundary.
+    current_xmax = ax.get_xlim()[1]
+    ax.set_xlim(right=current_xmax * 1.18)
     ax.set_yticks(positions, data["category"].astype(str))
     ax.set_xlabel(
         "Share of corners (%); whiskers: 95% match-bootstrap interval"
