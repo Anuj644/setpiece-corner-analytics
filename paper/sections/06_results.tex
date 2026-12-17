@@ -1,20 +1,23 @@
 \section{Results}
 \subsection{RQ1: Delivery patterns and forecast}
-
-\textit{Delivery.}
+\label{sec:rq1-results}
+\paragraph{Delivery.}
 Across all 38{,}799 corners in the corpus, 71.0\% ended in the central
 coarse zone, 19.4\% outside the box, 6.4\% near and 3.2\% far
-(Figure~\ref{fig:rq1-delivery-mix}).
+(Figure~\ref{fig:rq1-delivery-mix}). Inswinging deliveries made up 40.6\%,
+outswinging 28.4\% and straight 8.8\%; the source records no swing for the
+other 22.3\%, mostly ground passes. The short-corner proxy marks 12.5\% of
+corners.
 
 
 As an example, Bayer Leverkusen in Bundesliga 2023/24 (34 matches,
 236 corners) sent 63.1\% of their corners to the central zone
-(95\% interval 57.5--69.3\%) and used an inswinging technique on
+(95\% interval 57.5--69.3\%), below the corpus share of 71.0\%, and used an inswinging technique on
 46.6\% (38.4--54.7\%).
 
-\begin{figure}[h!]
+\begin{figure}[t]
   \centering
-  \includegraphics[width=\columnwidth]{figures/rq1_zones}
+  \includegraphics[width=\columnwidth]{rq1_zones}
   \caption{Corpus delivery mix by coarse zone (38{,}799 corners).
     Central accounts for 71.0\% of all corners.}
   \Description{Horizontal bars for four delivery areas. Central accounts for 71 percent, followed by outside the box, near and far.}
@@ -23,7 +26,7 @@ As an example, Bayer Leverkusen in Bundesliga 2023/24 (34 matches,
 
 
 
-\textit{Forecast.}
+\paragraph{Forecast.}
 The league's side-specific baseline was selected in 29 of 40 qualifying
 competition-seasons. This baseline uses the delivery side and the
 league's historical rate. The selected method used team information in
@@ -64,7 +67,7 @@ for cluster~2. Cluster~1 has the greatest concentration of defenders
 near the goal in the near-central six-yard zone. Figure~\ref{fig:rq3-centroids}
 pairs the four-zone mean counts with one observed example per cluster.
 The groups summarize occupancy at the kick. The
-\href{https://github.com/Anuj644/setpiece-corner-analytics/blob/dev/paper/figures/rq3_representatives.pdf}{full set of nine examples}
+\href{https://github.com/Anuj644/setpiece-corner-analytics/blob/main/paper/figures/rq3_representatives.pdf}{full set of nine examples}
 is available with the code.
 
 \begin{figure*}[!t]
