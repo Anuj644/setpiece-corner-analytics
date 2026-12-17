@@ -1,5 +1,5 @@
 \section{Evaluation}
-% Task 41f: gate and sensitivity evidence. RQ1 and RQ3 go in their own subsections.
+% Task 41f: gate and sensitivity evidence.
 \subsection{RQ2: Labelling agreement and cap sensitivity}
 \label{sec:rq2-evaluation}
 \paragraph{Agreement between the two labellings.}
@@ -11,3 +11,23 @@ Before any consensus, the two AI-assisted labellings of the 80 reviewed phases a
 Shots per corner grow with the cap: 0.343 at 10 seconds, 0.374 at the main 15 seconds, 0.389 at 20 seconds and 0.421 without a cap (Table~\ref{tab:rq2_sensitivity}). The other 15-second measures move the same way: corners with a shot rise from 31.2\% at 10 seconds to 33.6\%, 34.7\% and 37.1\%, and goals per corner from 0.031 to 0.034, 0.036 and 0.039. Possession losses and defending restarts come from the uncapped possession chain, so the cap does not change them. Most shots come early: the first 10 seconds hold 13{,}316 of the 16{,}342 shots that an uncapped phase counts, about four in five. Of the 922 sampled team-seasons, 284 have an interval. Of these, 25 are flagged as cap-sensitive, and the other 259 move by no more than half their interval width under every variant. The uncapped variant flags 24 of the 25, the 10-second variant 2, and the 20-second variant none. Three of the six dossier team-seasons are flagged: Bayer Leverkusen 2023/24, Barcelona 2020/21 and Paris Saint-Germain 2022/23. Their dossiers show the flag.
 
 \input{tables/rq2_sensitivity}
+
+\subsection{RQ3: Cluster stability and sensitivity}
+\label{sec:rq3-evaluation}
+The \(k=3\) fit had the highest silhouette (0.199) and the highest mean
+ARI under match subsampling (0.864, Table~\ref{tab:rq3_k_selection}).
+All three clusters were supported (mean Jaccard 0.905--0.913).
+Assignments were stable across subsamples of the primary pool,
+with modest separation between groups.
+
+\input{tables/rq3_k_selection}
+
+The tighter visibility screen gave ARI 0.676 on 244 shared frames and
+the all-360 refit gave ARI 0.692 on 507 shared frames. Both changed
+assignments more than the minimum-player filter (0.982). The other
+checks are reported in Table~\ref{tab:rq3_sensitivity}.
+
+\begingroup
+\setlength{\tabcolsep}{2pt}
+\input{tables/rq3_sensitivity}
+\endgroup
