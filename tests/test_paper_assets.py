@@ -56,10 +56,14 @@ def test_stage_writes_expected_files(cfg_tmp_one_slice, fake_session_with_fixtur
     run_forecast(cfg)
     run_rq2(cfg)
     run_rq3(cfg)
-    assert run_paper_assets(cfg)["tables"] == 10
+    assert run_paper_assets(cfg)["tables"] == 9
     tables = cfg.paper_dir / "tables"
     assert (tables / "rq2_outcomes.tex").exists()
-    assert "No data" in (tables / "forecast_backtest.tex").read_text(encoding="utf-8")
+    # the paper's forecast table is curated by hand from derived/forecast_results
+    assert not (tables / "forecast_backtest.tex").exists()
+    assert "\\begin{tabular}{@{}lrrr@{}}" in (tables / "rq2_outcomes.tex").read_text(
+        encoding="utf-8"
+    )
     assert "No data" in (tables / "rq2_rule_agreement.tex").read_text(encoding="utf-8")
     assert "Phase ends at" in (tables / "rq2_end_reasons.tex").read_text(encoding="utf-8")
     coverage = (tables / "corpus_coverage.tex").read_text(encoding="utf-8")
@@ -204,3 +208,62 @@ def test_labeller_agreement_has_readable_statistics(cfg_tmp):
     rows = table.set_index("Statistic")["Value"]
     assert rows["Last event exact"] == 0.5 and rows["Shots exact"] == 1.0
     assert "n" not in rows.index
+
+
+def test_rq3_k_table_has_readable_labels():
+    from setpiece.paper_assets import _rq3_k_table
+
+    k = pd.DataFrame(
+        {
+            "k": [2, 3],
+            "silhouette": [0.19, 0.2],
+            "mean_ari": [0.7, 0.86],
+            "jaccard": [0.8, 0.9],
+            "selected": [False, True],
+        }
+    )
+    out = _rq3_k_table(k)
+    assert list(out.columns) == ["k", "Silhouette", "Mean ARI", "Selected"]
+    assert list(out["Selected"]) == ["", "Yes"]
+
+
+def test_rq3_sensitivity_table_has_readable_labels_and_drops_an_all_ok_status():
+    from setpiece.paper_assets import _rq3_sensitivity_table
+
+    raw = pd.DataFrame(
+        {
+            "profile": ["tight", "ge16", "tight"],
+            "status": ["ok", "ok", "ok"],
+            "k": [3, 3, 3],
+            "eligible_snapshots": [244, 496, 244],
+            "shared_snapshots": [244, 496, 244],
+            "ari": [0.676, 0.982, 0.676],
+        }
+    )
+    out = _rq3_sensitivity_table(raw)
+    assert list(out.columns) == ["Variant", "k", "Eligible", "Shared", "ARI"]
+    assert list(out["Variant"]) == ["Tighter visibility screen", "At least 16 players"]
+    failed = raw.assign(status=["ok", "too_few", "ok"])
+    assert "Status" in _rq3_sensitivity_table(failed).columns
+
+
+def test_tight_table_drops_the_outer_column_padding():
+    from setpiece.paper_assets import to_booktabs
+
+    tex = to_booktabs(pd.DataFrame({"a": ["x"], "b": [1]}), "Cap", "tab:t", tight=True)
+    assert "\\begin{tabular}{@{}lr@{}}" in tex
+
+
+def test_corpus_mix_rows_use_readable_categories():
+    from setpiece.paper_assets import _corpus_mix_rows
+
+    delivery = pd.DataFrame(
+        {
+            "attribute": ["coarse_zone", "coarse_zone", "technique"],
+            "category": ["outside_box", "central", "Unknown"],
+            "pct": [20.0, 80.0, 5.0],
+        }
+    )
+    zones = _corpus_mix_rows(delivery, "coarse_zone")
+    assert list(zones["category"]) == ["Outside box", "Central"]
+    assert list(_corpus_mix_rows(delivery, "technique")["category"]) == ["Not recorded"]
