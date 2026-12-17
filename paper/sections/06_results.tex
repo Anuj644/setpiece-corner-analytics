@@ -1,0 +1,85 @@
+\section{Results}
+\subsection{RQ1: Delivery patterns and forecast}
+\label{sec:rq1-results}
+\paragraph{Delivery.}
+Across all 38{,}799 corners in the corpus, 71.0\% ended in the central
+coarse zone, 19.4\% outside the box, 6.4\% near and 3.2\% far
+(Figure~\ref{fig:rq1-delivery-mix}). Inswinging deliveries made up 40.6\%,
+outswinging 28.4\% and straight 8.8\%; the source records no swing for the
+other 22.3\%, mostly ground passes. The short-corner proxy marks 12.5\% of
+corners.
+
+
+As an example, Bayer Leverkusen in Bundesliga 2023/24 (34 matches,
+236 corners) sent 63.1\% of their corners to the central zone
+(95\% interval 57.5--69.3\%), below the corpus share of 71.0\%, and used an inswinging technique on
+46.6\% (38.4--54.7\%).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{rq1_zones}
+  \caption{Corpus delivery mix by coarse zone (38{,}799 corners).
+    Central accounts for 71.0\% of all corners.}
+  \Description{Horizontal bars for four delivery areas. Central accounts for 71 percent, followed by outside the box, near and far.}
+  \label{fig:rq1-delivery-mix}
+\end{figure}
+
+
+
+\paragraph{Forecast.}
+The league's side-specific baseline was selected in 29 of 40 qualifying
+competition-seasons. This baseline uses the delivery side and the
+league's historical rate. The selected method used team information in
+the other 11 competition-seasons, with the shrunk team rate selected
+in 7 and the logistic model in 4. Of 750 team-seasons in the backtested slices, 182 have a
+supported result ($\geq 20$ test-set corners);
+Table~\ref{tab:forecast_backtest} shows the nine selected slices.
+
+\subsection{RQ2: Outcomes after a corner}
+\label{sec:rq2-results}
+\paragraph{Corpus rates.}
+Across the 38{,}799 corners, the attacking team took 14{,}493 shots within the 15-second phase, 0.374 per corner, and 33.6\% of corners produced at least one shot (Table~\ref{tab:rq2_outcomes}). The phases produced 1{,}323 goals, 0.034 per corner or about one goal every 29 corners. Without a time cap, the attacking team lost possession in open play after 41.7\% of corners, and the phase ended with a restart by the defending team after 31.6\%. A penalty was awarded within the phase after 132 corners; the penalty kick itself is not counted, because it is a restart and the phase has already ended at the foul.
+
+\input{tables/rq2_outcomes}
+
+\paragraph{How the phase ends.}
+Thirty percent of phases end when the ball goes out of play or play stops for a foul or offside, and 24.4\% are still live when they reach the 15-second cap (Table~\ref{tab:rq2_end_reasons}). Another 22.6\% end at a change of possession and 16.1\% at a restart; 3.4\% end in a goal. Shots after the cap in those still-live phases appear only in the 20-second and uncapped variants (Section~\ref{sec:rq2-evaluation}). This table describes the 15-second shot chain; the possession losses and restarts in Table~\ref{tab:rq2_outcomes} come from the uncapped possession chain (Section~\ref{sec:rq2-methods}).
+
+\input{tables/rq2_end_reasons}
+
+\paragraph{Team-seasons.}
+Rates vary between team-seasons (Figure~\ref{fig:rq2-team-seasons}). Among the 284 team-seasons with an interval, shots per corner have a median of 0.38, the middle half lies between 0.33 and 0.45, and the range is 0.15 to 0.84. Part of this spread is sampling noise: the highest rate rests on 31 corners in nine matches, and 217 of the 284 intervals include the corpus rate. We describe these differences without attributing them to delivery choices or tactics. The dossiers report each selected team-season's rates with their denominators.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{rq2_team_seasons}
+  \caption{Shots per corner within 15 seconds for the 284 team-seasons with an interval, sorted, with 95\% match-bootstrap intervals. Orange marks the 25 cap-sensitive team-seasons; the dashed line is the corpus rate (0.374).}
+  \Description{A sorted dot plot of 284 team-season shot rates rising from about 0.15 to 0.84, each with a vertical interval. Most intervals cross the dashed corpus line at 0.374. The orange cap-sensitive points lie between about 0.15 and 0.44.}
+  \label{fig:rq2-team-seasons}
+\end{figure}
+
+\subsection{RQ3: Central-box setups}
+\label{sec:rq3-results}
+The 507 eligible snapshots in the primary fit formed three
+similarly sized groups (168, 162 and 177). Mean occupancy peaks in the
+near-central deep zone for cluster~0 and in the far-central deep zone
+for cluster~2. Cluster~1 has the greatest concentration of defenders
+near the goal in the near-central six-yard zone. Figure~\ref{fig:rq3-centroids}
+pairs the four-zone mean counts with one observed example per cluster.
+The groups summarize occupancy at the kick. The
+\href{https://github.com/Anuj644/setpiece-corner-analytics/blob/main/paper/figures/rq3_representatives.pdf}{full set of nine examples}
+is available with the code.
+
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=\textwidth]{rq3_spatial_centroids}
+  \caption{Primary RQ3 cluster profiles. The upper panels show mean
+  attackers (A) and defenders (D) in each zone, with the highest mean
+  combined occupancy shaded. Near denotes the corner taker's side.
+  Below each profile is its nearest observed snapshot, cropped to
+  the central box in the same orientation.}
+  \Description{Three four-zone profiles above three normalized
+  freeze-frames. Clusters 0 and 2 peak in the near and far deep zones,
+  respectively. Cluster 1 peaks in the near six-yard zone.}
+  \label{fig:rq3-centroids}
+\end{figure*}

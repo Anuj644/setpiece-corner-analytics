@@ -24,6 +24,8 @@ def rq3_config(cfg, tmp_path):
     path.parent.mkdir()
     doc = yaml.safe_load((cfg.root / "configs" / "default.yaml").read_text(encoding="utf-8"))
     doc["slices"] = [doc["slices"][0]]
+    # One core slice only: the catalogue expansion would need the overrides file and cache.
+    doc["params"]["corpus_expansion"]["value"]["enabled"] = False
     for param, value in {
         "rq3_min_snapshots": 8,
         "kmeans_n_init": 2,

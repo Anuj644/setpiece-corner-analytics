@@ -224,3 +224,117 @@ def summarise_rq1(
                 )
 
     return pd.DataFrame(rows, columns=SUMMARY_COLUMNS).astype(SUMMARY_DTYPES)
+
+
+# Short-corner cutoff sensitivity (G2): the short share of every team-season at the main cutoff
+# ``short_max_length`` and at each cutoff of ``short_max_length_sensitivity``.
+SHORT_SENSITIVITY_COLUMNS: list[str] = [
+    "competition_id",
+    "season_id",
+    "team_id",
+    "team_name",
+    "matches_in_sample",
+    "sample_label",
+    "short_max_length",
+    "is_main",
+    "n_short",
+    "n_unknown",
+    "denominator",
+    "n_matches",
+    "pct",
+    "ci_lo",
+    "ci_hi",
+]
+
+SHORT_SENSITIVITY_DTYPES: dict[str, str] = {
+    "competition_id": "Int64",
+    "season_id": "Int64",
+    "team_id": "Int64",
+    "team_name": "string",
+    "matches_in_sample": "Int64",
+    "sample_label": "string",
+    "short_max_length": "Float64",
+    "is_main": "boolean",
+    "n_short": "Int64",
+    "n_unknown": "Int64",
+    "denominator": "Int64",
+    "n_matches": "Int64",
+    "pct": "Float64",
+    "ci_lo": "Float64",
+    "ci_hi": "Float64",
+}
+assert list(SHORT_SENSITIVITY_DTYPES) == SHORT_SENSITIVITY_COLUMNS
+
+
+def short_cutoff_sensitivity(
+    rq1: pd.DataFrame, samples: pd.DataFrame, cfg: Config
+) -> pd.DataFrame:
+    """One row per (team-season, cutoff): the short-corner share at that cutoff, with its CI.
+
+    The cutoffs are ``short_max_length`` (``is_main``) and each of
+    ``short_max_length_sensitivity``. A corner is short at cutoff ``L`` when it is a Ground Pass
+    with ``pass_length <= L``, as in ``short_corner_proxy``; ``n_unknown`` counts the corners
+    whose proxy is null (no pass height, or a ground pass without a length). The denominator is
+    every corner of the team-season, as in ``summarise_rq1``, so the main row equals its
+    ``short_corner_proxy == "True"`` row. The interval is the padded match bootstrap of
+    ``summarise_rq1``.
+    """
+    main = cfg.p("short_max_length")
+    cutoffs = [(float(main), True)] + [
+        (float(c), False) for c in cfg.p("short_max_length_sensitivity")
+    ]
+    rows: list[dict] = []
+    for _, srow in samples.iterrows():
+        team = rq1[
+            (rq1["competition_id"] == srow["competition_id"])
+            & (rq1["season_id"] == srow["season_id"])
+            & (rq1["team_id"] == srow["team_id"])
+        ]
+        height = team["pass_height"]
+        length = team["pass_length"].astype("Float64")
+        ground = height.eq("Ground Pass").fillna(False).to_numpy(dtype=bool)
+        unknown = (height.isna() | (height.eq("Ground Pass") & length.isna())).fillna(True)
+        unknown = unknown.to_numpy(dtype=bool)
+        match_ids = team["match_id"].to_numpy()
+        per_match_den = team.groupby("match_id").size()
+        size = _sample_size(
+            _key(srow["competition_id"], srow["season_id"], srow["team_id"]),
+            srow["matches_in_sample"],
+            len(per_match_den),
+        )
+        den = _padded(per_match_den.to_numpy(), size)
+        for cutoff, is_main in cutoffs:
+            short = ground & (length <= cutoff).fillna(False).to_numpy(dtype=bool)
+            n = len(team)
+            if n == 0:
+                pct, lo, hi = np.nan, np.nan, np.nan
+            else:
+                per_match_num = (
+                    pd.Series(short.astype(int), index=match_ids)
+                    .groupby(level=0)
+                    .sum()
+                    .reindex(per_match_den.index)
+                    .to_numpy()
+                )
+                pct = short.sum() / n * 100.0
+                lo, hi = _interval(_padded(per_match_num, size), den, cfg)
+            rows.append(
+                {
+                    "competition_id": srow["competition_id"],
+                    "season_id": srow["season_id"],
+                    "team_id": srow["team_id"],
+                    "team_name": srow["team_name"],
+                    "matches_in_sample": srow["matches_in_sample"],
+                    "sample_label": srow["sample_label"],
+                    "short_max_length": cutoff,
+                    "is_main": is_main,
+                    "n_short": int(short.sum()),
+                    "n_unknown": int(unknown.sum()),
+                    "denominator": n,
+                    "n_matches": int((den > 0).sum()),
+                    "pct": pct,
+                    "ci_lo": lo,
+                    "ci_hi": hi,
+                }
+            )
+    return pd.DataFrame(rows, columns=SHORT_SENSITIVITY_COLUMNS).astype(SHORT_SENSITIVITY_DTYPES)

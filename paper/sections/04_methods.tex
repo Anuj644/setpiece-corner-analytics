@@ -1,0 +1,207 @@
+\section{Methods}
+\subsection{RQ1: Delivery and historical forecast}
+\label{sec:rq1-methods}
+
+\paragraph{Corner geometry.}
+StatsBomb coordinates place the goal line at \(x=120\) and the touchline
+at \(y=0\) or \(y=80\), with the attacking team always moving toward
+\(x=120\)~\cite{statsbombopen}. A corner is left-side when
+\(\mathit{start\_y} < 40\) and right-side otherwise. We mirror right-side
+delivery endpoints with \(y' = 80 - y\) so that low \(y'\) always denotes
+the near post. All but 22 of the 38{,}799 corners in our corpus start at
+\(y \leq 2.3\) or \(y \geq 74.8\); the side rule still assigns those 22
+by the half of the pitch they start in.
+
+We partition the pitch into zones as follows. The penalty
+area spans \(x \geq 102\) with \(18 \leq y' \leq 62\), boundary inclusive.
+Inside it, three width bands---near (\(18 \leq y' < 30\)), central
+(\(30 \leq y' \leq 50\)) and far (\(50 < y' \leq 62\))---cross two depth
+bands---six-yard (\(x \geq 114\)) and deep---giving six fine zones.
+Deliveries landing between \(x = 90\) and the area, within the same width,
+form a seventh fine zone, edge-of-box, and all other endpoints an eighth.
+The eight fine zones roll up into four coarse zones: near, central, far and
+outside the box. All boundaries are stored in \texttt{configs/default.yaml}.
+
+
+
+
+
+
+\paragraph{Short-corner proxy.}
+We label a corner pass as a short corner when its height is
+\emph{Ground Pass} and its length is at most 18 units. We chose 18 through
+a two-round review. In band 8--14 (60 corners, labelled by a team member
+and in an AI-assisted review), every corner was labelled short and none
+reached the penalty area. In band 14--25 (60 corners; the team member and
+the AI-assisted review reached the same conclusion), no corner below 18.9
+units reached the area,
+while the in-box rate jumped to 24\% in the 18--20 band. The population
+distribution over all 7{,}227 ground-pass corners in the corpus shows zero
+in-box deliveries below 16 units, one at 16.76, and a sharp rise above 18.
+The short-corner share of the corpus is 12.5\% at the cutoff of 18,
+10.4\% at 14 and 13.4\% at 20.
+
+Ground-pass corners record no swing technique in the StatsBomb source; we
+label their technique \emph{Unknown} rather than filling it, because the
+absence reflects that no swing is recorded for a ball rolled along the
+ground. The same label is applied to any other corner where technique is
+absent in the source (1{,}429 non-ground-pass corners across the corpus);
+in all cases \emph{Unknown} means not supplied, never inferred.
+
+\paragraph{Delivery summaries and bootstrap intervals.}
+For each team-season we compute corner shares by technique, delivery
+height, side, short-corner proxy, and endpoint zone, together with 95\%
+confidence intervals. Because corners from the same match share opponent
+and game plan, we resample whole matches with replacement rather than
+individual corners. With \(n\) matches, one replicate
+draws \(n\) matches with replacement and computes the share as the ratio of
+pooled numerators to pooled denominators; we take 2{,}000 replicates and
+report the 2.5th and 97.5th percentiles. We require at least five matches
+with a corner for an interval to be shown; with fewer, the interval would
+reflect only the range of one or two match rates.
+
+\paragraph{Historical forecast.}
+\label{sec:forecast-methods}
+This pipeline includes a probability forecast for whether the first
+delivery ends inside the penalty area, framed as a historical backtest of a
+team's tendency---not a tactical predictor~\cite{cards2026}. We evaluate
+three methods on each qualifying slice (at least 30 matches): an
+L2-regularised logistic regression on team identity and corner side, a
+league-by-side rate, and a shrunk team-by-side rate.
+
+The shrunk rate for team \(t\) on side \(s\) is
+\[
+  \hat{p}_{ts} = \frac{k_{ts} + m\,\hat{p}_s}{n_{ts} + m},
+\]
+where \(k_{ts}\) is the team's in-box count, \(n_{ts}\) its corner count,
+\(\hat{p}_s\) the league rate for side \(s\), and \(m\) a shrinkage weight
+chosen by grouped cross-validation (grouped by match). We sort each slice's
+matches chronologically, assign the last 25\% to the test set (keeping
+same-date matches together), train on the remainder, and score with the
+Brier score (mean squared error between binary outcome and predicted
+probability). We select the simplest baseline for which either its Brier
+score is at most the model's or the bootstrap confidence interval on the
+difference includes zero; if no baseline qualifies, we use the logistic
+model. A team-season's backtest is \emph{supported} when the test set
+contains at least 20 of its corners.
+
+Across 40 qualifying slices, the rule chose the league-by-side rate in 29
+cases, the shrunk team-by-side rate in 7, and the logistic model in 4. The
+model was chosen only where it was clearly better (Serie~A 2015/16,
+Bundesliga 2023/24, La~Liga 2008/09, UEFA Women's Euro 2025). Across four
+large 2015/16 leagues used as replications of the Premier League pilot, two
+replicate the pilot's choice of the shrunk team-by-side rate (La~Liga and
+Ligue~1) and two do not (Bundesliga chose the league-by-side rate, Serie~A
+chose the model). Of 750 team-seasons in the backtested slices, 182 have a
+supported result.
+
+\input{tables/forecast_backtest}
+
+\subsection{RQ2: Outcomes after a corner}
+\label{sec:rq2-methods}
+% Task 41d.
+\paragraph{Chain rule.}
+The attacking team is the corner taker's team. Starting with the event after the corner, we walk both teams' events in the source's event order. The phase ends at the first of the following, checked in this order:
+\begin{itemize}
+\item the period ends;
+\item another corner is taken;
+\item play restarts: a throw-in, goal kick, free kick or kick-off pass, a free-kick, penalty or corner shot, or a drop ball;
+\item the source's possession number changes;
+\item the phase passes 15 seconds after the corner;
+\item the attacking team scores, with the scoring event included;
+\item the ball goes dead, with that event included: an event flagged out, a foul without advantage, an offside, or a pass with outcome Out or Pass Offside.
+\end{itemize}
+The restart check comes before the possession check because a restart opens a new possession in the source. A dead-ball ending records the restart that follows it in the same period: its type and whether the attacking or the defending team takes it.
+
+\paragraph{Measures.}
+Shots are the attacking team's shots inside the 15-second phase; an own goal counts once as a goal. A penalty awarded in the phase is flagged, but the penalty shot is not counted: the kick is itself a restart, and the phase has already ended at the foul. Possession loss, the restart type and the restart team come from a second chain with the same rule and no time cap. That chain also ends at the defending team's first controlled action: a ball recovery not marked as failed, a completed pass, a carry or a won tackle. A corner loses possession when this chain ends at such an action or at a change to a possession of the defending team. A possession loss is therefore an open-play turnover, never a restart. This extra end applies only to the possession chain. A goal scored seconds after a brief defensive touch still counts as a corner goal.
+
+\paragraph{Rates and intervals.}
+For each team-season we report shots per corner, the share of corners with a shot, goals per corner, possession losses per corner, and defending restarts per corner. The denominator is the team-season's eligible corners, those whose phase is complete, meaning the source gives the timing, team and possession needed to follow it to an end; all 38{,}799 corners are. Intervals are 95\% match-bootstrap intervals from 2{,}000 resamples of the team-season's sampled matches, with a zero contribution from a match without a corner. We withhold the interval below five matches with a corner. To test the cap, we rerun the rule at 10 and 20 seconds and without a cap. A team-season is flagged as cap-sensitive if its shots per corner moves by more than half the width of its interval under any variant. Team-seasons without an interval are not flagged.
+
+\paragraph{Validation.}
+We drew 80 phases from the core slices with a fixed seed, in four strata: short corners, corners with shots, corners where a clearance comes first, and other cases. The labelling was AI-assisted and reviewed by the team. Two AI models, Claude (two separate sessions, 40 phases each) and ChatGPT, labelled each phase independently from its raw event timeline without seeing the rule's output. Each marked the last event of the phase, the attacking shots, the goal and whether possession was lost. Agreement between the two labellings is therefore agreement between AI models; the team reviewed both. The team set the labelling conventions, an AI model applied them to all 80 phases as adjudicator, and the team reviewed and confirmed the resulting consensus. Three rule changes came from this review: passes out of play or offside end the phase, possession loss is measured on an uncapped chain, and that chain ends at the defence's first controlled action. With the final rule, the rule agreed with the consensus on shots in 77 of 80 phases (Cohen's $\kappa = 0.92$), and on goals and possession losses in all 80. Agreement is in-sample, since the rule was revised on these phases. Two of the shot differences come from the 15-second cap. The third is deliberate: the shot chain keeps shots and goals after a brief defensive touch, which the consensus convention excludes. The exact last event matched in 44 of 80 phases. The consensus has no time limit; without the cap, the last event matches in 57 of 80 (Table~\ref{tab:rq2_rule_agreement}). A one-off AI-assisted blind check on 38 corners outside the reviewed matches, chosen among corners the rule changes affected plus five controls, agreed with the possession chain's possession-loss flag in all 38. The team reviewed its results; the check is not part of the pipeline.
+
+\input{tables/rq2_rule_agreement}
+
+\subsection{RQ3: Observed central-box setups}
+\label{sec:rq3-methods}
+\paragraph{Eligibility and orientation.}
+We link StatsBomb 360 freeze-frames to corner passes by event identifier within
+each match~\cite{statsbombopen}. We reflect right-side corners into a left-corner
+reference using \(y'=80-y\) for both players and the visible-area polygon.
+This aligns equivalent near and far positions across delivery sides and
+preserves one record per corner. We require finite coordinates, valid team
+and goalkeeper flags, and a nondegenerate polygon. At least 90\% of
+observed player centers must lie inside or on the polygon.
+
+Player consistency and zone coverage test different properties. Of the 300
+linked World Cup 2022 frames (569 corners), 286 show at least 16 players
+and 140 satisfy the four-zone visibility criterion. These counts are
+separate checks on the linked frames. Each zone must have every point
+on its one-unit grid inside or on the polygon. The grid approximates
+continuous coverage, and occupancy outside the visible area is unknown.
+Figure~\ref{fig:rq3-camera-grid} illustrates a frame that passes the
+player-consistency check but fails the zone screen.
+
+\begin{figure}[tbp]
+  \centering
+  \includegraphics[width=\columnwidth]{rq3_camera_grid}
+  \caption{Argentina--France at 52:45, World Cup 2022 (match 3869685).
+  All 18 recorded players are inside the polygon, but only 76 of 77
+  grid points in the far six-yard zone are visible. The cross marks
+  the missed point at \((120,50)\) in normalized coordinates.}
+  \Description{A normalized corner freeze-frame beside a zoom of the
+  four central zones. The recorded players lie within the shaded
+  camera polygon. One grid point falls outside it at the far end of
+  the goal line.}
+  \label{fig:rq3-camera-grid}
+\end{figure}
+
+The four zones cross near- and far-central \(y'\)-bands (30--40 and
+40--50) with six-yard and deep \(x\)-bands (114--120 and 102--114).
+At shared boundaries, \(x=114\) belongs to the six-yard band and \(y'=40\)
+to the far band. Focusing on the central box retains more usable
+snapshots than requiring visibility over a wider area. Separate
+attacker and defender totals in each zone, including goalkeepers, give
+eight raw counts. They retain absolute occupancy without tracking
+player identities, at the cost of exact positions and within-zone
+relationships.
+
+\paragraph{Clustering and stability.}
+The primary fit pools the core competition-seasons with 360 data.
+Fitting requires at least 50 eligible snapshots and
+two contributing matches. Pooled \(k\)-means gives interpretable mean
+counts and common setup profiles for team comparisons. We use 50
+initializations for each \(k\) from 2 to 5 and score separation with
+silhouette~\cite{rousseeuw1987}.
+Stability uses 100 subsamples. Each draws 80\% of whole matches without
+replacement, rounded to the nearest whole match. We compare each refit
+with the original fit on the draw's snapshots using the adjusted Rand
+index (ARI)~\cite{hubert1985}. For each reference cluster present in the
+draw, we record its greatest Jaccard overlap with any refit
+cluster~\cite{hennig2007}. A draw that cannot sustain \(k\) contributes
+zero ARI and zero Jaccard for the reference clusters present. The Jaccard
+mean for a reference cluster uses the draws in which it appears.
+
+We select the highest silhouette among fits with mean ARI of at least 0.6
+and break ties in favor of smaller \(k\). A feasible \(k=2\) fallback is
+flagged as weak if no candidate meets the ARI floor. In a stable fit, we
+report a cluster as supported when its mean best-overlap Jaccard is at
+least 0.6.
+
+\paragraph{Sensitivity and review.}
+At the selected \(k\), we refit under separate variants. The tighter screen
+requires visibility of a two-unit buffer around each zone, clipped to the
+pitch. Other variants omit goalkeepers from the feature counts, require
+at least 16 observed players, or use polygon-consistency thresholds of
+80\% and 100\%. A further fixed-\(k\) fit
+pools all slices with eligible 360 snapshots. For each comparison, assignment
+agreement is measured by ARI on the snapshots shared by the two fits when
+at least 10 are shared. We separately align their centroids by minimizing
+the total squared Euclidean distance. Claude and ChatGPT
+checked displayed orientation, visible-area alignment and zone counts on
+39 review images (38 corners). Claude accepted the counts after rechecking.
+ChatGPT marked nine count checks uncertain where markers overlapped or
+lay near a zone boundary. The paired source and normalized views
+supported direct checks of reflection.

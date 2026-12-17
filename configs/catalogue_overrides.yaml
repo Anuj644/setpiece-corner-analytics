@@ -1,0 +1,99 @@
+# kind and expected_matches for all 80 competition-seasons of the pinned catalogue.
+# Drafted from competitions.json at the pinned commit (source.sha in default.yaml). Reviewed
+# 2026-11-30 by an AI reviewer (plan Task 9b Step 5; every review step is an AI review since
+# 2026-11-30): kind checked against the competition-id list below; each expected_matches value
+# checked against a web source (season articles on Wikipedia, cross-checked with total matches),
+# null where the season had two separate championships or no source settled it.
+#
+# Key: "<competition_id>/<season_id>". Value: {kind, expected_matches, tournament_matches}.
+#   kind: tournament for competition ids 43, 55, 72, 53, 223, 1267, 1470, 16, 35 and 87;
+#         league for every other competition.
+#   expected_matches: fixtures one team plays in a full regular season of that league (playoff
+#         matches not counted); null where no single length applies (the label is then
+#         season_length_unknown).
+#   tournament_matches (tournaments only): matches of the competition proper, qualifying
+#         excluded. A slice holding fewer reads partial_tournament (k matches); null reads
+#         tournament_size_unknown (k matches). Sources: local_docs/review/task9b-step5/.
+# The entries of the 5 core slices (marked below) are informational: default.yaml wins for them.
+# Used only while corpus_expansion.enabled is true. Keep this file ASCII only.
+
+"9/281": {kind: league, expected_matches: null}  # 1. Bundesliga 2023/2024 (core slice, default.yaml wins)
+"9/27": {kind: league, expected_matches: 34}  # 1. Bundesliga 2015/2016; 18 teams
+"1267/107": {kind: tournament, expected_matches: null, tournament_matches: 52}  # African Cup of Nations 2023
+"16/4": {kind: tournament, expected_matches: null, tournament_matches: 125}  # Champions League 2018/2019
+"16/1": {kind: tournament, expected_matches: null, tournament_matches: 125}  # Champions League 2017/2018
+"16/2": {kind: tournament, expected_matches: null, tournament_matches: 125}  # Champions League 2016/2017
+"16/27": {kind: tournament, expected_matches: null, tournament_matches: 125}  # Champions League 2015/2016
+"16/26": {kind: tournament, expected_matches: null, tournament_matches: 125}  # Champions League 2014/2015
+"16/25": {kind: tournament, expected_matches: null, tournament_matches: 125}  # Champions League 2013/2014
+"16/24": {kind: tournament, expected_matches: null, tournament_matches: 125}  # Champions League 2012/2013
+"16/23": {kind: tournament, expected_matches: null, tournament_matches: 125}  # Champions League 2011/2012
+"16/22": {kind: tournament, expected_matches: null, tournament_matches: 125}  # Champions League 2010/2011
+"16/21": {kind: tournament, expected_matches: null, tournament_matches: 125}  # Champions League 2009/2010
+"16/41": {kind: tournament, expected_matches: null, tournament_matches: 125}  # Champions League 2008/2009
+"16/39": {kind: tournament, expected_matches: null, tournament_matches: 125}  # Champions League 2006/2007
+"16/37": {kind: tournament, expected_matches: null, tournament_matches: 125}  # Champions League 2004/2005
+"16/44": {kind: tournament, expected_matches: null, tournament_matches: 125}  # Champions League 2003/2004
+"16/76": {kind: tournament, expected_matches: null, tournament_matches: 157}  # Champions League 1999/2000
+"16/277": {kind: tournament, expected_matches: null, tournament_matches: 57}  # Champions League 1972/1973
+"16/71": {kind: tournament, expected_matches: null, tournament_matches: 63}  # Champions League 1971/1972
+"16/276": {kind: tournament, expected_matches: null, tournament_matches: 63}  # Champions League 1970/1971
+"223/282": {kind: tournament, expected_matches: null, tournament_matches: 32}  # Copa America 2024
+"87/84": {kind: tournament, expected_matches: null, tournament_matches: 269}  # Copa del Rey 1983/1984
+"87/268": {kind: tournament, expected_matches: null, tournament_matches: 267}  # Copa del Rey 1982/1983
+"87/279": {kind: tournament, expected_matches: null, tournament_matches: 343}  # Copa del Rey 1977/1978
+"37/281": {kind: league, expected_matches: 22}  # FA Women's Super League 2023/2024; 12 teams
+"37/90": {kind: league, expected_matches: 22}  # FA Women's Super League 2020/2021; 12 teams
+"37/42": {kind: league, expected_matches: 22}  # FA Women's Super League 2019/2020; 12 teams; curtailed in March 2020 (COVID-19), so every team is incomplete
+"37/4": {kind: league, expected_matches: 20}  # FA Women's Super League 2018/2019; 11 teams
+"1470/274": {kind: tournament, expected_matches: null, tournament_matches: 32}  # FIFA U20 World Cup 1979
+"43/106": {kind: tournament, expected_matches: null}  # FIFA World Cup 2022 (core slice, default.yaml wins)
+"43/3": {kind: tournament, expected_matches: null, tournament_matches: 64}  # FIFA World Cup 2018
+"43/55": {kind: tournament, expected_matches: null, tournament_matches: 52}  # FIFA World Cup 1990
+"43/54": {kind: tournament, expected_matches: null, tournament_matches: 52}  # FIFA World Cup 1986
+"43/51": {kind: tournament, expected_matches: null, tournament_matches: 38}  # FIFA World Cup 1974
+"43/272": {kind: tournament, expected_matches: null, tournament_matches: 32}  # FIFA World Cup 1970
+"43/270": {kind: tournament, expected_matches: null, tournament_matches: 32}  # FIFA World Cup 1962
+"43/269": {kind: tournament, expected_matches: null, tournament_matches: 35}  # FIFA World Cup 1958
+"135/281": {kind: league, expected_matches: 22}  # Frauen Bundesliga 2023/2024; 12 teams
+"1238/108": {kind: league, expected_matches: 20}  # Indian Super league 2021/2022; 11 teams; league stage, playoffs not counted
+"11/90": {kind: league, expected_matches: null}  # La Liga 2020/2021 (core slice, default.yaml wins)
+"11/42": {kind: league, expected_matches: 38}  # La Liga 2019/2020; 20 teams since 1997/98
+"11/4": {kind: league, expected_matches: 38}  # La Liga 2018/2019; 20 teams since 1997/98
+"11/1": {kind: league, expected_matches: 38}  # La Liga 2017/2018; 20 teams since 1997/98
+"11/2": {kind: league, expected_matches: 38}  # La Liga 2016/2017; 20 teams since 1997/98
+"11/27": {kind: league, expected_matches: 38}  # La Liga 2015/2016
+"11/26": {kind: league, expected_matches: 38}  # La Liga 2014/2015; 20 teams since 1997/98
+"11/25": {kind: league, expected_matches: 38}  # La Liga 2013/2014; 20 teams since 1997/98
+"11/24": {kind: league, expected_matches: 38}  # La Liga 2012/2013; 20 teams since 1997/98
+"11/23": {kind: league, expected_matches: 38}  # La Liga 2011/2012; 20 teams since 1997/98
+"11/22": {kind: league, expected_matches: 38}  # La Liga 2010/2011; 20 teams since 1997/98
+"11/21": {kind: league, expected_matches: 38}  # La Liga 2009/2010; 20 teams since 1997/98
+"11/41": {kind: league, expected_matches: 38}  # La Liga 2008/2009; 20 teams since 1997/98
+"11/40": {kind: league, expected_matches: 38}  # La Liga 2007/2008; 20 teams since 1997/98
+"11/39": {kind: league, expected_matches: 38}  # La Liga 2006/2007; 20 teams since 1997/98
+"11/38": {kind: league, expected_matches: 38}  # La Liga 2005/2006; 20 teams since 1997/98
+"11/37": {kind: league, expected_matches: 38}  # La Liga 2004/2005; 20 teams since 1997/98
+"11/278": {kind: league, expected_matches: 34}  # La Liga 1973/1974; 18 teams
+"182/281": {kind: league, expected_matches: 30}  # Liga F 2023/2024; 16 teams
+"81/48": {kind: league, expected_matches: null}  # Liga Profesional 1997/1998; null: split season: Apertura 1997 and Clausura 1998 are separate championships
+"81/275": {kind: league, expected_matches: null}  # Liga Profesional 1981; null: split season: Metropolitano and Nacional 1981 are separate championships
+"7/235": {kind: league, expected_matches: null}  # Ligue 1 2022/2023 (core slice, default.yaml wins)
+"7/108": {kind: league, expected_matches: 38}  # Ligue 1 2021/2022; 20 teams
+"7/27": {kind: league, expected_matches: 38}  # Ligue 1 2015/2016 (the open-data slice holds 377 matches, not 380)
+"44/107": {kind: league, expected_matches: 34}  # Major League Soccer 2023; 29 clubs, 34 regular-season matches; playoffs not counted
+"49/107": {kind: league, expected_matches: 22}  # NWSL 2023; 12 teams; playoffs not counted
+"49/3": {kind: league, expected_matches: 24}  # NWSL 2018; 9 teams, 3 meetings each; playoffs not counted
+"116/68": {kind: league, expected_matches: 26}  # North American League 1977; 18 teams, 26-game schedule; playoffs not counted
+"2/27": {kind: league, expected_matches: null}  # Premier League 2015/2016 (core slice, default.yaml wins)
+"2/44": {kind: league, expected_matches: 38}  # Premier League 2003/2004; 20 teams
+"12/27": {kind: league, expected_matches: 38}  # Serie A 2015/2016
+"12/86": {kind: league, expected_matches: 30}  # Serie A 1986/1987; 16 teams
+"131/281": {kind: league, expected_matches: 26}  # Serie A Women 2023/2024; 10 teams: 18 regular season + 8 in the scudetto or relegation poule
+"55/282": {kind: tournament, expected_matches: null, tournament_matches: 51}  # UEFA Euro 2024
+"55/43": {kind: tournament, expected_matches: null, tournament_matches: 51}  # UEFA Euro 2020
+"35/75": {kind: tournament, expected_matches: null, tournament_matches: 126}  # UEFA Europa League 1988/1989
+"53/315": {kind: tournament, expected_matches: null, tournament_matches: 31}  # UEFA Women's Euro 2025
+"53/106": {kind: tournament, expected_matches: null, tournament_matches: 31}  # UEFA Women's Euro 2022
+"72/107": {kind: tournament, expected_matches: null, tournament_matches: 64}  # Women's World Cup 2023
+"72/30": {kind: tournament, expected_matches: null, tournament_matches: 52}  # Women's World Cup 2019

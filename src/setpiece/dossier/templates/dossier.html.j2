@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ header.team_name }} | {{ header.slice_name }}</title>
+<style>
+:root{color-scheme:light;--ink:#182820;--green:#225540;--line:#cedbd3;--soft:#edf4ef}
+body{margin:0;color:var(--ink);background:#fff;font:1rem/1.6 system-ui,sans-serif}
+body>header,main{max-width:70rem;margin:auto;padding:1.5rem clamp(1rem,4vw,3rem)}
+body>header{padding-bottom:0} main{padding-top:0}
+a{color:var(--green)} a:hover{text-decoration-thickness:2px}
+h1,h2,h3{line-height:1.2} h1{font-size:clamp(2rem,5vw,3.2rem);margin:.35rem 0}
+h2{margin:2.4rem 0 .8rem;scroll-margin-top:1rem} h3{font-size:1.05rem}
+p{margin:.5rem 0 1rem}
+.context{margin-bottom:1.25rem;color:#43564b}
+nav{display:flex;flex-wrap:wrap;gap:.45rem 1.15rem;border-block:1px solid var(--line);padding:.65rem 0}
+.overview{margin-top:1.3rem;background:var(--soft);border:1px solid var(--line);border-radius:.65rem;padding:clamp(1rem,3vw,1.65rem)}
+.overview h2,.overview h3{margin-top:0}
+.insights,.plots{display:grid;gap:1rem}
+.insights{grid-template-columns:repeat(2,minmax(0,1fr))}
+.plots{grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr))}
+.insight{background:#fff;border:1px solid var(--line);border-radius:.45rem;padding:.9rem 1rem}
+.insight p{margin-bottom:0}.insight strong{color:var(--green)}
+.setup{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr));gap:1rem;align-items:start}
+table{border-collapse:collapse;width:100%;margin:1em 0}
+th,td{text-align:left;padding:.35rem .55rem;border-bottom:1px solid var(--line);vertical-align:top}
+thead{background:var(--soft)} caption{text-align:left;font-weight:600}
+figure{margin:.5rem 0} svg{max-width:100%;height:auto} figcaption{font-size:.92rem;color:#43564b}
+.wide{overflow-x:auto} code{overflow-wrap:anywhere}
+details{border-bottom:1px solid var(--line);padding:.65rem 0;margin:.4rem 0}
+summary{cursor:pointer;font-weight:600;color:var(--green)}
+@media (max-width:38rem){.insights{grid-template-columns:1fr}}
+@media print{body>header,main{padding:0}figure,tr,.insight{break-inside:avoid}}
+</style>
+</head>
+<body>
+{% set areas = {'central': 'central part of the box', 'near': 'near-post area', 'far': 'far-post area', 'outside_box': 'area outside the box', 'edge_of_box': 'edge of the box'} %}
+{% set attributes = {'technique': 'Delivery swing', 'coarse_zone': 'Delivery area', 'fine_zone': 'Detailed delivery area', 'corner_side': 'Corner side', 'short_corner_proxy': 'Short corner', 'pass_body_part': 'Foot used', 'pass_height': 'Delivery height'} %}
+{% set finer_areas = {'central_deep': 'Middle, farther from goal', 'central_six': 'Middle, close to goal', 'near_deep': 'Near side, farther from goal', 'near_six': 'Near side, close to goal', 'far_deep': 'Far side, farther from goal', 'far_six': 'Far side, close to goal', 'edge_of_box': 'Edge of the box', 'other_outside': 'Elsewhere outside the box'} %}
+{% set reasons = {'goal': 'Goal scored', 'new_corner': 'Next corner', 'period_end': 'End of period', 'possession_change': 'Change of possession', 'restart': 'Restart taken', 'stoppage': 'Play stopped', 'time_cap': 'Time limit reached', 'defending_control': 'Defenders controlled the ball'} %}
+{% set measures = {'shots_per_corner': 'Shots', 'pct_corners_with_shot': 'Corners leading to a shot', 'goals_per_corner': 'Goals', 'losses_per_corner': 'Open-play possession losses', 'defending_restarts_per_corner': 'Defending restarts'} %}
+{% set methods = {'model': 'Team and corner-side model', 'league_side': 'League average by corner side', 'team_side_shrunk': 'Team average by side, adjusted toward the league average'} %}
+{% set shots = outcomes.get('pct_corners_with_shot') %}
+{% set goals = outcomes.get('goals_per_corner') %}
+{% set outcome_rows = outcomes.values()|selectattr('measure', 'defined')|selectattr('value', 'defined')|list %}
+{% macro val(v) -%}
+{{ '—' if v is none or v is undefined else ('%.3f'|format(v) if v is float else v) }}
+{%- endmacro %}
+{% macro percent(v, scale=100) -%}
+{{ '%.1f%%'|format(v * scale) if v is number else '—' }}
+{%- endmacro %}
+{% macro per_100(v) -%}
+{{ '%.1f'|format(v * 100) if v is number else '—' }}
+{%- endmacro %}
+{% macro interval(row, scale=none) -%}
+{%- if row.ci_lo is number and row.ci_hi is number -%}
+{{ percent(row.ci_lo, scale) if scale is not none else val(row.ci_lo) }}–{{ percent(row.ci_hi, scale) if scale is not none else val(row.ci_hi) }}
+{%- else -%}—{%- endif -%}
+{%- endmacro %}
+{% macro category(row) -%}
+{%- if row.category == 'none' or row.category is none -%}—
+{%- elif row.attribute == 'coarse_zone' -%}{{ areas.get(row.category, row.category|replace('_', ' '))|capitalize }}
+{%- elif row.attribute == 'fine_zone' -%}{{ finer_areas.get(row.category, row.category|replace('_', ' ')) }}
+{%- elif row.attribute == 'short_corner_proxy' -%}{{ {'True': 'Yes', 'False': 'No'}.get(row.category, row.category) }}
+{%- else -%}{{ row.category|string|replace('_', ' ')|capitalize }}{%- endif -%}
+{%- endmacro %}
+{% macro rates(rows, by_delivery=false) -%}
+<p>Rates and their intervals are shown per 100 eligible corners. Shots count every shot; corners leading to a shot count each corner once.</p>
+<div class="wide"><table><thead><tr>{% if by_delivery %}<th>Attribute</th><th>Category</th>{% endif %}<th>Measure</th><th>Per 100 corners</th><th>Counted events or corners</th><th>Eligible corners</th><th>Incomplete records</th><th>95% interval (per 100 corners)</th></tr></thead><tbody>
+{% for row in rows %}
+<tr>{% if by_delivery %}<td>{{ attributes.get(row.attribute, row.attribute|replace('_', ' ')|capitalize) }}</td><td>{{ category(row) }}</td>{% endif %}<td>{{ measures.get(row.measure, row.measure|replace('_', ' ')) }}</td><td>{{ per_100(row.value) }}</td><td>{{ row.numerator }}</td><td>{{ row.denominator }}</td><td>{{ val(row.n_incomplete) }}</td><td>{% if row.measure == 'goals_per_corner' and row.numerator == 0 and row.denominator > 0 and row.ci_lo == 0 and row.ci_hi == 0 %}No goals observed{% elif row.ci_lo is number and row.ci_hi is number %}{{ per_100(row.ci_lo) }}–{{ per_100(row.ci_hi) }}{% else %}—{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{%- endmacro %}
+{% macro snapshot(row) -%}
+<figure><div role="img" aria-label="Corner freeze-frame showing the attacking and defending players and the camera’s visible area">{{ row.svg|safe }}</div>
+<figcaption>{% if row.label is not none %}Setup group {{ row.label }} · {% endif %}Observed corner snapshot.</figcaption>
+<details><summary>Snapshot source</summary><p>StatsBomb match <code>{{ row.match_id }}</code>; event <code>{{ row.event_id }}</code>.</p></details></figure>
+{%- endmacro %}
+<header>
+<a href="index.html">All team dossiers</a>
+<h1>{{ header.team_name }}</h1>
+<p class="context">{{ header.slice_name }} · {{ header.matches_in_sample }} matches · {{ header.corners }} corners · {{ header.sample_label|replace('_', ' ') }}</p>
+<nav aria-label="Report sections"><a href="#delivery">Delivery</a><a href="#outcomes">Outcomes</a><a href="#setups">Player setups</a><a href="#methods">Methods and sources</a></nav>
+</header>
+<main>
+<section class="overview" aria-labelledby="overview-title">
+<h2 id="overview-title">What to watch for</h2>
+<div class="insights">
+<div class="insight">
+<h3>Where the ball goes</h3>
+{% if delivery.leading_zones %}
+<p>{% for row in delivery.leading_zones %}{% if not loop.first %} {{ 'Also, ' if loop.last else '' }}{% endif %}<strong>{{ row.n }} of {{ row.denominator }} deliveries ({{ '%.0f%%'|format(row.pct) }})</strong> ended in the {{ areas.get(row.category, row.category|replace('_', ' ')) }}.{% endfor %}</p>
+{% else %}<p>No delivery-location counts are available for this sample.</p>{% endif %}
+</div>
+<div class="insight">
+<h3>How often a shot follows</h3>
+{% if shots and shots.denominator %}
+<p><strong>{{ shots.numerator }} of {{ shots.denominator }} corners ({{ percent(shots.value) }})</strong> led to at least one shot{% if goals and goals.denominator %}. {{ goals.numerator }} goals followed those {{ goals.denominator }} corners{% endif %}.</p>
+{% else %}<p>A shot rate is unavailable for this sample.</p>{% endif %}
+</div>
+<div class="insight">
+<h3>Chance the delivery ends in the box</h3>
+{% if forecast %}
+<p><strong>{{ percent(forecast.p_left) }} from the left</strong> and <strong>{{ percent(forecast.p_right) }} from the right</strong>.</p>
+<p>Historical backtest as of <time datetime="{{ forecast.as_of_date }}">{{ forecast.as_of_date }}</time>. Use these estimates as a guide to the team's past delivery tendencies, not a tactical prediction.</p>
+{% else %}<p>This team-season has no supported historical estimate.</p>{% endif %}
+</div>
+<div class="insight">
+<h3>Player positions at the kick</h3>
+{% if spatial and spatial.highlight %}
+<p><strong>{{ spatial.highlight.n }} of {{ spatial.highlight.denominator }} usable camera views</strong> belonged to {% if spatial.highlight.tied %}one of the most frequent setup groups{% else %}the most frequent setup group{% endif %}.
+{% if spatial.highlight.defender_zones %} In that group, defenders were most concentrated {{ spatial.highlight.defender_zones|join(' and ') }}.{% endif %}</p>
+{% elif spatial %}
+<p><strong>{{ spatial.funnel.zone_eligible }} of {{ spatial.funnel.corners }} corners</strong> had a usable view of the central box. The report includes examples from this sample.</p>
+{% else %}
+<p>The available records cover deliveries and outcomes. No camera views showed all four parts of the central box.</p>
+{% endif %}
+</div>
+</div>
+{% if header.matches_in_sample == bootstrap_min_matches %}
+<p>This sample covers {{ bootstrap_min_matches }} matches. That is the minimum number of matches with eligible corners for a delivery or outcome interval.</p>
+{% endif %}
+</section>
+<section id="delivery">
+<h2>Delivery</h2>
+<p>The location is where the first pass from the corner ended.</p>
+{% for figure in delivery.figures if figure.name == 'endpoints' %}
+<figure><div role="img" aria-label="Pitch map of where this team’s corner deliveries ended">{{ figure.svg|safe }}</div><figcaption>Where the first deliveries ended. The pitch view aligns kicks taken from either side.</figcaption></figure>
+{% endfor %}
+<details>
+<summary>Delivery breakdown and charts</summary>
+<p>Shares use all {{ header.corners }} corners in the team-season. The 95% intervals show uncertainty estimated by resampling matches. A dash marks a missing value or interval.</p>
+<div class="wide"><table><thead><tr><th>Attribute</th><th>Category</th><th>Count</th><th>All corners</th><th>Share</th><th>95% interval</th></tr></thead><tbody>
+{% for row in delivery.rows %}<tr><td>{{ attributes.get(row.attribute, row.attribute|replace('_', ' ')|capitalize) }}</td><td>{{ category(row) }}</td><td>{{ row.n }}</td><td>{{ row.denominator }}</td><td>{{ percent(row.pct, 1) }}</td><td>{{ interval(row, 1) }}</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="plots">{% for figure in delivery.figures if figure.name != 'endpoints' %}<figure><div role="img" aria-label="{{ figure.name|replace('_', ' ') }} chart">{{ figure.svg|safe }}</div><figcaption>{{ figure.name|replace('_', ' ')|capitalize }}</figcaption></figure>{% endfor %}</div>
+</details>
+{% if forecast %}
+<details>
+<summary>How the box-entry forecast was checked</summary>
+<p>We fitted the estimate using earlier matches and checked it on later matches. The team had {{ forecast.n_test_corners }} corners in the test sample. The chosen approach was {{ methods.get(forecast.method, forecast.method|replace('_', ' '))|lower }}.</p>
+<p>The Brier score measures how close predicted probabilities are to what happened. Lower scores are better. The scores in the table cover the competition-season’s test matches.</p>
+<div class="wide"><table><thead><tr><th>Method</th><th>Brier score</th><th>Test corners</th><th>Difference vs model</th><th>95% interval</th></tr></thead><tbody>
+{% for row in forecast.brier %}<tr><td>{{ methods.get(row.method, row.method|replace('_', ' ')) }}{% if row.chosen %} (chosen){% endif %}</td><td>{{ val(row.brier) }}</td><td>{{ val(row.n_test_corners) }}</td><td>{{ val(row.diff_vs_model) }}</td><td>{{ interval(row) }}</td></tr>{% endfor %}
+</tbody></table></div>
+</details>
+{% endif %}
+{% if consistency %}
+<details>
+<summary>Extra check on repeat delivery patterns</summary>
+<div class="wide"><table><thead><tr>{% for name in consistency[0] %}<th>{{ name|replace('_', ' ') }}</th>{% endfor %}</tr></thead><tbody>
+{% for row in consistency %}<tr>{% for v in row.values() %}<td>{{ val(v) }}</td>{% endfor %}</tr>{% endfor %}
+</tbody></table></div>
+</details>
+{% endif %}
+</section>
+<section id="outcomes">
+<h2>Outcomes</h2>
+<p>The event record lets us follow play after {{ header.complete_chains }} of {{ header.corners }} corners. Shots and goals count during the corner phase{% if shot_window_seconds is not none %}, up to {{ shot_window_seconds }} seconds from the kick{% endif %}.</p>
+{% if outcomes.sensitivity is not none and outcomes.sensitivity.sensitive %}
+<p>The shot rate changed appreciably when we used a different time limit.</p>
+{% endif %}
+<details>
+<summary>Outcome rates and how the phase ends</summary>
+{{ rates(outcome_rows) }}
+<p>The possession-loss and defending-restart rates above use a separate phase that can end when the defenders first control the ball{% if possession_window_seconds is none %} and has no time limit{% else %} and has a {{ possession_window_seconds }}-second time limit{% endif %}. The table below uses the shot-and-goal phase{% if shot_window_seconds is not none %}, capped at {{ shot_window_seconds }} seconds{% endif %}, for the ending and its restart.</p>
+<div class="wide"><table><caption>How the shot-and-goal phase ended</caption><thead><tr><th>How play ended</th><th>Restart</th><th>Who restarted</th><th>Corners</th><th>All corners</th><th>Share</th><th>95% interval</th></tr></thead><tbody>
+{% for row in outcomes.end_reasons %}<tr><td>{{ reasons.get(row.end_reason, row.end_reason|replace('_', ' ')|capitalize) }}</td><td>{{ val(row.restart_type) }}</td><td>{{ val(row.restart_team)|capitalize }}</td><td>{{ row.n }}</td><td>{{ row.n_corners }}</td><td>{{ percent(row.share) }}</td><td>{{ interval(row, 100) }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% if outcomes.sensitivity is not none %}
+{% if outcomes.sensitivity.sensitive is none %}
+<p>The time-limit check needs a 95% interval for shots per corner.</p>
+{% else %}
+<p>We flag a change if an alternative time limit shifts shots per corner by more than half the width of its 95% interval. {% if outcomes.sensitivity.sensitive %}This team met that threshold.{% else %}This team’s shot rate stayed within that threshold.{% endif %}</p>
+{% endif %}
+{% endif %}
+</details>
+{% if outcomes.by_delivery %}
+<details>
+<summary>Outcome rates by delivery type across this competition-season</summary>
+<p>These rates cover the competition-season’s recorded corners.</p>
+{{ rates(outcomes.by_delivery, true) }}
+</details>
+{% endif %}
+</section>
+<section id="setups">
+<h2>Player setups at the kick</h2>
+{% if spatial %}
+<div class="setup">
+<div>
+<p>Camera snapshots showed all four parts of the central box clearly enough to count players on <strong>{{ spatial.funnel.zone_eligible }} of {{ spatial.funnel.corners }} corners</strong>.</p>
+{% if spatial.outside_primary_pool %}
+<p>This team-season was outside the main clustering sample. The example shows an observed setup at the kick.</p>
+{% elif not spatial.highlight %}
+<p>No setup group is available for this team-season in the main analysis.</p>
+{% endif %}
+<p>Each snapshot shows a single moment. Ground deliveries made up {{ spatial.funnel.ground_all }} of {{ spatial.funnel.corners }} corners overall and {{ spatial.funnel.ground_eligible }} of {{ spatial.funnel.zone_eligible }} usable views. Compare those proportions to see how the camera sample represents ground deliveries.</p>
+</div>
+{% if spatial.featured %}{{ snapshot(spatial.featured) }}{% endif %}
+</div>
+<details>
+<summary>Camera coverage, setup groups and more examples</summary>
+<p>Of {{ spatial.funnel.corners }} corners, {{ spatial.funnel.matched }} had an associated camera view, {{ spatial.funnel.screened }} passed the initial check and {{ spatial.funnel.zone_eligible }} showed all four central areas. We group usable views by the number of attackers and defenders in each area.</p>
+{% set shares = spatial.shares|selectattr('share', 'number')|list %}
+{% if shares %}
+<p>Group shares apply to the usable views in the fitted sample. The intervals resample only matches that contributed views to the fit.</p>
+<div class="wide"><table><thead><tr><th>Setup group</th><th>Views</th><th>Usable views</th><th>Share</th><th>95% interval</th></tr></thead><tbody>
+{% for row in shares %}<tr><td>{{ 'No supported group' if row.cluster == 'unsupported' else row.cluster }}</td><td>{{ row.n }}</td><td>{{ row.denominator }}</td><td>{{ percent(row.share) }}</td><td>{{ interval(row, 100) }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endif %}
+<div class="plots">{% for row in spatial.representatives if row != spatial.featured %}{{ snapshot(row) }}{% endfor %}</div>
+</details>
+{% else %}
+<p>Spatial data unavailable for this team-season. The available records provide delivery and outcome information.</p>
+{% endif %}
+</section>
+<section id="methods">
+<h2>Methods and sources</h2>
+<p>Observed corner dates {{ val(header.date_min) }} to {{ val(header.date_max) }}. Data from StatsBomb Open Data at revision <code>{{ header.sha }}</code>. Report generated {{ header.generated_utc }}.</p>
+<p>Delivery and outcome intervals require at least {{ bootstrap_min_matches }} contributing matches. Camera coverage and limited match samples affect what these figures describe. Use the results as a guide to the observed corners.</p>
+<details id="definitions">
+<summary>Definitions and analysis settings</summary>
+<p>The settings below record the analysis values used to generate this report.</p>
+<div class="wide"><table><thead><tr><th>Setting</th><th>Value</th></tr></thead><tbody>
+{% for row in definitions %}<tr><td><code>{{ row.name }}</code></td><td><code>{{ row.value|tojson }}</code></td></tr>{% endfor %}
+</tbody></table></div>
+</details>
+</section>
+</main>
+</body>
+</html>

@@ -25,14 +25,63 @@ pip install -e .
 ## Run
 
 ```
+python -m setpiece all
 python -m setpiece --help
 ```
+
+The full run executes `fetch`, `ingest`, `qa`, `rq1`, `forecast`, `rq2`,
+`rq3`, `coverage`, `dossier` and `paper-assets` in that order. Each stage is also
+available separately. `review-export rq1`, `review-export rq2` and `review-export rq3`
+generate review material. The six dossier team-seasons are listed under `dossier.teams`
+in `configs/default.yaml`; a run rewrites `reports/dossiers/`, and `git diff` then shows
+any difference from the committed dossiers (the generation and run time stamps always
+change).
+
+The download and processed tables need about 3 GB of disk (1.5 GB each). On a Windows
+laptop, the stages from `fetch` to `forecast` took about 35 minutes in the 2026-12-01
+run; a first download can take longer.
+
+### Paper
+
+`paper-assets` writes the paper's generated tables and figures. Three figures come from
+scripts that read the pipeline outputs; run them after `python -m setpiece all`:
+
+```
+python scripts/generate_rq3_paper_figures.py --config configs/default.yaml --output paper/figures
+python scripts/rq2_team_seasons_figure.py
+```
+
+`paper/tables/forecast_backtest.tex` is curated by hand from `derived/forecast_results`
+(nine slices), so `paper-assets` leaves it alone. The paper source is `paper/main.tex`
+(ACM `acmart`, sigconf); build it with pdflatex and bibtex, or upload the `paper/` folder
+to Overleaf.
+
+| Output | Location |
+| --- | --- |
+| Pinned cache, ingested tables, derived tables and manifests | `data/raw/`, `data/processed/` |
+| RQ figures and review material | `reports/figures/`, `reports/review/` |
+| Team-season coverage and ranked candidates | `reports/coverage.csv`, `reports/coverage_candidates.csv` |
+| Self-contained dossiers and index | `reports/dossiers/` |
+| Booktabs tables and vector PDF figures | `paper/tables/`, `paper/figures/` |
+
+The default config enables catalogue expansion. The five core slices are FIFA World
+Cup 2022, Premier League 2015/16, Bundesliga 2023/24, La Liga 2020/21 and Ligue 1
+2022/23. With expansion enabled, the pinned catalogue yields 80 competition-seasons,
+3,961 matches, 38,799 corner passes and 2,468 exact corner-to-360 matches. The
+`ingest` manifest and expansion data tests verify these totals. Set
+`corpus_expansion.value.enabled` to false in a separate config to run the core slices.
 
 ## Test
 
 ```
 python -m pytest
+python -m pytest -m data
+ruff check src tests
 ```
+
+`pytest -m data` needs the pinned data from a full run.
+
+CI: GitHub Actions planned (future work).
 
 ## RQ3 central-box positioning
 
@@ -61,16 +110,19 @@ Team cluster shares use each team's eligible snapshots as the denominator. Use t
 eligibility funnel to see how many corners had a snapshot and how many passed screening.
 
 The data test checks 569 World Cup corners, 300 frames, 286 frames with at least 16
-players, and 140 frames showing all four areas. For the documented grid, planning
-decision D-41 verifies 366 screened, 211 central-zone-visible, and 48
-full-box-visible snapshots. See `reports/rq3/audit_reproduction.csv` and the RQ3
-manifest for the counts and status.
+players, and 140 frames showing all four areas. For the documented audit grid, the
+`rq3` stage verifies 366 screened, 211 central-zone-visible, and 48
+full-box-visible snapshots. It writes the counts and status to
+`reports/rq3/audit_reproduction.csv` and the RQ3 manifest.
 
-The G4 export writes three representative images per cluster when available and a
+The RQ3 review export writes three representative images per cluster when available and a
 seeded sample of up to 30 eligible snapshots under `reports/review/rq3/`. Reviewers
 fill in a copy of `review.csv` to record camera alignment, orientation, and zone-count
-checks. The manual review of the initial RQ3 run is pending.
+checks. The AI-assisted review evidence, checked by the team, is recorded separately
+from the automated checks.
 
 ## Attribution
 
-Data: StatsBomb Open Data, https://github.com/statsbomb/open-data
+Data provided by StatsBomb Open Data at revision
+`4b73468fc5b0f1950f9f66fada70ad3a4f9327cb`. See the upstream repository for
+its [attribution requirements and terms](https://github.com/statsbomb/open-data).

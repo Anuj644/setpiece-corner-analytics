@@ -1,0 +1,923 @@
+competition_id,season_id,slice_name,team_id,team_name,matches_in_sample,sample_label,corners,complete_chains,incomplete_chains,matched_360,screened_360,zone_eligible_360,forecast_supported,spatial_available
+2,27,Premier League 2015/16,1,Arsenal,38,complete_season,227,227,0,0,0,0,True,False
+2,27,Premier League 2015/16,22,Leicester City,38,complete_season,196,196,0,0,0,0,True,False
+2,27,Premier League 2015/16,23,Watford,38,complete_season,164,164,0,0,0,0,True,False
+2,27,Premier League 2015/16,24,Liverpool,38,complete_season,266,266,0,0,0,0,True,False
+2,27,Premier League 2015/16,25,Southampton,38,complete_season,220,220,0,0,0,0,True,False
+2,27,Premier League 2015/16,26,Swansea City,38,complete_season,163,163,0,0,0,0,True,False
+2,27,Premier League 2015/16,27,West Bromwich Albion,38,complete_season,188,188,0,0,0,0,True,False
+2,27,Premier League 2015/16,28,AFC Bournemouth,38,complete_season,221,221,0,0,0,0,True,False
+2,27,Premier League 2015/16,29,Everton,38,complete_season,218,218,0,0,0,0,True,False
+2,27,Premier League 2015/16,30,Stoke City,38,complete_season,154,154,0,0,0,0,True,False
+2,27,Premier League 2015/16,31,Crystal Palace,38,complete_season,219,219,0,0,0,0,True,False
+2,27,Premier League 2015/16,33,Chelsea,38,complete_season,239,239,0,0,0,0,True,False
+2,27,Premier League 2015/16,36,Manchester City,38,complete_season,257,257,0,0,0,0,True,False
+2,27,Premier League 2015/16,37,Newcastle United,38,complete_season,162,162,0,0,0,0,True,False
+2,27,Premier League 2015/16,38,Tottenham Hotspur,38,complete_season,254,254,0,0,0,0,True,False
+2,27,Premier League 2015/16,39,Manchester United,38,complete_season,228,228,0,0,0,0,True,False
+2,27,Premier League 2015/16,40,West Ham United,38,complete_season,224,224,0,0,0,0,True,False
+2,27,Premier League 2015/16,41,Sunderland,38,complete_season,153,153,0,0,0,0,True,False
+2,27,Premier League 2015/16,56,Norwich City,38,complete_season,188,188,0,0,0,0,True,False
+2,27,Premier League 2015/16,59,Aston Villa,38,complete_season,166,166,0,0,0,0,True,False
+2,44,Premier League 2003/2004,1,Arsenal,38,complete_season,202,202,0,0,0,0,True,False
+2,44,Premier League 2003/2004,22,Leicester City,2,incomplete_season (2 of 38),12,12,0,0,0,0,False,False
+2,44,Premier League 2003/2004,24,Liverpool,2,incomplete_season (2 of 38),19,19,0,0,0,0,False,False
+2,44,Premier League 2003/2004,25,Southampton,2,incomplete_season (2 of 38),11,11,0,0,0,0,False,False
+2,44,Premier League 2003/2004,29,Everton,2,incomplete_season (2 of 38),13,13,0,0,0,0,False,False
+2,44,Premier League 2003/2004,33,Chelsea,2,incomplete_season (2 of 38),14,14,0,0,0,0,False,False
+2,44,Premier League 2003/2004,36,Manchester City,2,incomplete_season (2 of 38),9,9,0,0,0,0,False,False
+2,44,Premier League 2003/2004,37,Newcastle United,2,incomplete_season (2 of 38),10,10,0,0,0,0,False,False
+2,44,Premier League 2003/2004,38,Tottenham Hotspur,2,incomplete_season (2 of 38),12,12,0,0,0,0,False,False
+2,44,Premier League 2003/2004,39,Manchester United,2,incomplete_season (2 of 38),11,11,0,0,0,0,False,False
+2,44,Premier League 2003/2004,46,Wolverhampton Wanderers,2,incomplete_season (2 of 38),9,9,0,0,0,0,False,False
+2,44,Premier League 2003/2004,47,Middlesbrough,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+2,44,Premier League 2003/2004,54,Birmingham City,2,incomplete_season (2 of 38),11,11,0,0,0,0,False,False
+2,44,Premier League 2003/2004,55,Fulham,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+2,44,Premier League 2003/2004,59,Aston Villa,2,incomplete_season (2 of 38),9,9,0,0,0,0,False,False
+2,44,Premier League 2003/2004,75,Charlton Athletic,2,incomplete_season (2 of 38),11,11,0,0,0,0,False,False
+2,44,Premier League 2003/2004,98,Blackburn Rovers,2,incomplete_season (2 of 38),14,14,0,0,0,0,False,False
+2,44,Premier League 2003/2004,101,Leeds United,2,incomplete_season (2 of 38),12,12,0,0,0,0,False,False
+2,44,Premier League 2003/2004,105,Portsmouth,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+2,44,Premier League 2003/2004,328,Bolton Wanderers,2,incomplete_season (2 of 38),9,9,0,0,0,0,False,False
+7,27,Ligue 1 2015/2016,129,AS Monaco,38,complete_season,204,204,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,130,Toulouse,38,complete_season,170,170,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,131,Paris Saint-Germain,37,incomplete_season (37 of 38),196,196,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,133,Troyes,37,incomplete_season (37 of 38),196,196,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,134,Rennes,38,complete_season,176,176,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,135,Saint-Étienne,37,incomplete_season (37 of 38),201,201,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,136,OGC Nice,38,complete_season,169,169,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,137,Lyon,38,complete_season,180,180,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,139,Montpellier,38,complete_season,186,186,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,140,Stade Malherbe Caen,38,complete_season,196,196,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,142,Guingamp,38,complete_season,176,176,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,143,Lille,38,complete_season,197,197,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,144,Nantes,38,complete_season,176,176,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,145,Angers,38,complete_season,134,134,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,146,Bordeaux,37,incomplete_season (37 of 38),184,184,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,147,Olympique de Marseille,38,complete_season,223,223,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,156,Stade de Reims,38,complete_season,175,175,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,160,Gazélec Ajaccio,37,incomplete_season (37 of 38),150,150,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,165,Lorient,38,complete_season,169,169,0,0,0,0,True,False
+7,27,Ligue 1 2015/2016,2736,Bastia,37,incomplete_season (37 of 38),130,130,0,0,0,0,True,False
+7,108,Ligue 1 2021/2022,129,AS Monaco,1,incomplete_season (1 of 38),6,6,0,4,4,2,False,True
+7,108,Ligue 1 2021/2022,131,Paris Saint-Germain,26,incomplete_season (26 of 38),130,130,0,66,66,32,False,True
+7,108,Ligue 1 2021/2022,133,Troyes,1,incomplete_season (1 of 38),4,4,0,4,4,1,False,True
+7,108,Ligue 1 2021/2022,134,Rennes,2,incomplete_season (2 of 38),7,7,0,5,4,2,False,True
+7,108,Ligue 1 2021/2022,135,Saint-Étienne,2,incomplete_season (2 of 38),8,8,0,3,3,0,False,False
+7,108,Ligue 1 2021/2022,136,OGC Nice,2,incomplete_season (2 of 38),8,8,0,3,3,2,False,True
+7,108,Ligue 1 2021/2022,137,Lyon,1,incomplete_season (1 of 38),4,4,0,2,2,2,False,True
+7,108,Ligue 1 2021/2022,138,Strasbourg,1,incomplete_season (1 of 38),2,2,0,2,2,2,False,True
+7,108,Ligue 1 2021/2022,139,Montpellier,1,incomplete_season (1 of 38),0,0,0,0,0,0,False,False
+7,108,Ligue 1 2021/2022,141,Metz,1,incomplete_season (1 of 38),2,2,0,2,2,1,False,True
+7,108,Ligue 1 2021/2022,143,Lille,2,incomplete_season (2 of 38),9,9,0,4,4,4,False,True
+7,108,Ligue 1 2021/2022,144,Nantes,2,incomplete_season (2 of 38),8,8,0,6,6,3,False,True
+7,108,Ligue 1 2021/2022,146,Bordeaux,1,incomplete_season (1 of 38),4,4,0,3,3,0,False,False
+7,108,Ligue 1 2021/2022,147,Olympique de Marseille,2,incomplete_season (2 of 38),8,8,0,7,7,3,False,True
+7,108,Ligue 1 2021/2022,152,Clermont Foot,1,incomplete_season (1 of 38),2,2,0,1,1,0,False,False
+7,108,Ligue 1 2021/2022,156,Stade de Reims,2,incomplete_season (2 of 38),3,3,0,3,3,0,False,False
+7,108,Ligue 1 2021/2022,165,Lorient,2,incomplete_season (2 of 38),7,7,0,4,4,1,False,True
+7,108,Ligue 1 2021/2022,168,Lens,2,incomplete_season (2 of 38),11,11,0,7,7,1,False,True
+7,235,Ligue 1 2022/23,129,AS Monaco,1,incomplete_season (1 of 38),3,3,0,3,3,2,False,True
+7,235,Ligue 1 2022/23,130,Toulouse,2,incomplete_season (2 of 38),5,5,0,2,2,1,False,True
+7,235,Ligue 1 2022/23,131,Paris Saint-Germain,32,incomplete_season (32 of 38),170,170,0,82,82,41,True,True
+7,235,Ligue 1 2022/23,133,Troyes,1,incomplete_season (1 of 38),4,4,0,3,3,2,False,True
+7,235,Ligue 1 2022/23,134,Rennes,2,incomplete_season (2 of 38),7,7,0,3,3,0,False,False
+7,235,Ligue 1 2022/23,136,OGC Nice,2,incomplete_season (2 of 38),10,10,0,5,5,0,False,False
+7,235,Ligue 1 2022/23,137,Lyon,2,incomplete_season (2 of 38),4,4,0,4,3,2,False,True
+7,235,Ligue 1 2022/23,138,Strasbourg,1,incomplete_season (1 of 38),4,4,0,1,1,1,False,True
+7,235,Ligue 1 2022/23,139,Montpellier,2,incomplete_season (2 of 38),1,1,0,0,0,0,False,False
+7,235,Ligue 1 2022/23,143,Lille,2,incomplete_season (2 of 38),8,8,0,7,7,5,False,True
+7,235,Ligue 1 2022/23,144,Nantes,2,incomplete_season (2 of 38),7,7,0,5,5,4,False,True
+7,235,Ligue 1 2022/23,145,Angers,2,incomplete_season (2 of 38),6,6,0,5,5,3,False,True
+7,235,Ligue 1 2022/23,147,Olympique de Marseille,2,incomplete_season (2 of 38),13,13,0,10,10,5,False,True
+7,235,Ligue 1 2022/23,152,Clermont Foot,2,incomplete_season (2 of 38),2,2,0,1,1,1,False,True
+7,235,Ligue 1 2022/23,153,Stade Brestois,2,incomplete_season (2 of 38),11,11,0,1,1,1,False,True
+7,235,Ligue 1 2022/23,156,Stade de Reims,1,incomplete_season (1 of 38),3,3,0,2,2,2,False,True
+7,235,Ligue 1 2022/23,158,AC Ajaccio,2,incomplete_season (2 of 38),6,6,0,4,4,4,False,True
+7,235,Ligue 1 2022/23,165,Lorient,1,incomplete_season (1 of 38),3,3,0,0,0,0,False,False
+7,235,Ligue 1 2022/23,167,Auxerre,2,incomplete_season (2 of 38),11,11,0,2,2,0,False,False
+7,235,Ligue 1 2022/23,168,Lens,1,incomplete_season (1 of 38),10,10,0,5,5,3,False,True
+9,27,1. Bundesliga 2015/2016,169,Bayern Munich,2,incomplete_season (2 of 34),15,15,0,0,0,0,False,False
+9,27,1. Bundesliga 2015/2016,171,Hamburger SV,2,incomplete_season (2 of 34),10,10,0,0,0,0,False,False
+9,27,1. Bundesliga 2015/2016,172,Augsburg,2,incomplete_season (2 of 34),1,1,0,0,0,0,False,False
+9,27,1. Bundesliga 2015/2016,173,Hertha Berlin,2,incomplete_season (2 of 34),12,12,0,0,0,0,False,False
+9,27,1. Bundesliga 2015/2016,174,VfB Stuttgart,2,incomplete_season (2 of 34),5,5,0,0,0,0,False,False
+9,27,1. Bundesliga 2015/2016,175,Hoffenheim,2,incomplete_season (2 of 34),7,7,0,0,0,0,False,False
+9,27,1. Bundesliga 2015/2016,176,Werder Bremen,2,incomplete_season (2 of 34),8,8,0,0,0,0,False,False
+9,27,1. Bundesliga 2015/2016,177,FSV Mainz 05,2,incomplete_season (2 of 34),4,4,0,0,0,0,False,False
+9,27,1. Bundesliga 2015/2016,178,Hannover 96,2,incomplete_season (2 of 34),8,8,0,0,0,0,False,False
+9,27,1. Bundesliga 2015/2016,179,Wolfsburg,2,incomplete_season (2 of 34),7,7,0,0,0,0,False,False
+9,27,1. Bundesliga 2015/2016,180,Borussia Dortmund,2,incomplete_season (2 of 34),4,4,0,0,0,0,False,False
+9,27,1. Bundesliga 2015/2016,181,Schalke 04,2,incomplete_season (2 of 34),11,11,0,0,0,0,False,False
+9,27,1. Bundesliga 2015/2016,184,Eintracht Frankfurt,2,incomplete_season (2 of 34),5,5,0,0,0,0,False,False
+9,27,1. Bundesliga 2015/2016,185,Borussia Mönchengladbach,2,incomplete_season (2 of 34),8,8,0,0,0,0,False,False
+9,27,1. Bundesliga 2015/2016,186,FC Köln,2,incomplete_season (2 of 34),17,17,0,0,0,0,False,False
+9,27,1. Bundesliga 2015/2016,189,Ingolstadt,2,incomplete_season (2 of 34),10,10,0,0,0,0,False,False
+9,27,1. Bundesliga 2015/2016,872,Darmstadt 98,2,incomplete_season (2 of 34),7,7,0,0,0,0,False,False
+9,27,1. Bundesliga 2015/2016,904,Bayer Leverkusen,34,complete_season,216,216,0,0,0,0,True,False
+9,281,1. Bundesliga 2023/24,169,Bayern Munich,2,incomplete_season (2 of 34),13,13,0,11,11,4,False,True
+9,281,1. Bundesliga 2023/24,172,Augsburg,2,incomplete_season (2 of 34),4,4,0,4,4,4,False,True
+9,281,1. Bundesliga 2023/24,174,VfB Stuttgart,2,incomplete_season (2 of 34),10,10,0,9,9,7,False,True
+9,281,1. Bundesliga 2023/24,175,Hoffenheim,2,incomplete_season (2 of 34),6,6,0,6,6,2,False,True
+9,281,1. Bundesliga 2023/24,176,Werder Bremen,2,incomplete_season (2 of 34),1,1,0,1,1,1,False,True
+9,281,1. Bundesliga 2023/24,177,FSV Mainz 05,2,incomplete_season (2 of 34),5,5,0,5,5,2,False,True
+9,281,1. Bundesliga 2023/24,179,Wolfsburg,2,incomplete_season (2 of 34),6,6,0,3,3,1,False,True
+9,281,1. Bundesliga 2023/24,180,Borussia Dortmund,2,incomplete_season (2 of 34),3,3,0,0,0,0,False,False
+9,281,1. Bundesliga 2023/24,182,RB Leipzig,2,incomplete_season (2 of 34),6,6,0,6,6,3,False,True
+9,281,1. Bundesliga 2023/24,183,Freiburg,2,incomplete_season (2 of 34),6,6,0,6,6,4,False,True
+9,281,1. Bundesliga 2023/24,184,Eintracht Frankfurt,2,incomplete_season (2 of 34),15,15,0,11,11,4,False,True
+9,281,1. Bundesliga 2023/24,185,Borussia Mönchengladbach,2,incomplete_season (2 of 34),7,7,0,7,7,5,False,True
+9,281,1. Bundesliga 2023/24,186,FC Köln,2,incomplete_season (2 of 34),5,5,0,5,5,3,False,True
+9,281,1. Bundesliga 2023/24,190,Union Berlin,2,incomplete_season (2 of 34),8,8,0,8,8,4,False,True
+9,281,1. Bundesliga 2023/24,201,FC Heidenheim,2,incomplete_season (2 of 34),6,6,0,5,5,4,False,True
+9,281,1. Bundesliga 2023/24,868,Bochum,2,incomplete_season (2 of 34),5,5,0,4,4,3,False,True
+9,281,1. Bundesliga 2023/24,872,Darmstadt 98,2,incomplete_season (2 of 34),6,6,0,6,6,4,False,True
+9,281,1. Bundesliga 2023/24,904,Bayer Leverkusen,34,complete_season,236,236,0,148,146,89,True,True
+11,1,La Liga 2017/2018,205,Leganés,2,incomplete_season (2 of 38),9,9,0,0,0,0,False,False
+11,1,La Liga 2017/2018,206,Deportivo Alavés,2,incomplete_season (2 of 38),2,2,0,0,0,0,False,False
+11,1,La Liga 2017/2018,207,Valencia,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,1,La Liga 2017/2018,208,Las Palmas,2,incomplete_season (2 of 38),9,9,0,0,0,0,False,False
+11,1,La Liga 2017/2018,209,Celta Vigo,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,1,La Liga 2017/2018,210,Real Sociedad,2,incomplete_season (2 of 38),15,15,0,0,0,0,False,False
+11,1,La Liga 2017/2018,211,Girona,2,incomplete_season (2 of 38),12,12,0,0,0,0,False,False
+11,1,La Liga 2017/2018,212,Atlético Madrid,2,incomplete_season (2 of 38),3,3,0,0,0,0,False,False
+11,1,La Liga 2017/2018,213,Sevilla,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,1,La Liga 2017/2018,214,Espanyol,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,1,La Liga 2017/2018,215,Athletic Club,2,incomplete_season (2 of 38),11,11,0,0,0,0,False,False
+11,1,La Liga 2017/2018,216,Getafe,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,1,La Liga 2017/2018,217,Barcelona,36,incomplete_season (36 of 38),201,201,0,0,0,0,True,False
+11,1,La Liga 2017/2018,218,Real Betis,2,incomplete_season (2 of 38),4,4,0,0,0,0,False,False
+11,1,La Liga 2017/2018,219,RC Deportivo La Coruña,2,incomplete_season (2 of 38),9,9,0,0,0,0,False,False
+11,1,La Liga 2017/2018,220,Real Madrid,2,incomplete_season (2 of 38),12,12,0,0,0,0,False,False
+11,1,La Liga 2017/2018,221,Levante UD,1,incomplete_season (1 of 38),6,6,0,0,0,0,False,False
+11,1,La Liga 2017/2018,222,Villarreal,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,1,La Liga 2017/2018,223,Málaga,1,incomplete_season (1 of 38),3,3,0,0,0,0,False,False
+11,1,La Liga 2017/2018,322,Eibar,2,incomplete_season (2 of 38),13,13,0,0,0,0,False,False
+11,2,La Liga 2016/2017,205,Leganés,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,2,La Liga 2016/2017,206,Deportivo Alavés,2,incomplete_season (2 of 38),3,3,0,0,0,0,False,False
+11,2,La Liga 2016/2017,207,Valencia,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,2,La Liga 2016/2017,208,Las Palmas,2,incomplete_season (2 of 38),4,4,0,0,0,0,False,False
+11,2,La Liga 2016/2017,209,Celta Vigo,1,incomplete_season (1 of 38),1,1,0,0,0,0,False,False
+11,2,La Liga 2016/2017,210,Real Sociedad,2,incomplete_season (2 of 38),12,12,0,0,0,0,False,False
+11,2,La Liga 2016/2017,212,Atlético Madrid,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,2,La Liga 2016/2017,213,Sevilla,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,2,La Liga 2016/2017,214,Espanyol,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,2,La Liga 2016/2017,215,Athletic Club,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,2,La Liga 2016/2017,217,Barcelona,34,incomplete_season (34 of 38),210,210,0,0,0,0,True,False
+11,2,La Liga 2016/2017,218,Real Betis,2,incomplete_season (2 of 38),10,10,0,0,0,0,False,False
+11,2,La Liga 2016/2017,219,RC Deportivo La Coruña,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,2,La Liga 2016/2017,220,Real Madrid,2,incomplete_season (2 of 38),14,14,0,0,0,0,False,False
+11,2,La Liga 2016/2017,222,Villarreal,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,2,La Liga 2016/2017,223,Málaga,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,2,La Liga 2016/2017,322,Eibar,2,incomplete_season (2 of 38),12,12,0,0,0,0,False,False
+11,2,La Liga 2016/2017,422,Osasuna,2,incomplete_season (2 of 38),3,3,0,0,0,0,False,False
+11,2,La Liga 2016/2017,1041,Sporting Gijón,1,incomplete_season (1 of 38),3,3,0,0,0,0,False,False
+11,2,La Liga 2016/2017,1049,Granada,1,incomplete_season (1 of 38),1,1,0,0,0,0,False,False
+11,4,La Liga 2018/2019,205,Leganés,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,4,La Liga 2018/2019,206,Deportivo Alavés,2,incomplete_season (2 of 38),2,2,0,0,0,0,False,False
+11,4,La Liga 2018/2019,207,Valencia,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,4,La Liga 2018/2019,209,Celta Vigo,1,incomplete_season (1 of 38),6,6,0,0,0,0,False,False
+11,4,La Liga 2018/2019,210,Real Sociedad,2,incomplete_season (2 of 38),3,3,0,0,0,0,False,False
+11,4,La Liga 2018/2019,211,Girona,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,4,La Liga 2018/2019,212,Atlético Madrid,2,incomplete_season (2 of 38),3,3,0,0,0,0,False,False
+11,4,La Liga 2018/2019,213,Sevilla,2,incomplete_season (2 of 38),10,10,0,0,0,0,False,False
+11,4,La Liga 2018/2019,214,Espanyol,2,incomplete_season (2 of 38),13,13,0,0,0,0,False,False
+11,4,La Liga 2018/2019,215,Athletic Club,2,incomplete_season (2 of 38),9,9,0,0,0,0,False,False
+11,4,La Liga 2018/2019,216,Getafe,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,4,La Liga 2018/2019,217,Barcelona,34,incomplete_season (34 of 38),195,195,0,0,0,0,True,False
+11,4,La Liga 2018/2019,218,Real Betis,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,4,La Liga 2018/2019,220,Real Madrid,1,incomplete_season (1 of 38),8,8,0,0,0,0,False,False
+11,4,La Liga 2018/2019,221,Levante UD,2,incomplete_season (2 of 38),18,18,0,0,0,0,False,False
+11,4,La Liga 2018/2019,222,Villarreal,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,4,La Liga 2018/2019,322,Eibar,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,4,La Liga 2018/2019,360,Rayo Vallecano,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,4,La Liga 2018/2019,901,Real Valladolid,2,incomplete_season (2 of 38),11,11,0,0,0,0,False,False
+11,4,La Liga 2018/2019,902,Huesca,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,21,La Liga 2009/2010,207,Valencia,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,21,La Liga 2009/2010,212,Atlético Madrid,2,incomplete_season (2 of 38),13,13,0,0,0,0,False,False
+11,21,La Liga 2009/2010,213,Sevilla,2,incomplete_season (2 of 38),4,4,0,0,0,0,False,False
+11,21,La Liga 2009/2010,214,Espanyol,1,incomplete_season (1 of 38),3,3,0,0,0,0,False,False
+11,21,La Liga 2009/2010,215,Athletic Club,2,incomplete_season (2 of 38),15,15,0,0,0,0,False,False
+11,21,La Liga 2009/2010,216,Getafe,2,incomplete_season (2 of 38),4,4,0,0,0,0,False,False
+11,21,La Liga 2009/2010,217,Barcelona,35,incomplete_season (35 of 38),228,228,0,0,0,0,True,False
+11,21,La Liga 2009/2010,219,RC Deportivo La Coruña,2,incomplete_season (2 of 38),3,3,0,0,0,0,False,False
+11,21,La Liga 2009/2010,220,Real Madrid,2,incomplete_season (2 of 38),10,10,0,0,0,0,False,False
+11,21,La Liga 2009/2010,222,Villarreal,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,21,La Liga 2009/2010,223,Málaga,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,21,La Liga 2009/2010,395,Real Zaragoza,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,21,La Liga 2009/2010,403,Almería,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,21,La Liga 2009/2010,422,Osasuna,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,21,La Liga 2009/2010,627,Tenerife,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,21,La Liga 2009/2010,901,Real Valladolid,2,incomplete_season (2 of 38),10,10,0,0,0,0,False,False
+11,21,La Liga 2009/2010,1041,Sporting Gijón,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,21,La Liga 2009/2010,1043,Mallorca,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,21,La Liga 2009/2010,1217,Racing Santander,2,incomplete_season (2 of 38),2,2,0,0,0,0,False,False
+11,21,La Liga 2009/2010,1219,Xerez,2,incomplete_season (2 of 38),9,9,0,0,0,0,False,False
+11,22,La Liga 2010/2011,207,Valencia,2,incomplete_season (2 of 38),14,14,0,0,0,0,False,False
+11,22,La Liga 2010/2011,210,Real Sociedad,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,22,La Liga 2010/2011,212,Atlético Madrid,2,incomplete_season (2 of 38),11,11,0,0,0,0,False,False
+11,22,La Liga 2010/2011,213,Sevilla,2,incomplete_season (2 of 38),1,1,0,0,0,0,False,False
+11,22,La Liga 2010/2011,214,Espanyol,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,22,La Liga 2010/2011,215,Athletic Club,1,incomplete_season (1 of 38),1,1,0,0,0,0,False,False
+11,22,La Liga 2010/2011,216,Getafe,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,22,La Liga 2010/2011,217,Barcelona,33,incomplete_season (33 of 38),221,221,0,0,0,0,True,False
+11,22,La Liga 2010/2011,219,RC Deportivo La Coruña,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,22,La Liga 2010/2011,220,Real Madrid,2,incomplete_season (2 of 38),14,14,0,0,0,0,False,False
+11,22,La Liga 2010/2011,221,Levante UD,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,22,La Liga 2010/2011,222,Villarreal,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,22,La Liga 2010/2011,223,Málaga,1,incomplete_season (1 of 38),1,1,0,0,0,0,False,False
+11,22,La Liga 2010/2011,395,Real Zaragoza,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,22,La Liga 2010/2011,403,Almería,2,incomplete_season (2 of 38),10,10,0,0,0,0,False,False
+11,22,La Liga 2010/2011,422,Osasuna,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,22,La Liga 2010/2011,1041,Sporting Gijón,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,22,La Liga 2010/2011,1043,Mallorca,2,incomplete_season (2 of 38),11,11,0,0,0,0,False,False
+11,22,La Liga 2010/2011,1217,Racing Santander,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,22,La Liga 2010/2011,1218,Hércules,2,incomplete_season (2 of 38),4,4,0,0,0,0,False,False
+11,23,La Liga 2011/2012,207,Valencia,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,23,La Liga 2011/2012,210,Real Sociedad,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,23,La Liga 2011/2012,212,Atlético Madrid,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,23,La Liga 2011/2012,213,Sevilla,2,incomplete_season (2 of 38),10,10,0,0,0,0,False,False
+11,23,La Liga 2011/2012,214,Espanyol,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,23,La Liga 2011/2012,215,Athletic Club,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,23,La Liga 2011/2012,216,Getafe,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,23,La Liga 2011/2012,217,Barcelona,37,incomplete_season (37 of 38),257,257,0,0,0,0,True,False
+11,23,La Liga 2011/2012,218,Real Betis,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,23,La Liga 2011/2012,220,Real Madrid,2,incomplete_season (2 of 38),10,10,0,0,0,0,False,False
+11,23,La Liga 2011/2012,221,Levante UD,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,23,La Liga 2011/2012,222,Villarreal,2,incomplete_season (2 of 38),1,1,0,0,0,0,False,False
+11,23,La Liga 2011/2012,223,Málaga,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,23,La Liga 2011/2012,360,Rayo Vallecano,2,incomplete_season (2 of 38),9,9,0,0,0,0,False,False
+11,23,La Liga 2011/2012,395,Real Zaragoza,2,incomplete_season (2 of 38),3,3,0,0,0,0,False,False
+11,23,La Liga 2011/2012,422,Osasuna,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,23,La Liga 2011/2012,1041,Sporting Gijón,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,23,La Liga 2011/2012,1043,Mallorca,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,23,La Liga 2011/2012,1049,Granada,2,incomplete_season (2 of 38),4,4,0,0,0,0,False,False
+11,23,La Liga 2011/2012,1217,Racing Santander,2,incomplete_season (2 of 38),3,3,0,0,0,0,False,False
+11,24,La Liga 2012/2013,207,Valencia,2,incomplete_season (2 of 38),11,11,0,0,0,0,False,False
+11,24,La Liga 2012/2013,209,Celta Vigo,2,incomplete_season (2 of 38),10,10,0,0,0,0,False,False
+11,24,La Liga 2012/2013,210,Real Sociedad,2,incomplete_season (2 of 38),4,4,0,0,0,0,False,False
+11,24,La Liga 2012/2013,212,Atlético Madrid,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,24,La Liga 2012/2013,213,Sevilla,2,incomplete_season (2 of 38),3,3,0,0,0,0,False,False
+11,24,La Liga 2012/2013,214,Espanyol,1,incomplete_season (1 of 38),1,1,0,0,0,0,False,False
+11,24,La Liga 2012/2013,215,Athletic Club,2,incomplete_season (2 of 38),3,3,0,0,0,0,False,False
+11,24,La Liga 2012/2013,216,Getafe,2,incomplete_season (2 of 38),1,1,0,0,0,0,False,False
+11,24,La Liga 2012/2013,217,Barcelona,32,incomplete_season (32 of 38),179,179,0,0,0,0,True,False
+11,24,La Liga 2012/2013,218,Real Betis,2,incomplete_season (2 of 38),4,4,0,0,0,0,False,False
+11,24,La Liga 2012/2013,219,RC Deportivo La Coruña,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,24,La Liga 2012/2013,220,Real Madrid,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,24,La Liga 2012/2013,221,Levante UD,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,24,La Liga 2012/2013,223,Málaga,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,24,La Liga 2012/2013,360,Rayo Vallecano,2,incomplete_season (2 of 38),17,17,0,0,0,0,False,False
+11,24,La Liga 2012/2013,395,Real Zaragoza,1,incomplete_season (1 of 38),7,7,0,0,0,0,False,False
+11,24,La Liga 2012/2013,422,Osasuna,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,24,La Liga 2012/2013,901,Real Valladolid,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,24,La Liga 2012/2013,1043,Mallorca,1,incomplete_season (1 of 38),5,5,0,0,0,0,False,False
+11,24,La Liga 2012/2013,1049,Granada,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,25,La Liga 2013/2014,207,Valencia,2,incomplete_season (2 of 38),10,10,0,0,0,0,False,False
+11,25,La Liga 2013/2014,209,Celta Vigo,2,incomplete_season (2 of 38),11,11,0,0,0,0,False,False
+11,25,La Liga 2013/2014,210,Real Sociedad,2,incomplete_season (2 of 38),3,3,0,0,0,0,False,False
+11,25,La Liga 2013/2014,212,Atlético Madrid,2,incomplete_season (2 of 38),15,15,0,0,0,0,False,False
+11,25,La Liga 2013/2014,213,Sevilla,2,incomplete_season (2 of 38),15,15,0,0,0,0,False,False
+11,25,La Liga 2013/2014,214,Espanyol,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,25,La Liga 2013/2014,215,Athletic Club,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,25,La Liga 2013/2014,216,Getafe,1,incomplete_season (1 of 38),3,3,0,0,0,0,False,False
+11,25,La Liga 2013/2014,217,Barcelona,31,incomplete_season (31 of 38),233,233,0,0,0,0,True,False
+11,25,La Liga 2013/2014,218,Real Betis,2,incomplete_season (2 of 38),13,13,0,0,0,0,False,False
+11,25,La Liga 2013/2014,220,Real Madrid,2,incomplete_season (2 of 38),4,4,0,0,0,0,False,False
+11,25,La Liga 2013/2014,221,Levante UD,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,25,La Liga 2013/2014,222,Villarreal,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,25,La Liga 2013/2014,223,Málaga,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,25,La Liga 2013/2014,360,Rayo Vallecano,2,incomplete_season (2 of 38),11,11,0,0,0,0,False,False
+11,25,La Liga 2013/2014,403,Almería,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,25,La Liga 2013/2014,422,Osasuna,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,25,La Liga 2013/2014,901,Real Valladolid,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,25,La Liga 2013/2014,1042,Elche,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,25,La Liga 2013/2014,1049,Granada,1,incomplete_season (1 of 38),1,1,0,0,0,0,False,False
+11,26,La Liga 2014/2015,207,Valencia,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,26,La Liga 2014/2015,209,Celta Vigo,2,incomplete_season (2 of 38),9,9,0,0,0,0,False,False
+11,26,La Liga 2014/2015,210,Real Sociedad,2,incomplete_season (2 of 38),9,9,0,0,0,0,False,False
+11,26,La Liga 2014/2015,212,Atlético Madrid,2,incomplete_season (2 of 38),9,9,0,0,0,0,False,False
+11,26,La Liga 2014/2015,213,Sevilla,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,26,La Liga 2014/2015,214,Espanyol,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,26,La Liga 2014/2015,215,Athletic Club,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,26,La Liga 2014/2015,216,Getafe,2,incomplete_season (2 of 38),9,9,0,0,0,0,False,False
+11,26,La Liga 2014/2015,217,Barcelona,38,complete_season,237,237,0,0,0,0,True,False
+11,26,La Liga 2014/2015,219,RC Deportivo La Coruña,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,26,La Liga 2014/2015,220,Real Madrid,2,incomplete_season (2 of 38),14,14,0,0,0,0,False,False
+11,26,La Liga 2014/2015,221,Levante UD,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,26,La Liga 2014/2015,222,Villarreal,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,26,La Liga 2014/2015,223,Málaga,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,26,La Liga 2014/2015,322,Eibar,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,26,La Liga 2014/2015,360,Rayo Vallecano,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,26,La Liga 2014/2015,373,Córdoba CF,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,26,La Liga 2014/2015,403,Almería,2,incomplete_season (2 of 38),9,9,0,0,0,0,False,False
+11,26,La Liga 2014/2015,1042,Elche,2,incomplete_season (2 of 38),3,3,0,0,0,0,False,False
+11,26,La Liga 2014/2015,1049,Granada,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,27,La Liga 2015/2016,207,Valencia,38,complete_season,185,185,0,0,0,0,True,False
+11,27,La Liga 2015/2016,208,Las Palmas,38,complete_season,146,146,0,0,0,0,True,False
+11,27,La Liga 2015/2016,209,Celta Vigo,38,complete_season,204,204,0,0,0,0,True,False
+11,27,La Liga 2015/2016,210,Real Sociedad,38,complete_season,198,198,0,0,0,0,True,False
+11,27,La Liga 2015/2016,212,Atlético Madrid,38,complete_season,209,209,0,0,0,0,True,False
+11,27,La Liga 2015/2016,213,Sevilla,38,complete_season,252,252,0,0,0,0,True,False
+11,27,La Liga 2015/2016,214,Espanyol,38,complete_season,179,179,0,0,0,0,True,False
+11,27,La Liga 2015/2016,215,Athletic Club,38,complete_season,208,208,0,0,0,0,True,False
+11,27,La Liga 2015/2016,216,Getafe,38,complete_season,183,183,0,0,0,0,True,False
+11,27,La Liga 2015/2016,217,Barcelona,38,complete_season,221,221,0,0,0,0,True,False
+11,27,La Liga 2015/2016,218,Real Betis,38,complete_season,163,163,0,0,0,0,True,False
+11,27,La Liga 2015/2016,219,RC Deportivo La Coruña,38,complete_season,191,191,0,0,0,0,True,False
+11,27,La Liga 2015/2016,220,Real Madrid,38,complete_season,257,257,0,0,0,0,True,False
+11,27,La Liga 2015/2016,221,Levante UD,38,complete_season,165,165,0,0,0,0,True,False
+11,27,La Liga 2015/2016,222,Villarreal,38,complete_season,174,174,0,0,0,0,True,False
+11,27,La Liga 2015/2016,223,Málaga,38,complete_season,192,192,0,0,0,0,True,False
+11,27,La Liga 2015/2016,322,Eibar,38,complete_season,172,172,0,0,0,0,True,False
+11,27,La Liga 2015/2016,360,Rayo Vallecano,38,complete_season,228,228,0,0,0,0,True,False
+11,27,La Liga 2015/2016,1041,Sporting Gijón,38,complete_season,166,166,0,0,0,0,True,False
+11,27,La Liga 2015/2016,1049,Granada,38,complete_season,148,148,0,0,0,0,True,False
+11,37,La Liga 2004/2005,214,Espanyol,1,incomplete_season (1 of 38),5,5,0,0,0,0,False,False
+11,37,La Liga 2004/2005,216,Getafe,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,37,La Liga 2004/2005,217,Barcelona,7,incomplete_season (7 of 38),59,59,0,0,0,0,False,False
+11,37,La Liga 2004/2005,221,Levante UD,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,37,La Liga 2004/2005,223,Málaga,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,37,La Liga 2004/2005,422,Osasuna,1,incomplete_season (1 of 38),3,3,0,0,0,0,False,False
+11,37,La Liga 2004/2005,608,Albacete,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,38,La Liga 2005/2006,206,Deportivo Alavés,1,incomplete_season (1 of 38),3,3,0,0,0,0,False,False
+11,38,La Liga 2005/2006,209,Celta Vigo,1,incomplete_season (1 of 38),1,1,0,0,0,0,False,False
+11,38,La Liga 2005/2006,212,Atlético Madrid,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,38,La Liga 2005/2006,213,Sevilla,1,incomplete_season (1 of 38),1,1,0,0,0,0,False,False
+11,38,La Liga 2005/2006,214,Espanyol,1,incomplete_season (1 of 38),5,5,0,0,0,0,False,False
+11,38,La Liga 2005/2006,215,Athletic Club,1,incomplete_season (1 of 38),5,5,0,0,0,0,False,False
+11,38,La Liga 2005/2006,216,Getafe,1,incomplete_season (1 of 38),5,5,0,0,0,0,False,False
+11,38,La Liga 2005/2006,217,Barcelona,17,incomplete_season (17 of 38),97,97,0,0,0,0,False,False
+11,38,La Liga 2005/2006,218,Real Betis,1,incomplete_season (1 of 38),6,6,0,0,0,0,False,False
+11,38,La Liga 2005/2006,220,Real Madrid,1,incomplete_season (1 of 38),3,3,0,0,0,0,False,False
+11,38,La Liga 2005/2006,222,Villarreal,1,incomplete_season (1 of 38),5,5,0,0,0,0,False,False
+11,38,La Liga 2005/2006,223,Málaga,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,38,La Liga 2005/2006,395,Real Zaragoza,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,38,La Liga 2005/2006,422,Osasuna,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,38,La Liga 2005/2006,552,Cádiz,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,38,La Liga 2005/2006,1043,Mallorca,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,38,La Liga 2005/2006,1217,Racing Santander,1,incomplete_season (1 of 38),0,0,0,0,0,0,False,False
+11,39,La Liga 2006/2007,207,Valencia,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,39,La Liga 2006/2007,209,Celta Vigo,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,39,La Liga 2006/2007,210,Real Sociedad,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,39,La Liga 2006/2007,212,Atlético Madrid,1,incomplete_season (1 of 38),10,10,0,0,0,0,False,False
+11,39,La Liga 2006/2007,213,Sevilla,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,39,La Liga 2006/2007,214,Espanyol,1,incomplete_season (1 of 38),1,1,0,0,0,0,False,False
+11,39,La Liga 2006/2007,215,Athletic Club,2,incomplete_season (2 of 38),3,3,0,0,0,0,False,False
+11,39,La Liga 2006/2007,216,Getafe,1,incomplete_season (1 of 38),3,3,0,0,0,0,False,False
+11,39,La Liga 2006/2007,217,Barcelona,26,incomplete_season (26 of 38),136,136,0,0,0,0,False,False
+11,39,La Liga 2006/2007,218,Real Betis,1,incomplete_season (1 of 38),5,5,0,0,0,0,False,False
+11,39,La Liga 2006/2007,219,RC Deportivo La Coruña,2,incomplete_season (2 of 38),11,11,0,0,0,0,False,False
+11,39,La Liga 2006/2007,220,Real Madrid,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,39,La Liga 2006/2007,221,Levante UD,1,incomplete_season (1 of 38),1,1,0,0,0,0,False,False
+11,39,La Liga 2006/2007,222,Villarreal,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,39,La Liga 2006/2007,395,Real Zaragoza,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,39,La Liga 2006/2007,422,Osasuna,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,39,La Liga 2006/2007,1036,Gimnàstic Tarragona,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,39,La Liga 2006/2007,1043,Mallorca,1,incomplete_season (1 of 38),0,0,0,0,0,0,False,False
+11,39,La Liga 2006/2007,1217,Racing Santander,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,39,La Liga 2006/2007,1220,Recreativo Huelva,1,incomplete_season (1 of 38),3,3,0,0,0,0,False,False
+11,40,La Liga 2007/2008,207,Valencia,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,40,La Liga 2007/2008,212,Atlético Madrid,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,40,La Liga 2007/2008,213,Sevilla,2,incomplete_season (2 of 38),3,3,0,0,0,0,False,False
+11,40,La Liga 2007/2008,214,Espanyol,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,40,La Liga 2007/2008,215,Athletic Club,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,40,La Liga 2007/2008,216,Getafe,1,incomplete_season (1 of 38),3,3,0,0,0,0,False,False
+11,40,La Liga 2007/2008,217,Barcelona,27,incomplete_season (27 of 38),173,173,0,0,0,0,False,False
+11,40,La Liga 2007/2008,218,Real Betis,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,40,La Liga 2007/2008,219,RC Deportivo La Coruña,1,incomplete_season (1 of 38),0,0,0,0,0,0,False,False
+11,40,La Liga 2007/2008,220,Real Madrid,1,incomplete_season (1 of 38),5,5,0,0,0,0,False,False
+11,40,La Liga 2007/2008,221,Levante UD,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,40,La Liga 2007/2008,222,Villarreal,1,incomplete_season (1 of 38),0,0,0,0,0,0,False,False
+11,40,La Liga 2007/2008,395,Real Zaragoza,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,40,La Liga 2007/2008,403,Almería,1,incomplete_season (1 of 38),0,0,0,0,0,0,False,False
+11,40,La Liga 2007/2008,422,Osasuna,1,incomplete_season (1 of 38),1,1,0,0,0,0,False,False
+11,40,La Liga 2007/2008,901,Real Valladolid,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,40,La Liga 2007/2008,1043,Mallorca,1,incomplete_season (1 of 38),9,9,0,0,0,0,False,False
+11,40,La Liga 2007/2008,1217,Racing Santander,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,40,La Liga 2007/2008,1220,Recreativo Huelva,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,40,La Liga 2007/2008,1230,Real Murcia CF,1,incomplete_season (1 of 38),10,10,0,0,0,0,False,False
+11,41,La Liga 2008/2009,207,Valencia,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,41,La Liga 2008/2009,212,Atlético Madrid,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,41,La Liga 2008/2009,213,Sevilla,1,incomplete_season (1 of 38),1,1,0,0,0,0,False,False
+11,41,La Liga 2008/2009,214,Espanyol,2,incomplete_season (2 of 38),2,2,0,0,0,0,False,False
+11,41,La Liga 2008/2009,215,Athletic Club,1,incomplete_season (1 of 38),1,1,0,0,0,0,False,False
+11,41,La Liga 2008/2009,216,Getafe,1,incomplete_season (1 of 38),1,1,0,0,0,0,False,False
+11,41,La Liga 2008/2009,217,Barcelona,31,incomplete_season (31 of 38),202,202,0,0,0,0,True,False
+11,41,La Liga 2008/2009,218,Real Betis,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,41,La Liga 2008/2009,219,RC Deportivo La Coruña,1,incomplete_season (1 of 38),4,4,0,0,0,0,False,False
+11,41,La Liga 2008/2009,220,Real Madrid,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,41,La Liga 2008/2009,222,Villarreal,2,incomplete_season (2 of 38),4,4,0,0,0,0,False,False
+11,41,La Liga 2008/2009,223,Málaga,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,41,La Liga 2008/2009,403,Almería,2,incomplete_season (2 of 38),11,11,0,0,0,0,False,False
+11,41,La Liga 2008/2009,422,Osasuna,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,41,La Liga 2008/2009,444,CD Numancia de Soria,2,incomplete_season (2 of 38),4,4,0,0,0,0,False,False
+11,41,La Liga 2008/2009,901,Real Valladolid,2,incomplete_season (2 of 38),9,9,0,0,0,0,False,False
+11,41,La Liga 2008/2009,1041,Sporting Gijón,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,41,La Liga 2008/2009,1217,Racing Santander,2,incomplete_season (2 of 38),3,3,0,0,0,0,False,False
+11,41,La Liga 2008/2009,1220,Recreativo Huelva,2,incomplete_season (2 of 38),9,9,0,0,0,0,False,False
+11,42,La Liga 2019/2020,205,Leganés,2,incomplete_season (2 of 38),2,2,0,0,0,0,False,False
+11,42,La Liga 2019/2020,206,Deportivo Alavés,2,incomplete_season (2 of 38),6,6,0,0,0,0,False,False
+11,42,La Liga 2019/2020,207,Valencia,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,42,La Liga 2019/2020,209,Celta Vigo,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,42,La Liga 2019/2020,210,Real Sociedad,2,incomplete_season (2 of 38),12,12,0,0,0,0,False,False
+11,42,La Liga 2019/2020,212,Atlético Madrid,2,incomplete_season (2 of 38),10,10,0,0,0,0,False,False
+11,42,La Liga 2019/2020,213,Sevilla,2,incomplete_season (2 of 38),13,13,0,0,0,0,False,False
+11,42,La Liga 2019/2020,214,Espanyol,2,incomplete_season (2 of 38),8,8,0,0,0,0,False,False
+11,42,La Liga 2019/2020,215,Athletic Club,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,42,La Liga 2019/2020,216,Getafe,1,incomplete_season (1 of 38),3,3,0,0,0,0,False,False
+11,42,La Liga 2019/2020,217,Barcelona,33,incomplete_season (33 of 38),161,161,0,0,0,0,True,False
+11,42,La Liga 2019/2020,218,Real Betis,1,incomplete_season (1 of 38),0,0,0,0,0,0,False,False
+11,42,La Liga 2019/2020,220,Real Madrid,2,incomplete_season (2 of 38),14,14,0,0,0,0,False,False
+11,42,La Liga 2019/2020,221,Levante UD,2,incomplete_season (2 of 38),5,5,0,0,0,0,False,False
+11,42,La Liga 2019/2020,222,Villarreal,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,42,La Liga 2019/2020,322,Eibar,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,42,La Liga 2019/2020,422,Osasuna,1,incomplete_season (1 of 38),2,2,0,0,0,0,False,False
+11,42,La Liga 2019/2020,901,Real Valladolid,2,incomplete_season (2 of 38),7,7,0,0,0,0,False,False
+11,42,La Liga 2019/2020,1043,Mallorca,2,incomplete_season (2 of 38),13,13,0,0,0,0,False,False
+11,42,La Liga 2019/2020,1049,Granada,2,incomplete_season (2 of 38),4,4,0,0,0,0,False,False
+11,90,La Liga 2020/21,206,Deportivo Alavés,2,incomplete_season (2 of 38),6,6,0,6,6,4,False,True
+11,90,La Liga 2020/21,207,Valencia,2,incomplete_season (2 of 38),5,5,0,5,5,2,False,True
+11,90,La Liga 2020/21,209,Celta Vigo,2,incomplete_season (2 of 38),4,4,0,2,2,1,False,True
+11,90,La Liga 2020/21,210,Real Sociedad,2,incomplete_season (2 of 38),4,4,0,4,4,3,False,True
+11,90,La Liga 2020/21,212,Atlético Madrid,2,incomplete_season (2 of 38),15,15,0,13,13,11,False,True
+11,90,La Liga 2020/21,213,Sevilla,2,incomplete_season (2 of 38),8,8,0,5,5,4,False,True
+11,90,La Liga 2020/21,215,Athletic Club,2,incomplete_season (2 of 38),6,6,0,3,3,1,False,True
+11,90,La Liga 2020/21,216,Getafe,2,incomplete_season (2 of 38),8,8,0,7,7,6,False,True
+11,90,La Liga 2020/21,217,Barcelona,35,incomplete_season (35 of 38),202,202,0,147,145,82,True,True
+11,90,La Liga 2020/21,218,Real Betis,2,incomplete_season (2 of 38),8,8,0,7,7,6,False,True
+11,90,La Liga 2020/21,220,Real Madrid,2,incomplete_season (2 of 38),12,12,0,9,9,6,False,True
+11,90,La Liga 2020/21,221,Levante UD,2,incomplete_season (2 of 38),12,12,0,12,12,8,False,True
+11,90,La Liga 2020/21,222,Villarreal,2,incomplete_season (2 of 38),10,10,0,7,7,3,False,True
+11,90,La Liga 2020/21,422,Osasuna,2,incomplete_season (2 of 38),6,6,0,5,5,2,False,True
+11,90,La Liga 2020/21,552,Cádiz,2,incomplete_season (2 of 38),5,5,0,4,4,0,False,False
+11,90,La Liga 2020/21,901,Real Valladolid,2,incomplete_season (2 of 38),5,5,0,3,3,1,False,True
+11,90,La Liga 2020/21,902,Huesca,2,incomplete_season (2 of 38),5,5,0,4,4,2,False,True
+11,90,La Liga 2020/21,1042,Elche,1,incomplete_season (1 of 38),3,3,0,2,2,0,False,False
+11,90,La Liga 2020/21,1049,Granada,2,incomplete_season (2 of 38),5,5,0,5,5,4,False,True
+11,278,La Liga 1973/1974,217,Barcelona,1,incomplete_season (1 of 34),5,5,0,0,0,0,False,False
+11,278,La Liga 1973/1974,220,Real Madrid,1,incomplete_season (1 of 34),4,4,0,0,0,0,False,False
+12,27,Serie A 2015/2016,224,Juventus,38,complete_season,211,211,0,0,0,0,True,False
+12,27,Serie A 2015/2016,226,Hellas Verona,38,complete_season,208,208,0,0,0,0,True,False
+12,27,Serie A 2015/2016,227,Napoli,38,complete_season,223,223,0,0,0,0,True,False
+12,27,Serie A 2015/2016,228,Atalanta,38,complete_season,189,189,0,0,0,0,True,False
+12,27,Serie A 2015/2016,229,AS Roma,38,complete_season,233,233,0,0,0,0,True,False
+12,27,Serie A 2015/2016,230,Udinese,38,complete_season,192,192,0,0,0,0,True,False
+12,27,Serie A 2015/2016,231,Chievo,38,complete_season,156,156,0,0,0,0,True,False
+12,27,Serie A 2015/2016,232,Sassuolo,38,complete_season,201,201,0,0,0,0,True,False
+12,27,Serie A 2015/2016,233,Genoa,38,complete_season,195,195,0,0,0,0,True,False
+12,27,Serie A 2015/2016,234,Sampdoria,38,complete_season,171,171,0,0,0,0,True,False
+12,27,Serie A 2015/2016,236,Lazio,38,complete_season,240,240,0,0,0,0,True,False
+12,27,Serie A 2015/2016,238,Inter Milan,38,complete_season,243,243,0,0,0,0,True,False
+12,27,Serie A 2015/2016,239,Fiorentina,38,complete_season,208,208,0,0,0,0,True,False
+12,27,Serie A 2015/2016,240,Bologna,38,complete_season,181,181,0,0,0,0,True,False
+12,27,Serie A 2015/2016,241,Torino,38,complete_season,182,182,0,0,0,0,True,False
+12,27,Serie A 2015/2016,243,AC Milan,38,complete_season,229,229,0,0,0,0,True,False
+12,27,Serie A 2015/2016,290,Empoli,38,complete_season,169,169,0,0,0,0,True,False
+12,27,Serie A 2015/2016,291,Frosinone,38,complete_season,170,170,0,0,0,0,True,False
+12,27,Serie A 2015/2016,1683,Carpi,38,complete_season,176,176,0,0,0,0,True,False
+12,27,Serie A 2015/2016,2256,Palermo,38,complete_season,162,162,0,0,0,0,True,False
+12,86,Serie A 1986/1987,224,Juventus,1,incomplete_season (1 of 30),8,8,0,0,0,0,False,False
+12,86,Serie A 1986/1987,227,Napoli,1,incomplete_season (1 of 30),13,13,0,0,0,0,False,False
+16,1,Champions League 2017/2018,24,Liverpool,1,partial_tournament (1 matches),5,5,0,0,0,0,False,False
+16,1,Champions League 2017/2018,220,Real Madrid,1,partial_tournament (1 matches),9,9,0,0,0,0,False,False
+16,2,Champions League 2016/2017,220,Real Madrid,1,partial_tournament (1 matches),1,1,0,0,0,0,False,False
+16,2,Champions League 2016/2017,224,Juventus,1,partial_tournament (1 matches),1,1,0,0,0,0,False,False
+16,4,Champions League 2018/2019,24,Liverpool,1,partial_tournament (1 matches),9,9,0,0,0,0,False,False
+16,4,Champions League 2018/2019,38,Tottenham Hotspur,1,partial_tournament (1 matches),8,8,0,0,0,0,False,False
+16,21,Champions League 2009/2010,169,Bayern Munich,1,partial_tournament (1 matches),6,6,0,0,0,0,False,False
+16,21,Champions League 2009/2010,238,Inter Milan,1,partial_tournament (1 matches),2,2,0,0,0,0,False,False
+16,22,Champions League 2010/2011,39,Manchester United,1,partial_tournament (1 matches),0,0,0,0,0,0,False,False
+16,22,Champions League 2010/2011,217,Barcelona,1,partial_tournament (1 matches),6,6,0,0,0,0,False,False
+16,23,Champions League 2011/2012,33,Chelsea,1,partial_tournament (1 matches),1,1,0,0,0,0,False,False
+16,23,Champions League 2011/2012,169,Bayern Munich,1,partial_tournament (1 matches),20,20,0,0,0,0,False,False
+16,24,Champions League 2012/2013,169,Bayern Munich,1,partial_tournament (1 matches),8,8,0,0,0,0,False,False
+16,24,Champions League 2012/2013,180,Borussia Dortmund,1,partial_tournament (1 matches),6,6,0,0,0,0,False,False
+16,25,Champions League 2013/2014,212,Atlético Madrid,1,partial_tournament (1 matches),9,9,0,0,0,0,False,False
+16,25,Champions League 2013/2014,220,Real Madrid,1,partial_tournament (1 matches),9,9,0,0,0,0,False,False
+16,26,Champions League 2014/2015,217,Barcelona,1,partial_tournament (1 matches),6,6,0,0,0,0,False,False
+16,26,Champions League 2014/2015,224,Juventus,1,partial_tournament (1 matches),8,8,0,0,0,0,False,False
+16,27,Champions League 2015/2016,212,Atlético Madrid,1,partial_tournament (1 matches),6,6,0,0,0,0,False,False
+16,27,Champions League 2015/2016,220,Real Madrid,1,partial_tournament (1 matches),7,7,0,0,0,0,False,False
+16,37,Champions League 2004/2005,24,Liverpool,1,partial_tournament (1 matches),4,4,0,0,0,0,False,False
+16,37,Champions League 2004/2005,243,AC Milan,1,partial_tournament (1 matches),10,10,0,0,0,0,False,False
+16,39,Champions League 2006/2007,24,Liverpool,1,partial_tournament (1 matches),6,6,0,0,0,0,False,False
+16,39,Champions League 2006/2007,243,AC Milan,1,partial_tournament (1 matches),4,4,0,0,0,0,False,False
+16,41,Champions League 2008/2009,39,Manchester United,1,partial_tournament (1 matches),7,7,0,0,0,0,False,False
+16,41,Champions League 2008/2009,217,Barcelona,1,partial_tournament (1 matches),4,4,0,0,0,0,False,False
+16,44,Champions League 2003/2004,129,AS Monaco,1,partial_tournament (1 matches),6,6,0,0,0,0,False,False
+16,44,Champions League 2003/2004,256,FC Porto,1,partial_tournament (1 matches),2,2,0,0,0,0,False,False
+16,71,Champions League 1971/1972,238,Inter Milan,1,partial_tournament (1 matches),3,3,0,0,0,0,False,False
+16,71,Champions League 1971/1972,806,Ajax,1,partial_tournament (1 matches),9,9,0,0,0,0,False,False
+16,76,Champions League 1999/2000,39,Manchester United,1,partial_tournament (1 matches),2,2,0,0,0,0,False,False
+16,76,Champions League 1999/2000,239,Fiorentina,1,partial_tournament (1 matches),4,4,0,0,0,0,False,False
+16,276,Champions League 1970/1971,806,Ajax,1,partial_tournament (1 matches),7,7,0,0,0,0,False,False
+16,276,Champions League 1970/1971,952,Panathinaikos,1,partial_tournament (1 matches),4,4,0,0,0,0,False,False
+16,277,Champions League 1972/1973,224,Juventus,1,partial_tournament (1 matches),4,4,0,0,0,0,False,False
+16,277,Champions League 1972/1973,806,Ajax,1,partial_tournament (1 matches),4,4,0,0,0,0,False,False
+35,75,UEFA Europa League 1988/1989,169,Bayern Munich,1,partial_tournament (1 matches),8,8,0,0,0,0,False,False
+35,75,UEFA Europa League 1988/1989,174,VfB Stuttgart,1,partial_tournament (1 matches),0,0,0,0,0,0,False,False
+35,75,UEFA Europa League 1988/1989,227,Napoli,3,partial_tournament (3 matches),20,20,0,0,0,0,False,False
+35,75,UEFA Europa League 1988/1989,1076,Juventus W,1,partial_tournament (1 matches),7,7,0,0,0,0,False,False
+37,4,FA Women's Super League 2018/2019,746,Manchester City WFC,20,complete_season,163,163,0,0,0,0,True,False
+37,4,FA Women's Super League 2018/2019,965,Brighton & Hove Albion WFC,19,incomplete_season (19 of 20),81,81,0,0,0,0,False,False
+37,4,FA Women's Super League 2018/2019,966,Liverpool WFC,19,incomplete_season (19 of 20),47,47,0,0,0,0,False,False
+37,4,FA Women's Super League 2018/2019,967,Everton LFC,19,incomplete_season (19 of 20),77,77,0,0,0,0,True,False
+37,4,FA Women's Super League 2018/2019,968,Arsenal WFC,20,complete_season,159,159,0,0,0,0,True,False
+37,4,FA Women's Super League 2018/2019,969,Birmingham City WFC,19,incomplete_season (19 of 20),72,72,0,0,0,0,True,False
+37,4,FA Women's Super League 2018/2019,970,Yeovil Town LFC,19,incomplete_season (19 of 20),30,30,0,0,0,0,False,False
+37,4,FA Women's Super League 2018/2019,971,Chelsea FCW,19,incomplete_season (19 of 20),126,126,0,0,0,0,False,False
+37,4,FA Women's Super League 2018/2019,972,West Ham United LFC,20,complete_season,83,83,0,0,0,0,False,False
+37,4,FA Women's Super League 2018/2019,973,Bristol City WFC,20,complete_season,44,44,0,0,0,0,False,False
+37,4,FA Women's Super League 2018/2019,974,Reading WFC,20,complete_season,93,93,0,0,0,0,True,False
+37,42,FA Women's Super League 2019/2020,746,Manchester City WFC,16,incomplete_season (16 of 22),114,114,0,0,0,0,True,False
+37,42,FA Women's Super League 2019/2020,749,Tottenham Hotspur Women,15,incomplete_season (15 of 22),47,47,0,0,0,0,False,False
+37,42,FA Women's Super League 2019/2020,965,Brighton & Hove Albion WFC,16,incomplete_season (16 of 22),52,52,0,0,0,0,False,False
+37,42,FA Women's Super League 2019/2020,966,Liverpool WFC,14,incomplete_season (14 of 22),65,65,0,0,0,0,False,False
+37,42,FA Women's Super League 2019/2020,967,Everton LFC,14,incomplete_season (14 of 22),60,60,0,0,0,0,False,False
+37,42,FA Women's Super League 2019/2020,968,Arsenal WFC,15,incomplete_season (15 of 22),86,86,0,0,0,0,False,False
+37,42,FA Women's Super League 2019/2020,969,Birmingham City WFC,13,incomplete_season (13 of 22),68,68,0,0,0,0,False,False
+37,42,FA Women's Super League 2019/2020,971,Chelsea FCW,15,incomplete_season (15 of 22),103,103,0,0,0,0,True,False
+37,42,FA Women's Super League 2019/2020,972,West Ham United LFC,14,incomplete_season (14 of 22),55,55,0,0,0,0,False,False
+37,42,FA Women's Super League 2019/2020,973,Bristol City WFC,14,incomplete_season (14 of 22),34,34,0,0,0,0,False,False
+37,42,FA Women's Super League 2019/2020,974,Reading WFC,14,incomplete_season (14 of 22),81,81,0,0,0,0,True,False
+37,42,FA Women's Super League 2019/2020,1475,Manchester United,14,incomplete_season (14 of 22),74,74,0,0,0,0,False,False
+37,90,FA Women's Super League 2020/2021,746,Manchester City WFC,22,complete_season,171,171,0,0,0,0,True,False
+37,90,FA Women's Super League 2020/2021,749,Tottenham Hotspur Women,21,incomplete_season (21 of 22),96,96,0,0,0,0,False,False
+37,90,FA Women's Super League 2020/2021,965,Brighton & Hove Albion WFC,22,complete_season,58,58,0,0,0,0,False,False
+37,90,FA Women's Super League 2020/2021,967,Everton LFC,22,complete_season,125,125,0,0,0,0,False,False
+37,90,FA Women's Super League 2020/2021,968,Arsenal WFC,22,complete_season,157,157,0,0,0,0,True,False
+37,90,FA Women's Super League 2020/2021,969,Birmingham City WFC,21,incomplete_season (21 of 22),52,52,0,0,0,0,True,False
+37,90,FA Women's Super League 2020/2021,971,Chelsea FCW,22,complete_season,144,144,0,0,0,0,True,False
+37,90,FA Women's Super League 2020/2021,972,West Ham United LFC,22,complete_season,87,87,0,0,0,0,True,False
+37,90,FA Women's Super League 2020/2021,973,Bristol City WFC,22,complete_season,70,70,0,0,0,0,False,False
+37,90,FA Women's Super League 2020/2021,974,Reading WFC,22,complete_season,96,96,0,0,0,0,False,False
+37,90,FA Women's Super League 2020/2021,1475,Manchester United W,22,complete_season,131,131,0,0,0,0,True,False
+37,90,FA Women's Super League 2020/2021,2647,Aston Villa,22,complete_season,57,57,0,0,0,0,True,False
+37,281,FA Women's Super League 2023/2024,746,Manchester City WFC,22,complete_season,148,148,0,0,0,0,True,False
+37,281,FA Women's Super League 2023/2024,749,Tottenham Hotspur Women,22,complete_season,104,104,0,0,0,0,True,False
+37,281,FA Women's Super League 2023/2024,965,Brighton & Hove Albion WFC,22,complete_season,92,92,0,0,0,0,True,False
+37,281,FA Women's Super League 2023/2024,966,Liverpool WFC,22,complete_season,100,100,0,0,0,0,True,False
+37,281,FA Women's Super League 2023/2024,967,Everton LFC,22,complete_season,72,72,0,0,0,0,True,False
+37,281,FA Women's Super League 2023/2024,968,Arsenal WFC,22,complete_season,193,193,0,0,0,0,True,False
+37,281,FA Women's Super League 2023/2024,971,Chelsea FCW,22,complete_season,157,157,0,0,0,0,True,False
+37,281,FA Women's Super League 2023/2024,972,West Ham United LFC,22,complete_season,59,59,0,0,0,0,False,False
+37,281,FA Women's Super League 2023/2024,973,Bristol City WFC,22,complete_season,60,60,0,0,0,0,False,False
+37,281,FA Women's Super League 2023/2024,1475,Manchester United W,22,complete_season,128,128,0,0,0,0,True,False
+37,281,FA Women's Super League 2023/2024,2647,Aston Villa W,22,complete_season,96,96,0,0,0,0,False,False
+37,281,FA Women's Super League 2023/2024,2652,Leicester City WFC,22,complete_season,98,98,0,0,0,0,True,False
+43,3,FIFA World Cup 2018,768,England,7,full_tournament,39,39,0,0,0,0,True,False
+43,3,FIFA World Cup 2018,769,Colombia,4,full_tournament,13,13,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,770,Germany,3,full_tournament,19,19,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,771,France,7,full_tournament,21,21,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,772,Spain,4,full_tournament,24,24,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,773,Switzerland,4,full_tournament,26,26,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,774,Egypt,3,full_tournament,5,5,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,775,Nigeria,3,full_tournament,13,13,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,776,Denmark,4,full_tournament,18,18,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,777,Tunisia,3,full_tournament,10,10,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,778,Japan,4,full_tournament,17,17,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,779,Argentina,4,full_tournament,24,24,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,780,Portugal,4,full_tournament,22,22,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,781,Brazil,5,full_tournament,41,41,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,782,Belgium,7,full_tournament,35,35,0,0,0,0,True,False
+43,3,FIFA World Cup 2018,783,Uruguay,5,full_tournament,18,18,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,784,Peru,3,full_tournament,8,8,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,785,Croatia,7,full_tournament,40,40,0,0,0,0,True,False
+43,3,FIFA World Cup 2018,786,Serbia,3,full_tournament,12,12,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,787,Senegal,3,full_tournament,9,9,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,788,Morocco,3,full_tournament,13,13,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,789,Poland,3,full_tournament,17,17,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,790,Sweden,5,full_tournament,16,16,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,791,South Korea,3,full_tournament,15,15,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,792,Australia,3,full_tournament,14,14,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,793,Iceland,3,full_tournament,17,17,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,794,Mexico,4,full_tournament,19,19,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,795,Costa Rica,3,full_tournament,9,9,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,796,Russia,5,full_tournament,26,26,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,797,Iran,3,full_tournament,4,4,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,798,Panama,3,full_tournament,5,5,0,0,0,0,False,False
+43,3,FIFA World Cup 2018,799,Saudi Arabia,3,full_tournament,10,10,0,0,0,0,False,False
+43,51,FIFA World Cup 1974,770,Germany,2,partial_tournament (2 matches),20,20,0,0,0,0,False,False
+43,51,FIFA World Cup 1974,779,Argentina,1,partial_tournament (1 matches),1,1,0,0,0,0,False,False
+43,51,FIFA World Cup 1974,781,Brazil,1,partial_tournament (1 matches),1,1,0,0,0,0,False,False
+43,51,FIFA World Cup 1974,790,Sweden,1,partial_tournament (1 matches),2,2,0,0,0,0,False,False
+43,51,FIFA World Cup 1974,941,Netherlands,5,partial_tournament (5 matches),29,29,0,0,0,0,False,False
+43,51,FIFA World Cup 1974,2721,German DR,2,partial_tournament (2 matches),7,7,0,0,0,0,False,False
+43,54,FIFA World Cup 1986,768,England,1,partial_tournament (1 matches),6,6,0,0,0,0,False,False
+43,54,FIFA World Cup 1986,770,Germany,1,partial_tournament (1 matches),6,6,0,0,0,0,False,False
+43,54,FIFA World Cup 1986,779,Argentina,3,partial_tournament (3 matches),18,18,0,0,0,0,False,False
+43,54,FIFA World Cup 1986,782,Belgium,1,partial_tournament (1 matches),5,5,0,0,0,0,False,False
+43,55,FIFA World Cup 1990,779,Argentina,1,partial_tournament (1 matches),4,4,0,0,0,0,False,False
+43,55,FIFA World Cup 1990,781,Brazil,1,partial_tournament (1 matches),11,11,0,0,0,0,False,False
+43,106,FIFA World Cup 2022,768,England,5,full_tournament,25,25,0,13,13,8,False,True
+43,106,FIFA World Cup 2022,770,Germany,3,full_tournament,25,25,0,17,17,12,False,True
+43,106,FIFA World Cup 2022,771,France,7,full_tournament,38,38,0,14,14,5,False,True
+43,106,FIFA World Cup 2022,772,Spain,4,full_tournament,21,21,0,6,6,3,False,True
+43,106,FIFA World Cup 2022,773,Switzerland,4,full_tournament,20,20,0,13,13,4,False,True
+43,106,FIFA World Cup 2022,776,Denmark,3,full_tournament,21,21,0,10,10,5,False,True
+43,106,FIFA World Cup 2022,777,Tunisia,3,full_tournament,21,21,0,7,7,5,False,True
+43,106,FIFA World Cup 2022,778,Japan,4,full_tournament,19,19,0,11,11,5,False,True
+43,106,FIFA World Cup 2022,779,Argentina,7,full_tournament,38,38,0,14,14,7,False,True
+43,106,FIFA World Cup 2022,780,Portugal,5,full_tournament,28,28,0,12,12,2,False,True
+43,106,FIFA World Cup 2022,781,Brazil,5,full_tournament,36,36,0,17,17,11,False,True
+43,106,FIFA World Cup 2022,782,Belgium,3,full_tournament,17,17,0,11,11,3,False,True
+43,106,FIFA World Cup 2022,783,Uruguay,3,full_tournament,8,8,0,4,4,0,False,False
+43,106,FIFA World Cup 2022,785,Croatia,7,full_tournament,30,30,0,16,16,14,False,True
+43,106,FIFA World Cup 2022,786,Serbia,3,full_tournament,9,9,0,5,5,3,False,True
+43,106,FIFA World Cup 2022,787,Senegal,4,full_tournament,21,21,0,7,7,1,False,True
+43,106,FIFA World Cup 2022,788,Morocco,7,full_tournament,12,12,0,5,5,3,False,True
+43,106,FIFA World Cup 2022,789,Poland,4,full_tournament,11,11,0,7,7,5,False,True
+43,106,FIFA World Cup 2022,791,South Korea,4,full_tournament,24,24,0,18,18,3,False,True
+43,106,FIFA World Cup 2022,792,Australia,4,full_tournament,8,8,0,6,6,3,False,True
+43,106,FIFA World Cup 2022,794,Mexico,3,full_tournament,16,16,0,10,10,6,False,True
+43,106,FIFA World Cup 2022,795,Costa Rica,3,full_tournament,1,1,0,1,1,0,False,False
+43,106,FIFA World Cup 2022,797,Iran,3,full_tournament,8,8,0,4,4,4,False,True
+43,106,FIFA World Cup 2022,799,Saudi Arabia,3,full_tournament,8,8,0,5,5,0,False,False
+43,106,FIFA World Cup 2022,907,Wales,3,full_tournament,6,6,0,5,5,3,False,True
+43,106,FIFA World Cup 2022,941,Netherlands,5,full_tournament,19,19,0,10,10,5,False,True
+43,106,FIFA World Cup 2022,1833,Canada,3,full_tournament,12,12,0,8,8,1,False,True
+43,106,FIFA World Cup 2022,1839,United States,4,full_tournament,22,22,0,15,15,7,False,True
+43,106,FIFA World Cup 2022,2722,Cameroon,3,full_tournament,12,12,0,10,10,1,False,True
+43,106,FIFA World Cup 2022,3565,Ecuador,3,full_tournament,11,11,0,7,6,4,False,True
+43,106,FIFA World Cup 2022,3566,Qatar,3,full_tournament,9,9,0,4,4,2,False,True
+43,106,FIFA World Cup 2022,4885,Ghana,3,full_tournament,13,13,0,8,8,5,False,True
+43,269,FIFA World Cup 1958,771,France,1,partial_tournament (1 matches),5,5,0,0,0,0,False,False
+43,269,FIFA World Cup 1958,781,Brazil,2,partial_tournament (2 matches),21,21,0,0,0,0,False,False
+43,269,FIFA World Cup 1958,790,Sweden,1,partial_tournament (1 matches),8,8,0,0,0,0,False,False
+43,270,FIFA World Cup 1962,781,Brazil,1,partial_tournament (1 matches),7,7,0,0,0,0,False,False
+43,270,FIFA World Cup 1962,794,Mexico,1,partial_tournament (1 matches),2,2,0,0,0,0,False,False
+43,272,FIFA World Cup 1970,768,England,1,partial_tournament (1 matches),4,4,0,0,0,0,False,False
+43,272,FIFA World Cup 1970,781,Brazil,6,partial_tournament (6 matches),34,34,0,0,0,0,False,False
+43,272,FIFA World Cup 1970,783,Uruguay,1,partial_tournament (1 matches),2,2,0,0,0,0,False,False
+43,272,FIFA World Cup 1970,784,Peru,1,partial_tournament (1 matches),6,6,0,0,0,0,False,False
+43,272,FIFA World Cup 1970,905,Romania,1,partial_tournament (1 matches),4,4,0,0,0,0,False,False
+43,272,FIFA World Cup 1970,914,Italy,1,partial_tournament (1 matches),6,6,0,0,0,0,False,False
+43,272,FIFA World Cup 1970,17469,Czechoslovakia,1,partial_tournament (1 matches),6,6,0,0,0,0,False,False
+44,107,Major League Soccer 2023,387,New York Red Bulls,1,incomplete_season (1 of 34),10,10,0,9,9,0,False,False
+44,107,Major League Soccer 2023,489,Cincinnati,1,incomplete_season (1 of 34),5,5,0,0,0,0,False,False
+44,107,Major League Soccer 2023,575,Toronto FC,1,incomplete_season (1 of 34),4,4,0,0,0,0,False,False
+44,107,Major League Soccer 2023,919,LAFC,1,incomplete_season (1 of 34),9,9,0,7,7,2,False,True
+44,107,Major League Soccer 2023,1938,Nashville SC,1,incomplete_season (1 of 34),3,3,0,3,3,0,False,False
+44,107,Major League Soccer 2023,1975,Inter Miami,6,incomplete_season (6 of 34),22,22,0,6,6,1,False,True
+44,107,Major League Soccer 2023,8070,Charlotte,1,incomplete_season (1 of 34),4,4,0,0,0,0,False,False
+49,3,NWSL 2018,759,Washington Spirit,9,incomplete_season (9 of 24),31,31,0,0,0,0,False,False
+49,3,NWSL 2018,760,OL Reign,7,incomplete_season (7 of 24),34,34,0,0,0,0,False,False
+49,3,NWSL 2018,761,Chicago Red Stars,7,incomplete_season (7 of 24),26,26,0,0,0,0,False,False
+49,3,NWSL 2018,762,Houston Dash,5,incomplete_season (5 of 24),17,17,0,0,0,0,False,False
+49,3,NWSL 2018,763,NJ/NY Gotham FC,7,incomplete_season (7 of 24),26,26,0,0,0,0,False,False
+49,3,NWSL 2018,764,Orlando Pride,8,incomplete_season (8 of 24),54,54,0,0,0,0,True,False
+49,3,NWSL 2018,765,Portland Thorns,7,incomplete_season (7 of 24),26,26,0,0,0,0,False,False
+49,3,NWSL 2018,766,North Carolina Courage,13,incomplete_season (13 of 24),74,74,0,0,0,0,False,False
+49,3,NWSL 2018,767,Utah Royals,9,incomplete_season (9 of 24),30,30,0,0,0,0,False,False
+49,107,NWSL 2023,759,Washington Spirit,22,complete_season,92,92,0,0,0,0,True,False
+49,107,NWSL 2023,760,Seattle Reign,25,complete_season,92,92,0,0,0,0,True,False
+49,107,NWSL 2023,761,Chicago Red Stars,22,complete_season,97,97,0,0,0,0,True,False
+49,107,NWSL 2023,762,Houston Dash,22,complete_season,97,97,0,0,0,0,False,False
+49,107,NWSL 2023,763,NJ/NY Gotham FC,25,complete_season,146,146,0,0,0,0,True,False
+49,107,NWSL 2023,764,Orlando Pride,22,complete_season,122,122,0,0,0,0,False,False
+49,107,NWSL 2023,765,Portland Thorns,23,complete_season,124,124,0,0,0,0,True,False
+49,107,NWSL 2023,766,North Carolina Courage,23,complete_season,99,99,0,0,0,0,True,False
+49,107,NWSL 2023,5105,Racing Louisville FC,22,complete_season,120,120,0,0,0,0,True,False
+49,107,NWSL 2023,5106,KC Current,22,complete_season,97,97,0,0,0,0,True,False
+49,107,NWSL 2023,9100,Angel City,23,complete_season,164,164,0,0,0,0,True,False
+49,107,NWSL 2023,9101,San Diego Wave,23,complete_season,110,110,0,0,0,0,True,False
+53,106,UEFA Women's Euro 2022,851,Netherlands Women's,4,full_tournament,17,17,0,14,14,4,False,True
+53,106,UEFA Women's Euro 2022,852,Norway Women's,3,full_tournament,17,17,0,13,13,0,False,False
+53,106,UEFA Women's Euro 2022,853,Denmark Women's,3,full_tournament,12,12,0,10,10,2,False,True
+53,106,UEFA Women's Euro 2022,854,Belgium Women's,4,full_tournament,6,6,0,2,2,0,False,False
+53,106,UEFA Women's Euro 2022,855,Italy Women's,3,full_tournament,25,25,0,21,21,5,False,True
+53,106,UEFA Women's Euro 2022,857,Germany Women's,6,full_tournament,42,42,0,19,19,3,False,True
+53,106,UEFA Women's Euro 2022,858,Sweden Women's,5,full_tournament,35,35,0,27,27,6,False,True
+53,106,UEFA Women's Euro 2022,859,Austria Women's,4,full_tournament,22,22,0,14,13,2,False,True
+53,106,UEFA Women's Euro 2022,860,Switzerland Women's,3,full_tournament,10,10,0,10,8,2,False,True
+53,106,UEFA Women's Euro 2022,861,France Women's,5,full_tournament,31,31,0,23,23,8,False,True
+53,106,UEFA Women's Euro 2022,862,Iceland Women's,3,full_tournament,17,17,0,16,16,4,False,True
+53,106,UEFA Women's Euro 2022,863,Spain Women's,4,full_tournament,40,40,0,29,28,3,False,True
+53,106,UEFA Women's Euro 2022,864,Portugal Women's,3,full_tournament,15,15,0,10,10,2,False,True
+53,106,UEFA Women's Euro 2022,865,England Women's,6,full_tournament,33,33,0,17,17,1,False,True
+53,106,UEFA Women's Euro 2022,920,WNT Finland,3,full_tournament,1,1,0,1,1,0,False,False
+53,106,UEFA Women's Euro 2022,2457,Northern Ireland W,3,full_tournament,4,4,0,4,4,0,False,False
+53,315,UEFA Women's Euro 2025,851,Netherlands Women's,3,full_tournament,13,13,0,8,7,4,False,True
+53,315,UEFA Women's Euro 2025,852,Norway Women's,4,full_tournament,27,27,0,19,19,7,False,True
+53,315,UEFA Women's Euro 2025,853,Denmark Women's,3,full_tournament,12,12,0,11,11,3,False,True
+53,315,UEFA Women's Euro 2025,854,Belgium Women's,3,full_tournament,8,8,0,3,3,0,False,False
+53,315,UEFA Women's Euro 2025,855,Italy Women's,5,full_tournament,25,25,0,14,14,6,False,True
+53,315,UEFA Women's Euro 2025,857,Germany Women's,5,full_tournament,27,27,0,20,20,13,False,True
+53,315,UEFA Women's Euro 2025,858,Sweden Women's,4,full_tournament,27,27,0,19,19,9,False,True
+53,315,UEFA Women's Euro 2025,860,Switzerland Women's,4,full_tournament,17,17,0,7,7,1,False,True
+53,315,UEFA Women's Euro 2025,861,France Women's,4,full_tournament,16,16,0,9,9,3,False,True
+53,315,UEFA Women's Euro 2025,862,Iceland Women's,3,full_tournament,7,7,0,5,5,0,False,False
+53,315,UEFA Women's Euro 2025,863,Spain Women's,6,full_tournament,49,49,0,30,27,6,False,True
+53,315,UEFA Women's Euro 2025,864,Portugal Women's,3,full_tournament,10,10,0,6,6,1,False,True
+53,315,UEFA Women's Euro 2025,865,England Women's,6,full_tournament,35,35,0,21,21,18,True,True
+53,315,UEFA Women's Euro 2025,920,WNT Finland,3,full_tournament,16,16,0,13,13,0,False,False
+53,315,UEFA Women's Euro 2025,2456,Wales W,3,full_tournament,9,9,0,6,5,2,False,True
+53,315,UEFA Women's Euro 2025,29167,Poland Women's,3,full_tournament,7,7,0,4,4,1,False,True
+55,43,UEFA Euro 2020,768,England,7,full_tournament,29,29,0,26,26,7,False,True
+55,43,UEFA Euro 2020,770,Germany,4,full_tournament,17,17,0,12,12,5,False,True
+55,43,UEFA Euro 2020,771,France,4,full_tournament,15,15,0,9,9,5,False,True
+55,43,UEFA Euro 2020,772,Spain,6,full_tournament,47,47,0,29,27,10,True,True
+55,43,UEFA Euro 2020,773,Switzerland,5,full_tournament,36,36,0,16,16,8,False,True
+55,43,UEFA Euro 2020,776,Denmark,6,full_tournament,39,39,0,24,22,1,False,True
+55,43,UEFA Euro 2020,780,Portugal,4,full_tournament,15,15,0,5,5,2,False,True
+55,43,UEFA Euro 2020,782,Belgium,5,full_tournament,20,20,0,12,12,6,False,True
+55,43,UEFA Euro 2020,785,Croatia,4,full_tournament,11,11,0,5,5,2,False,True
+55,43,UEFA Euro 2020,789,Poland,3,full_tournament,16,16,0,12,11,9,False,True
+55,43,UEFA Euro 2020,790,Sweden,4,full_tournament,20,20,0,13,13,6,False,True
+55,43,UEFA Euro 2020,796,Russia,3,full_tournament,9,9,0,4,4,1,False,True
+55,43,UEFA Euro 2020,907,Wales,4,full_tournament,13,13,0,4,4,0,False,False
+55,43,UEFA Euro 2020,908,Slovakia,3,full_tournament,8,8,0,2,2,1,False,True
+55,43,UEFA Euro 2020,909,Turkey,3,full_tournament,20,20,0,9,9,3,False,True
+55,43,UEFA Euro 2020,911,Ukraine,5,full_tournament,15,15,0,7,6,4,False,True
+55,43,UEFA Euro 2020,912,Czech Republic,5,full_tournament,28,28,0,9,8,4,False,True
+55,43,UEFA Euro 2020,914,Italy,7,full_tournament,31,31,0,24,24,14,False,True
+55,43,UEFA Euro 2020,915,Austria,4,full_tournament,21,21,0,9,9,4,False,True
+55,43,UEFA Euro 2020,916,Hungary,3,full_tournament,2,2,0,2,2,0,False,False
+55,43,UEFA Euro 2020,941,Netherlands,4,full_tournament,20,20,0,9,9,1,False,True
+55,43,UEFA Euro 2020,942,Scotland,3,full_tournament,18,18,0,11,11,6,False,True
+55,43,UEFA Euro 2020,1835,Finland,3,full_tournament,1,1,0,1,1,0,False,False
+55,43,UEFA Euro 2020,2358,North Macedonia,3,full_tournament,10,10,0,4,4,0,False,False
+55,282,UEFA Euro 2024,768,England,7,full_tournament,24,24,0,16,15,10,False,True
+55,282,UEFA Euro 2024,770,Germany,5,full_tournament,36,36,0,22,21,13,False,True
+55,282,UEFA Euro 2024,771,France,6,full_tournament,34,34,0,20,20,5,False,True
+55,282,UEFA Euro 2024,772,Spain,7,full_tournament,45,45,0,20,20,9,True,True
+55,282,UEFA Euro 2024,773,Switzerland,5,full_tournament,22,22,0,21,21,18,False,True
+55,282,UEFA Euro 2024,776,Denmark,4,full_tournament,27,27,0,12,12,9,False,True
+55,282,UEFA Euro 2024,780,Portugal,5,full_tournament,47,47,0,24,24,16,True,True
+55,282,UEFA Euro 2024,782,Belgium,4,full_tournament,21,21,0,14,14,12,False,True
+55,282,UEFA Euro 2024,785,Croatia,3,full_tournament,5,5,0,3,3,2,False,True
+55,282,UEFA Euro 2024,786,Serbia,3,full_tournament,13,13,0,9,9,2,False,True
+55,282,UEFA Euro 2024,789,Poland,3,full_tournament,10,10,0,3,3,3,False,True
+55,282,UEFA Euro 2024,905,Romania,4,full_tournament,15,15,0,8,8,5,False,True
+55,282,UEFA Euro 2024,906,Albania,3,full_tournament,6,6,0,5,5,5,False,True
+55,282,UEFA Euro 2024,908,Slovakia,4,full_tournament,17,17,0,15,15,9,False,True
+55,282,UEFA Euro 2024,909,Turkey,5,full_tournament,32,32,0,15,14,7,False,True
+55,282,UEFA Euro 2024,911,Ukraine,3,full_tournament,14,14,0,4,4,4,False,True
+55,282,UEFA Euro 2024,912,Czech Republic,3,full_tournament,14,14,0,11,11,7,False,True
+55,282,UEFA Euro 2024,914,Italy,4,full_tournament,24,24,0,13,13,4,False,True
+55,282,UEFA Euro 2024,915,Austria,4,full_tournament,21,21,0,13,13,3,False,True
+55,282,UEFA Euro 2024,916,Hungary,3,full_tournament,15,15,0,8,8,7,False,True
+55,282,UEFA Euro 2024,941,Netherlands,6,full_tournament,32,32,0,10,10,4,False,True
+55,282,UEFA Euro 2024,942,Scotland,3,full_tournament,7,7,0,6,6,5,False,True
+55,282,UEFA Euro 2024,944,Slovenia,4,full_tournament,13,13,0,7,7,5,False,True
+55,282,UEFA Euro 2024,2138,Georgia,4,full_tournament,14,14,0,9,9,6,False,True
+72,30,Women's World Cup 2019,851,Netherlands Women's,7,full_tournament,19,19,0,0,0,0,False,False
+72,30,Women's World Cup 2019,852,Norway Women's,5,full_tournament,27,27,0,0,0,0,False,False
+72,30,Women's World Cup 2019,855,Italy Women's,5,full_tournament,16,16,0,0,0,0,False,False
+72,30,Women's World Cup 2019,857,Germany Women's,5,full_tournament,36,36,0,0,0,0,False,False
+72,30,Women's World Cup 2019,858,Sweden Women's,7,full_tournament,38,38,0,0,0,0,True,False
+72,30,Women's World Cup 2019,861,France Women's,5,full_tournament,45,45,0,0,0,0,False,False
+72,30,Women's World Cup 2019,863,Spain Women's,4,full_tournament,22,22,0,0,0,0,False,False
+72,30,Women's World Cup 2019,865,England Women's,7,full_tournament,37,37,0,0,0,0,False,False
+72,30,Women's World Cup 2019,866,Scotland W,3,full_tournament,13,13,0,0,0,0,False,False
+72,30,Women's World Cup 2019,1107,Thailand W,3,full_tournament,3,3,0,0,0,0,False,False
+72,30,Women's World Cup 2019,1203,Brazil Women's,4,full_tournament,24,24,0,0,0,0,False,False
+72,30,Women's World Cup 2019,1204,Argentina Women's,3,full_tournament,1,1,0,0,0,0,False,False
+72,30,Women's World Cup 2019,1205,Australia Women's,4,full_tournament,23,23,0,0,0,0,False,False
+72,30,Women's World Cup 2019,1206,Canada Women's,4,full_tournament,27,27,0,0,0,0,False,False
+72,30,Women's World Cup 2019,1207,China PR Women's,4,full_tournament,19,19,0,0,0,0,False,False
+72,30,Women's World Cup 2019,1208,Cameroon W,4,full_tournament,12,12,0,0,0,0,False,False
+72,30,Women's World Cup 2019,1209,Chile Women's,3,full_tournament,5,5,0,0,0,0,False,False
+72,30,Women's World Cup 2019,1210,Japan Women's,4,full_tournament,17,17,0,0,0,0,False,False
+72,30,Women's World Cup 2019,1211,Korea Republic Women's,3,full_tournament,11,11,0,0,0,0,False,False
+72,30,Women's World Cup 2019,1212,Jamaica Women's,3,full_tournament,8,8,0,0,0,0,False,False
+72,30,Women's World Cup 2019,1213,Nigeria Women's,4,full_tournament,15,15,0,0,0,0,False,False
+72,30,Women's World Cup 2019,1214,United States Women's,7,full_tournament,45,45,0,0,0,0,False,False
+72,30,Women's World Cup 2019,1215,New Zealand Women's,3,full_tournament,6,6,0,0,0,0,False,False
+72,30,Women's World Cup 2019,1216,South Africa Women's,3,full_tournament,6,6,0,0,0,0,False,False
+72,107,Women's World Cup 2023,851,Netherlands Women's,5,full_tournament,21,21,0,18,17,7,False,True
+72,107,Women's World Cup 2023,852,Norway Women's,4,full_tournament,18,18,0,14,14,12,False,True
+72,107,Women's World Cup 2023,853,Denmark Women's,4,full_tournament,15,15,0,13,13,1,False,True
+72,107,Women's World Cup 2023,855,Italy Women's,3,full_tournament,13,13,0,8,7,3,False,True
+72,107,Women's World Cup 2023,857,Germany Women's,3,full_tournament,12,12,0,11,10,1,False,True
+72,107,Women's World Cup 2023,858,Sweden Women's,7,full_tournament,33,33,0,20,20,10,False,True
+72,107,Women's World Cup 2023,860,Switzerland Women's,4,full_tournament,9,9,0,8,8,5,False,True
+72,107,Women's World Cup 2023,861,France Women's,5,full_tournament,40,40,0,30,30,11,False,True
+72,107,Women's World Cup 2023,863,Spain Women's,7,full_tournament,63,63,0,38,38,10,True,True
+72,107,Women's World Cup 2023,864,Portugal Women's,3,full_tournament,11,11,0,7,7,6,False,True
+72,107,Women's World Cup 2023,865,England Women's,7,full_tournament,39,39,0,25,25,14,False,True
+72,107,Women's World Cup 2023,1106,Philippines Women's,3,full_tournament,3,3,0,2,2,1,False,True
+72,107,Women's World Cup 2023,1203,Brazil Women's,3,full_tournament,22,22,0,13,13,4,False,True
+72,107,Women's World Cup 2023,1204,Argentina Women's,3,full_tournament,7,7,0,5,5,2,False,True
+72,107,Women's World Cup 2023,1205,Australia Women's,7,full_tournament,46,46,0,30,30,8,True,True
+72,107,Women's World Cup 2023,1206,Canada Women's,3,full_tournament,15,15,0,14,14,2,False,True
+72,107,Women's World Cup 2023,1207,China PR Women's,3,full_tournament,11,11,0,7,7,1,False,True
+72,107,Women's World Cup 2023,1210,Japan Women's,5,full_tournament,25,25,0,17,17,10,False,True
+72,107,Women's World Cup 2023,1211,Korea Republic Women's,3,full_tournament,11,11,0,7,7,3,False,True
+72,107,Women's World Cup 2023,1212,Jamaica Women's,4,full_tournament,14,14,0,13,13,2,False,True
+72,107,Women's World Cup 2023,1213,Nigeria Women's,4,full_tournament,16,16,0,10,9,3,False,True
+72,107,Women's World Cup 2023,1214,United States Women's,4,full_tournament,35,35,0,13,13,6,False,True
+72,107,Women's World Cup 2023,1215,New Zealand Women's,3,full_tournament,20,20,0,10,10,3,False,True
+72,107,Women's World Cup 2023,1216,South Africa Women's,4,full_tournament,14,14,0,9,9,1,False,True
+72,107,Women's World Cup 2023,1832,Costa Rica Women's,3,full_tournament,4,4,0,2,2,1,False,True
+72,107,Women's World Cup 2023,2355,Haiti Women's,3,full_tournament,14,14,0,8,8,3,False,True
+72,107,Women's World Cup 2023,2391,Morocco Women's,4,full_tournament,11,11,0,6,6,4,False,True
+72,107,Women's World Cup 2023,6045,Zambia W,3,full_tournament,11,11,0,6,6,5,False,True
+72,107,Women's World Cup 2023,16768,Republic of Ireland Women's,3,full_tournament,14,14,0,12,12,5,False,True
+72,107,Women's World Cup 2023,16769,Vietnam Women's,3,full_tournament,4,4,0,3,3,0,False,False
+72,107,Women's World Cup 2023,16802,Colombia Women's,5,full_tournament,23,23,0,20,19,2,False,True
+72,107,Women's World Cup 2023,16803,Panama Women's,3,full_tournament,8,8,0,7,7,1,False,True
+81,48,Liga Profesional 1997/1998,1324,River Plate,1,season_length_unknown (1 matches),5,5,0,0,0,0,False,False
+81,48,Liga Profesional 1997/1998,1328,Boca Juniors,1,season_length_unknown (1 matches),6,6,0,0,0,0,False,False
+81,275,Liga Profesional 1981,1324,River Plate,1,season_length_unknown (1 matches),3,3,0,0,0,0,False,False
+81,275,Liga Profesional 1981,1328,Boca Juniors,1,season_length_unknown (1 matches),5,5,0,0,0,0,False,False
+87,84,Copa del Rey 1983/1984,215,Athletic Club,1,partial_tournament (1 matches),4,4,0,0,0,0,False,False
+87,84,Copa del Rey 1983/1984,217,Barcelona,1,partial_tournament (1 matches),9,9,0,0,0,0,False,False
+87,268,Copa del Rey 1982/1983,217,Barcelona,1,partial_tournament (1 matches),6,6,0,0,0,0,False,False
+87,268,Copa del Rey 1982/1983,220,Real Madrid,1,partial_tournament (1 matches),1,1,0,0,0,0,False,False
+87,279,Copa del Rey 1977/1978,208,Las Palmas,1,partial_tournament (1 matches),2,2,0,0,0,0,False,False
+87,279,Copa del Rey 1977/1978,217,Barcelona,1,partial_tournament (1 matches),1,1,0,0,0,0,False,False
+116,68,North American League 1977,488,Seattle Sounders,1,incomplete_season (1 of 26),6,6,0,0,0,0,False,False
+116,68,North American League 1977,2735,NY Cosmos,1,incomplete_season (1 of 26),11,11,0,0,0,0,False,False
+131,281,Serie A Women 2023/2024,1076,Juventus W,26,complete_season,166,166,0,0,0,0,True,False
+131,281,Serie A Women 2023/2024,1086,Fiorentina W,26,complete_season,112,112,0,0,0,0,True,False
+131,281,Serie A Women 2023/2024,3144,FC Internazionale Milano W,26,complete_season,138,138,0,0,0,0,True,False
+131,281,Serie A Women 2023/2024,3150,AC Milan W,26,complete_season,186,186,0,0,0,0,True,False
+131,281,Serie A Women 2023/2024,3152,AS Roma W,26,complete_season,195,195,0,0,0,0,True,False
+131,281,Serie A Women 2023/2024,3154,Sassuolo W,26,complete_season,102,102,0,0,0,0,True,False
+131,281,Serie A Women 2023/2024,3155,Napoli W,26,complete_season,99,99,0,0,0,0,True,False
+131,281,Serie A Women 2023/2024,6755,Pomigliano,26,complete_season,82,82,0,0,0,0,False,False
+131,281,Serie A Women 2023/2024,6757,Sampdoria W,26,complete_season,95,95,0,0,0,0,True,False
+131,281,Serie A Women 2023/2024,11558,Como W,26,complete_season,98,98,0,0,0,0,True,False
+135,281,Frauen Bundesliga 2023/2024,924,Duisburg WFC,22,complete_season,55,55,0,0,0,0,False,False
+135,281,Frauen Bundesliga 2023/2024,929,VfL Wolfsburg WFC,22,complete_season,142,142,0,0,0,0,True,False
+135,281,Frauen Bundesliga 2023/2024,1069,Bayern München W,22,complete_season,113,113,0,0,0,0,True,False
+135,281,Frauen Bundesliga 2023/2024,3164,SGS Essen 19/68,22,complete_season,133,133,0,0,0,0,True,False
+135,281,Frauen Bundesliga 2023/2024,3165,SC Freiburg,22,complete_season,90,90,0,0,0,0,True,False
+135,281,Frauen Bundesliga 2023/2024,3166,TSV Bayer 04 Leverkusen,22,complete_season,98,98,0,0,0,0,True,False
+135,281,Frauen Bundesliga 2023/2024,3168,SV Werder Bremen,22,complete_season,127,127,0,0,0,0,True,False
+135,281,Frauen Bundesliga 2023/2024,3169,Hoffenheim W,22,complete_season,119,119,0,0,0,0,True,False
+135,281,Frauen Bundesliga 2023/2024,3170,Eintracht Frankfurt W,22,complete_season,128,128,0,0,0,0,True,False
+135,281,Frauen Bundesliga 2023/2024,6602,Köln,22,complete_season,109,109,0,0,0,0,False,False
+135,281,Frauen Bundesliga 2023/2024,19106,Nürnberg W,22,complete_season,45,45,0,0,0,0,False,False
+135,281,Frauen Bundesliga 2023/2024,19107,RB Leipzig W,22,complete_season,82,82,0,0,0,0,True,False
+182,281,Liga F 2023/2024,937,Barcelona WFC,30,complete_season,285,285,0,0,0,0,True,False
+182,281,Liga F 2023/2024,1105,Atletico Madrid W,30,complete_season,188,188,0,0,0,0,True,False
+182,281,Liga F 2023/2024,3269,Costa Adeje Tenerife,30,complete_season,122,122,0,0,0,0,True,False
+182,281,Liga F 2023/2024,3270,Athletic Club Bilbao,30,complete_season,118,118,0,0,0,0,True,False
+182,281,Liga F 2023/2024,3272,Real Sociedad de Fútbol,30,complete_season,120,120,0,0,0,0,True,False
+182,281,Liga F 2023/2024,3274,Levante UD Femenino,30,complete_season,140,140,0,0,0,0,True,False
+182,281,Liga F 2023/2024,3275,SD Eibar,30,complete_season,82,82,0,0,0,0,True,False
+182,281,Liga F 2023/2024,3277,Valencia CF,30,complete_season,124,124,0,0,0,0,True,False
+182,281,Liga F 2023/2024,3278,Madrid CFF,30,complete_season,152,152,0,0,0,0,True,False
+182,281,Liga F 2023/2024,3279,Real Betis Balompié,30,complete_season,92,92,0,0,0,0,True,False
+182,281,Liga F 2023/2024,3280,CD Sporting de Huelva,30,complete_season,80,80,0,0,0,0,True,False
+182,281,Liga F 2023/2024,3281,Sevilla FC,30,complete_season,133,133,0,0,0,0,True,False
+182,281,Liga F 2023/2024,3282,Real Madrid CF W,30,complete_season,183,183,0,0,0,0,True,False
+182,281,Liga F 2023/2024,6604,Villarreal,30,complete_season,82,82,0,0,0,0,False,False
+182,281,Liga F 2023/2024,11864,FC Levante Badalona,30,complete_season,131,131,0,0,0,0,True,False
+182,281,Liga F 2023/2024,18938,Granada W,30,complete_season,119,119,0,0,0,0,True,False
+223,282,Copa America 2024,769,Colombia,6,full_tournament,26,26,0,0,0,0,False,False
+223,282,Copa America 2024,779,Argentina,6,full_tournament,32,32,0,0,0,0,False,False
+223,282,Copa America 2024,781,Brazil,4,full_tournament,23,23,0,0,0,0,False,False
+223,282,Copa America 2024,783,Uruguay,6,full_tournament,32,32,0,0,0,0,False,False
+223,282,Copa America 2024,784,Peru,3,full_tournament,6,6,0,0,0,0,False,False
+223,282,Copa America 2024,794,Mexico,3,full_tournament,19,19,0,0,0,0,False,False
+223,282,Copa America 2024,795,Costa Rica,3,full_tournament,4,4,0,0,0,0,False,False
+223,282,Copa America 2024,798,Panama,4,full_tournament,9,9,0,0,0,0,False,False
+223,282,Copa America 2024,1833,Canada,6,full_tournament,25,25,0,0,0,0,False,False
+223,282,Copa America 2024,1839,United States,3,full_tournament,9,9,0,0,0,0,False,False
+223,282,Copa America 2024,2305,Jamaica,3,full_tournament,20,20,0,0,0,0,False,False
+223,282,Copa America 2024,3562,Chile,3,full_tournament,7,7,0,0,0,0,False,False
+223,282,Copa America 2024,3563,Venezuela,4,full_tournament,23,23,0,0,0,0,False,False
+223,282,Copa America 2024,3564,Bolivia,3,full_tournament,6,6,0,0,0,0,False,False
+223,282,Copa America 2024,3565,Ecuador,4,full_tournament,17,17,0,0,0,0,False,False
+223,282,Copa America 2024,3567,Paraguay,3,full_tournament,13,13,0,0,0,0,False,False
+1238,108,Indian Super league 2021/2022,2021,Jamshedpur,22,complete_season,104,104,0,0,0,0,True,False
+1238,108,Indian Super league 2021/2022,7282,Mohun Bagan Super Giant,22,complete_season,141,141,0,0,0,0,True,False
+1238,108,Indian Super league 2021/2022,7283,Kerala Blasters,23,complete_season,118,118,0,0,0,0,True,False
+1238,108,Indian Super league 2021/2022,7284,Bengaluru,20,complete_season,106,106,0,0,0,0,True,False
+1238,108,Indian Super league 2021/2022,7285,NorthEast United,20,complete_season,82,82,0,0,0,0,False,False
+1238,108,Indian Super league 2021/2022,7286,East Bengal,20,complete_season,73,73,0,0,0,0,False,False
+1238,108,Indian Super league 2021/2022,7287,Mumbai City,20,complete_season,115,115,0,0,0,0,True,False
+1238,108,Indian Super league 2021/2022,7288,Goa,20,complete_season,102,102,0,0,0,0,True,False
+1238,108,Indian Super league 2021/2022,7289,SC Delhi,23,complete_season,109,109,0,0,0,0,True,False
+1238,108,Indian Super league 2021/2022,7290,Chennaiyin,20,complete_season,87,87,0,0,0,0,False,False
+1238,108,Indian Super league 2021/2022,7291,Odisha,20,complete_season,80,80,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,774,Egypt,4,full_tournament,20,20,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,775,Nigeria,7,full_tournament,26,26,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,777,Tunisia,3,full_tournament,17,17,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,787,Senegal,4,full_tournament,26,26,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,788,Morocco,4,full_tournament,21,21,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,2722,Cameroon,4,full_tournament,20,20,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,3374,Côte d'Ivoire,7,full_tournament,37,37,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,4881,Congo DR,7,full_tournament,30,30,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,4885,Ghana,3,full_tournament,9,9,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,4892,Guinea,5,full_tournament,13,13,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,4894,Guinea-Bissau,3,full_tournament,12,12,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,4898,Algeria,3,full_tournament,24,24,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,4901,Angola,5,full_tournament,27,27,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,4921,Burkina Faso,4,full_tournament,12,12,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,4924,Cape Verde Islands,5,full_tournament,31,31,0,0,0,0,True,False
+1267,107,African Cup of Nations 2023,4930,Mali,5,full_tournament,20,20,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,4932,Mauritania,4,full_tournament,16,16,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,4934,Gambia,3,full_tournament,16,16,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,4953,Tanzania,3,full_tournament,6,6,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,4963,Zambia,3,full_tournament,8,8,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,4976,South Africa,7,full_tournament,26,26,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,4978,Mozambique,3,full_tournament,14,14,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,4980,Namibia,4,full_tournament,21,21,0,0,0,0,False,False
+1267,107,African Cup of Nations 2023,4992,Equatorial Guinea,4,full_tournament,8,8,0,0,0,0,False,False
+1470,274,FIFA U20 World Cup 1979,9763,Argentina U20,1,partial_tournament (1 matches),8,8,0,0,0,0,False,False
+1470,274,FIFA U20 World Cup 1979,17403,Soviet Union U20,1,partial_tournament (1 matches),2,2,0,0,0,0,False,False

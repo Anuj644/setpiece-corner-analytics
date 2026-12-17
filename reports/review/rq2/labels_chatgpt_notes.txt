@@ -1,0 +1,27 @@
+4: A completed defending interception pass reached a teammate who immediately miscontrolled it. I counted the pass as brief defending control despite the unchanged possession ID.
+7: The attack recycled the ball for over 30 seconds. The page has no locations to show a reset in open play, so I kept the phase through the duel before the defending recovery pass.
+10: The early defending Ball Recovery was followed by defending pressure and an attacking recovery pass. I treated the early recovery as unsettled and ended the phase at the later interception.
+12: The attack kept passing for 36 seconds without a visible restart. With no locations to locate a reset in open play, I ended the phase at the miscontrol before the defending recovery pass.
+14: The goalkeeper event after the blocked shot has no outcome. I used the later defending recovery and carry as the first clear control, leaving the intervening pressure in the phase.
+15: The final duel has no out flag or outcome. The next event is an attacking corner, so I ended at that duel and did not infer defending control from it.
+16: The defending recovery was followed by a defending carry and completed pass under the original possession ID. I ended the phase before that recovery.
+23: The defender recovered and carried the ball under the original possession ID before losing it again. I treated that first controlled recovery as the end of the corner phase.
+33: The defending goalkeeper recovered, carried and passed while the original possession ID stayed the same. I ended the phase before that recovery.
+36: The page ends on a duel after a defending interception and clearance. Neither event shows clear control, so I used the final visible event and recorded no observed defending possession.
+38: The defending recovery pass was incomplete and the attacking team recovered at the receiving event. I treated that as contested play. The page ends with the attack still in possession.
+44: The first interception was followed by an attacking recovery. A later defending recovery pass reached a teammate who carried the ball under the original possession ID. I ended the phase before that pass.
+45: Two defenders recorded consecutive recoveries. The first has no follow-up action by that player. I used the second recovery, followed by a carry, as the first clear control.
+46: The keeper's recovery after the shot hit the post was followed 0.31 seconds later by an attacking recovery. I treated it as a loose rebound and ended the phase at the offside pass.
+51: The page gives no keeper outcome beyond the shot being saved. A different defender then cleared the ball for an attacking throw-in, so I treated the save as a parry and ended the phase at the clearance.
+53: The page ends during uninterrupted attacking possession. I used the last visible event and recorded no observed defending possession.
+55: The defender recovered and carried the ball before an incomplete pass, all under the original possession ID. I ended the phase before that defending recovery.
+61: The defending recovery pass went directly out after a duel and the attackers took the throw-in. The page does not show whether the defender had time to control the ball, so I treated the pass as a clearance.
+62: There is no out flag after the miscontrol. I included the following defending pressure as the last live event before the defending goal kick.
+65: The duel left the ball contested in the event list. I used the defending recovery and carry as the first clear control, before the foul and free kick.
+67: The goalkeeper action has no outcome or out flag. The next event is an attacking corner, so I ended at the goalkeeper action and treated it as a deflection out.
+71: The defender recovered and carried before being dispossessed, all under the original possession ID. I ended the phase at the pass before that recovery.
+73: The clearance is marked out, but the page then records defending pressure and an attacking shield before the throw-in. I treated the shield as the last action while the ball was going out.
+74: The interception has no outcome and the next event is an attacking throw-in. I ended at the interception without inferring controlled defending possession.
+75: The same defender recorded the duel and a carry at the exact time of the dispossession. I used the dispossession as the final attacking event even though the possession ID stayed the same.
+76: The saves are followed almost immediately by attacking recoveries. I treated them as rebounds and ended the phase at the offside pass.
+77: The attack recycled the ball for over 30 seconds. The page shows no intervening restart or defending control, so I kept both shots and treated the final save as a claim because the keeper made the next pass.
