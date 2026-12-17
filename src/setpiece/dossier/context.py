@@ -11,6 +11,13 @@ from setpiece.io import read_table
 from setpiece.plots.snapshot import plot_snapshot
 from setpiece.rq3.report import EVENT_KEY, representative_rows
 
+_SETUP_ZONES = {
+    "near_central_six": "on the corner-taker’s side close to goal",
+    "near_central_deep": "on the corner-taker’s side farther from goal",
+    "far_central_six": "on the opposite side close to goal",
+    "far_central_deep": "on the opposite side farther from goal",
+}
+
 
 def _team(table, team_id):
     return table.loc[table["team_id"].eq(team_id)]
@@ -35,6 +42,31 @@ def _forecast(cfg, pair, team_id):
         "method": chosen["method"],
         "as_of_date": chosen["as_of_date"],
         "brier": _records(results),
+    }
+
+
+def _setup_highlight(shares, centers, representatives):
+    centers = {str(row["label"]): row for row in centers.to_dict("records")}
+    ranked = sorted(
+        (row for row in shares if row["n"] and str(row["cluster"]) in centers),
+        key=lambda row: -row["n"],
+    )
+    if not ranked:
+        return None
+    leading = ranked[0]
+    center = centers[str(leading["cluster"])]
+    peak = max(center[f"def_{zone}"] for zone in _SETUP_ZONES)
+    return {
+        **leading,
+        "tied": len(ranked) > 1 and leading["n"] == ranked[1]["n"],
+        "defender_zones": [
+            name
+            for zone, name in _SETUP_ZONES.items()
+            if center[f"def_{zone}"] == peak and peak > 0
+        ],
+        "representative": next(
+            (row for row in representatives if str(row["label"]) == str(leading["cluster"])), None
+        ),
     }
 
 
@@ -64,23 +96,24 @@ def _spatial(cfg, pair, team_id):
     for row in rows.to_dict("records"):
         fig, ax = plt.subplots(figsize=(4.5, 5))
         plot_snapshot(row, row, ax, cfg)
-        ax.set_title(f"{row['team_name']} | match {row['match_id']}")
+        ax.set_title(row["team_name"])
         out = StringIO()
         fig.savefig(out, format="svg", bbox_inches="tight")
         plt.close(fig)
         reps.append(
             {**{k: row[k] for k in (*TEAM_KEY, *EVENT_KEY, "label")}, "svg": _svg(out.getvalue())}
         )
+    shares = _records(own("rq3_team_shares"))
+    highlight = _setup_highlight(shares, supported, reps)
     return {
         "funnel": funnel,
-        "shares": _records(own("rq3_team_shares")),
+        "shares": shares,
         "representatives": reps,
+        "highlight": highlight,
+        "featured": (highlight and highlight["representative"]) or next(iter(reps), None),
         "pool": cfg.p("rq3_pool"),
         "outside_primary_pool": cfg.p("rq3_pool") == "core_360"
         and pair not in {(s.competition_id, s.season_id) for s in cfg.core_slices if s.has_360},
-        "caveat": "Camera coverage and the visibility screen can change the delivery mix. "
-        "Compare ground deliveries among all corners and among eligible snapshots. "
-        "The cluster shares describe the fitted pool.",
     }
 
 
@@ -106,8 +139,12 @@ def build_context(cfg: Config, competition_id: int, season_id: int, team_id: int
     header["date_max"] = dates.max() if len(dates) else None
     stem = f"{competition_id}_{season_id}_{team_id}"
     plots = cfg.reports_dir / "figures" / "rq1"
+    delivery_rows = _records(own("rq1_summary"))
+    coarse = [row for row in delivery_rows if row["attribute"] == "coarse_zone" and row["n"]]
+    most_deliveries = max((row["n"] for row in coarse), default=0)
     delivery = {
-        "rows": _records(own("rq1_summary")),
+        "rows": delivery_rows,
+        "leading_zones": [row for row in coarse if row["n"] == most_deliveries],
         "figures": [
             {"name": p.stem.removeprefix(f"{stem}_"), "svg": _svg(p.read_text(encoding="utf-8"))}
             for p in sorted(plots.glob(f"{stem}_*.svg"))
@@ -130,6 +167,8 @@ def build_context(cfg: Config, competition_id: int, season_id: int, team_id: int
         else None,
         "outcomes": outcomes,
         "spatial": _spatial(cfg, pair, team_id) if header["spatial_available"] else None,
+        "shot_window_seconds": cfg.p("cap_seconds"),
+        "possession_window_seconds": cfg.p("possession_cap_seconds"),
         "bootstrap_min_matches": cfg.p("bootstrap_min_matches"),
         "definitions": [
             {"name": name, "value": param.value, "status": param.status, "note": param.note}

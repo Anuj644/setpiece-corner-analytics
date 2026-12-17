@@ -20,7 +20,7 @@ def ctx_cfg(cfg_tmp):
         corner_side="left",
     )
     spatial = corners.iloc[[0, 2]].assign(zone_eligible=True, **dict.fromkeys(FEATURES, 1))
-    samples = teams.assign(matches_in_sample=4, sample_label="sample")
+    samples = teams.assign(matches_in_sample=[4, 5, 4], sample_label="sample")
     summary = teams.assign(
         measure="shots_per_corner",
         numerator=[1, 0, 0],
@@ -34,11 +34,21 @@ def ctx_cfg(cfg_tmp):
     tables = {
         "team_samples": samples,
         "rq1_corners": corners,
-        "rq1_summary": teams.assign(attribute="side", category="left", n=1, denominator=1, pct=100),
+        "rq1_summary": teams.assign(
+            attribute="coarse_zone",
+            category="near",
+            n=1,
+            denominator=1,
+            pct=100,
+            ci_lo=40.25,
+            ci_hi=100,
+        ),
         "rq2_outcomes": corners.assign(outcome_status=["complete", "incomplete", "complete"]),
         "rq2_summary": summary,
-        "rq2_sensitivity": teams.assign(sensitive=False),
-        "rq2_end_reasons": teams.assign(end_reason="test", n=1, n_corners=1, share=1.0),
+        "rq2_sensitivity": teams.assign(measure="shots_per_corner", denominator=1, sensitive=False),
+        "rq2_end_reasons": teams.assign(
+            end_reason="goal", n=1, n_corners=1, share=1.0, ci_lo=0.4025, ci_hi=1.0
+        ),
         "rq2_by_delivery": summary.iloc[:1]
         .drop(columns="team_id")
         .assign(attribute="height", category="high"),
