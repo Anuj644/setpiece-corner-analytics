@@ -37,7 +37,7 @@ def ctx_cfg(cfg_tmp):
         "rq1_summary": teams.assign(attribute="side", category="left", n=1, denominator=1, pct=100),
         "rq2_outcomes": corners.assign(outcome_status=["complete", "incomplete", "complete"]),
         "rq2_summary": summary,
-        "rq2_sensitivity": teams.assign(sensitive=False),
+        "rq2_sensitivity": teams.assign(measure="shots_per_corner", denominator=1, sensitive=False),
         "rq2_end_reasons": teams.assign(end_reason="test", n=1, n_corners=1, share=1.0),
         "rq2_by_delivery": summary.iloc[:1]
         .drop(columns="team_id")
