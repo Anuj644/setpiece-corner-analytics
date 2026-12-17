@@ -28,8 +28,8 @@ def test_dossier_contains_sections_and_is_self_contained(ctx_cfg):
     assert "The table below uses the shot-and-goal phase, capped at 15 seconds" in full
     assert ctx_cfg.params["cap_seconds"].note not in full
     # One team rate and one competition breakdown, even when the sensitivity row names the measure.
-    assert full.count("<td>Shots per corner</td>") == 2
-    assert "<td>Shots per corner</td><td>—</td>" not in full
+    assert full.count("<td>Shots</td>") == 2
+    assert "<td>Shots</td><td>—</td>" not in full
     absent = render_dossier(build_context(ctx_cfg, 2, 27, 1))
     assert "Spatial data unavailable for this team-season." in absent
     assert "This team-season has no supported historical estimate." in absent

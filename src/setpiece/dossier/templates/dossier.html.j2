@@ -39,7 +39,7 @@ summary{cursor:pointer;font-weight:600;color:var(--green)}
 {% set attributes = {'technique': 'Delivery swing', 'coarse_zone': 'Delivery area', 'fine_zone': 'Detailed delivery area', 'corner_side': 'Corner side', 'short_corner_proxy': 'Short corner', 'pass_body_part': 'Foot used', 'pass_height': 'Delivery height'} %}
 {% set finer_areas = {'central_deep': 'Middle, farther from goal', 'central_six': 'Middle, close to goal', 'near_deep': 'Near side, farther from goal', 'near_six': 'Near side, close to goal', 'far_deep': 'Far side, farther from goal', 'far_six': 'Far side, close to goal', 'edge_of_box': 'Edge of the box', 'other_outside': 'Elsewhere outside the box'} %}
 {% set reasons = {'goal': 'Goal scored', 'new_corner': 'Next corner', 'period_end': 'End of period', 'possession_change': 'Change of possession', 'restart': 'Restart taken', 'stoppage': 'Play stopped', 'time_cap': 'Time limit reached', 'defending_control': 'Defenders controlled the ball'} %}
-{% set measures = {'shots_per_corner': 'Shots per corner', 'pct_corners_with_shot': 'Corners leading to a shot', 'goals_per_corner': 'Goals per corner', 'losses_per_corner': 'Open-play possession losses per corner', 'defending_restarts_per_corner': 'Defending restarts per corner'} %}
+{% set measures = {'shots_per_corner': 'Shots', 'pct_corners_with_shot': 'Corners leading to a shot', 'goals_per_corner': 'Goals', 'losses_per_corner': 'Open-play possession losses', 'defending_restarts_per_corner': 'Defending restarts'} %}
 {% set methods = {'model': 'Team and corner-side model', 'league_side': 'League average by corner side', 'team_side_shrunk': 'Team average by side, adjusted toward the league average'} %}
 {% set shots = outcomes.get('pct_corners_with_shot') %}
 {% set goals = outcomes.get('goals_per_corner') %}
@@ -49,6 +49,9 @@ summary{cursor:pointer;font-weight:600;color:var(--green)}
 {%- endmacro %}
 {% macro percent(v, scale=100) -%}
 {{ '%.1f%%'|format(v * scale) if v is number else '—' }}
+{%- endmacro %}
+{% macro per_100(v) -%}
+{{ '%.1f'|format(v * 100) if v is number else '—' }}
 {%- endmacro %}
 {% macro interval(row, scale=none) -%}
 {%- if row.ci_lo is number and row.ci_hi is number -%}
@@ -63,14 +66,16 @@ summary{cursor:pointer;font-weight:600;color:var(--green)}
 {%- else -%}{{ row.category|string|replace('_', ' ')|capitalize }}{%- endif -%}
 {%- endmacro %}
 {% macro rates(rows, by_delivery=false) -%}
-<div class="wide"><table><thead><tr>{% if by_delivery %}<th>Attribute</th><th>Category</th>{% endif %}<th>Measure</th><th>Rate</th><th>Counted events or corners</th><th>Eligible corners</th><th>Incomplete records</th><th>95% interval</th></tr></thead><tbody>
-{% for row in rows %}{% set share = row.measure == 'pct_corners_with_shot' %}
-<tr>{% if by_delivery %}<td>{{ attributes.get(row.attribute, row.attribute|replace('_', ' ')|capitalize) }}</td><td>{{ category(row) }}</td>{% endif %}<td>{{ measures.get(row.measure, row.measure|replace('_', ' ')) }}</td><td>{{ percent(row.value) if share else val(row.value) }}</td><td>{{ row.numerator }}</td><td>{{ row.denominator }}</td><td>{{ val(row.n_incomplete) }}</td><td>{{ interval(row, 100 if share else none) }}</td></tr>{% endfor %}
+<p>Rates and their intervals are shown per 100 eligible corners. Shots count every shot; corners leading to a shot count each corner once.</p>
+<div class="wide"><table><thead><tr>{% if by_delivery %}<th>Attribute</th><th>Category</th>{% endif %}<th>Measure</th><th>Per 100 corners</th><th>Counted events or corners</th><th>Eligible corners</th><th>Incomplete records</th><th>95% interval (per 100 corners)</th></tr></thead><tbody>
+{% for row in rows %}
+<tr>{% if by_delivery %}<td>{{ attributes.get(row.attribute, row.attribute|replace('_', ' ')|capitalize) }}</td><td>{{ category(row) }}</td>{% endif %}<td>{{ measures.get(row.measure, row.measure|replace('_', ' ')) }}</td><td>{{ per_100(row.value) }}</td><td>{{ row.numerator }}</td><td>{{ row.denominator }}</td><td>{{ val(row.n_incomplete) }}</td><td>{% if row.measure == 'goals_per_corner' and row.numerator == 0 and row.denominator > 0 and row.ci_lo == 0 and row.ci_hi == 0 %}No goals observed{% elif row.ci_lo is number and row.ci_hi is number %}{{ per_100(row.ci_lo) }}–{{ per_100(row.ci_hi) }}{% else %}—{% endif %}</td></tr>{% endfor %}
 </tbody></table></div>
 {%- endmacro %}
 {% macro snapshot(row) -%}
 <figure><div role="img" aria-label="Corner freeze-frame showing the attacking and defending players and the camera’s visible area">{{ row.svg|safe }}</div>
-<figcaption>{% if row.label is not none %}Setup group {{ row.label }} · {% endif %}Match {{ row.match_id }} · Event {{ row.event_id }}</figcaption></figure>
+<figcaption>{% if row.label is not none %}Setup group {{ row.label }} · {% endif %}Observed corner snapshot.</figcaption>
+<details><summary>Snapshot source</summary><p>StatsBomb match <code>{{ row.match_id }}</code>; event <code>{{ row.event_id }}</code>.</p></details></figure>
 {%- endmacro %}
 <header>
 <a href="index.html">All team dossiers</a>
@@ -98,7 +103,7 @@ summary{cursor:pointer;font-weight:600;color:var(--green)}
 <h3>Chance the delivery ends in the box</h3>
 {% if forecast %}
 <p><strong>{{ percent(forecast.p_left) }} from the left</strong> and <strong>{{ percent(forecast.p_right) }} from the right</strong>.</p>
-<p>Historical backtest as of <time datetime="{{ forecast.as_of_date }}">{{ forecast.as_of_date }}</time>. Use these estimates as a guide to the team’s past delivery tendencies.</p>
+<p>Historical backtest as of <time datetime="{{ forecast.as_of_date }}">{{ forecast.as_of_date }}</time>. Use these estimates as a guide to the team's past delivery tendencies, not a tactical prediction.</p>
 {% else %}<p>This team-season has no supported historical estimate.</p>{% endif %}
 </div>
 <div class="insight">

@@ -96,7 +96,7 @@ def _spatial(cfg, pair, team_id):
     for row in rows.to_dict("records"):
         fig, ax = plt.subplots(figsize=(4.5, 5))
         plot_snapshot(row, row, ax, cfg)
-        ax.set_title(f"{row['team_name']} | match {row['match_id']}")
+        ax.set_title(row["team_name"])
         out = StringIO()
         fig.savefig(out, format="svg", bbox_inches="tight")
         plt.close(fig)
