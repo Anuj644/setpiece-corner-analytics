@@ -168,6 +168,7 @@ def build_context(cfg: Config, competition_id: int, season_id: int, team_id: int
         "outcomes": outcomes,
         "spatial": _spatial(cfg, pair, team_id) if header["spatial_available"] else None,
         "shot_window_seconds": cfg.p("cap_seconds"),
+        "possession_window_seconds": cfg.p("possession_cap_seconds"),
         "bootstrap_min_matches": cfg.p("bootstrap_min_matches"),
         "definitions": [
             {"name": name, "value": param.value, "status": param.status, "note": param.note}
