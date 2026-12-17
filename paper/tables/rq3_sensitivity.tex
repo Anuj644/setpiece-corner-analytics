@@ -1,17 +1,17 @@
 \begin{table}
 \centering
-\caption{Central-box clustering sensitivity}
+\caption{Central-box clustering sensitivity at the selected k. ARI compares each variant with the primary fit on their shared snapshots}
 \label{tab:rq3_sensitivity}
-\begin{tabular}{llrrrr}
+\begin{tabular}{lrrrr}
 \toprule
-profile & status & k & eligible\_snapshots & shared\_snapshots & ari \\
+Variant & k & Eligible & Shared & ARI \\
 \midrule
-tight & ok & 3 & 244 & 244 & 0.676 \\
-no\_keeper & ok & 3 & 507 & 507 & 0.760 \\
-ge16 & ok & 3 & 496 & 496 & 0.982 \\
-poly80 & ok & 3 & 507 & 507 & 1.000 \\
-poly100 & ok & 3 & 479 & 479 & 0.963 \\
-all\_360 & ok & 3 & 1098 & 507 & 0.692 \\
+Tighter visibility screen & 3 & 244 & 244 & 0.676 \\
+No goalkeepers & 3 & 507 & 507 & 0.760 \\
+At least 16 players & 3 & 496 & 496 & 0.982 \\
+Polygon consistency 80\% & 3 & 507 & 507 & 1.000 \\
+Polygon consistency 100\% & 3 & 479 & 479 & 0.963 \\
+All 360 slices & 3 & 1098 & 507 & 0.692 \\
 \bottomrule
 \end{tabular}
 \end{table}

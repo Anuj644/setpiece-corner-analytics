@@ -32,16 +32,24 @@ _LATEX_SPECIAL = str.maketrans(
 )
 
 
-def to_booktabs(df: pd.DataFrame, caption: str, label: str, wide: bool = False) -> str:
+def to_booktabs(
+    df: pd.DataFrame, caption: str, label: str, wide: bool = False, tight: bool = False
+) -> str:
     """Format a LaTeX table with escaped text cells and a booktabs tabular.
 
-    ``wide`` uses ``table*``, which spans both columns of the two-column paper.
+    ``wide`` uses ``table*``, which spans both columns of the two-column paper. ``tight`` drops the
+    padding outside the first and last column (``@{}...@{}``), for a table that is close to the
+    column width.
     """
     if not re.fullmatch(r"[A-Za-z0-9:._-]+", label):
         raise ValueError(f"invalid LaTeX table label: {label!r}")
     if df.empty:
         df = pd.DataFrame({"Status": ["No data"]})
     tabular = df.to_latex(index=False, escape=True, na_rep="--", float_format="%.3f")
+    if tight:
+        tabular = re.sub(
+            r"\\begin\{tabular\}\{([^}]*)\}", r"\\begin{tabular}{@{}\1@{}}", tabular, 1
+        )
     env = "table*" if wide else "table"
     return (
         f"\\begin{{{env}}}\n\\centering\n"
@@ -52,6 +60,52 @@ def to_booktabs(df: pd.DataFrame, caption: str, label: str, wide: bool = False) 
 
 # Tables too wide for one column of the two-column paper.
 _WIDE_TABLES = {"corpus_coverage"}
+# Tables that fit one column only without the outer column padding.
+_TIGHT_TABLES = {"rq2_outcomes"}
+
+_RQ3_PROFILES = {
+    "tight": "Tighter visibility screen",
+    "no_keeper": "No goalkeepers",
+    "ge16": "At least 16 players",
+    "poly80": "Polygon consistency 80%",
+    "poly100": "Polygon consistency 100%",
+    "all_360": "All 360 slices",
+}
+
+
+def _rq3_k_table(k_table: pd.DataFrame) -> pd.DataFrame:
+    """The RQ3 model-selection table with readable column names (Jaccard is left out)."""
+    return pd.DataFrame(
+        {
+            "k": k_table["k"].to_numpy(),
+            "Silhouette": k_table["silhouette"].to_numpy(),
+            "Mean ARI": k_table["mean_ari"].to_numpy(),
+            "Selected": ["Yes" if bool(v) else "" for v in k_table["selected"]],
+        }
+    )
+
+
+def _rq3_sensitivity_table(sensitivity: pd.DataFrame) -> pd.DataFrame:
+    """The RQ3 sensitivity rows, one per variant, with readable names.
+
+    The status column is kept only when some variant did not run (a status other than ``ok``).
+    """
+    rows = sensitivity[
+        ["profile", "status", "k", "eligible_snapshots", "shared_snapshots", "ari"]
+    ].drop_duplicates()
+    out = pd.DataFrame(
+        {
+            "Variant": [_RQ3_PROFILES.get(p, str(p).replace("_", " ")) for p in rows["profile"]],
+            "Status": rows["status"].to_numpy(),
+            "k": rows["k"].to_numpy(),
+            "Eligible": rows["eligible_snapshots"].to_numpy(),
+            "Shared": rows["shared_snapshots"].to_numpy(),
+            "ARI": rows["ari"].to_numpy(),
+        }
+    )
+    if out["Status"].eq("ok").all():
+        out = out.drop(columns="Status")
+    return out
 
 
 _AGREEMENT_STATISTICS = {
@@ -237,10 +291,8 @@ def _paper_tables(cfg):
     rates["value"] = rates["numerator"] / rates["denominator"].where(rates["denominator"] > 0)
     sensitivity = _rq2_cap_table(derived("rq2_sensitivity"), rates)
     labeller_agreement, n_labelled = _review_agreement(cfg)
-    k_selection = derived("rq3_k_table").drop(columns="jaccard")
-    rq3_sensitivity = derived("rq3_sensitivity")[
-        ["profile", "status", "k", "eligible_snapshots", "shared_snapshots", "ari"]
-    ].drop_duplicates()
+    k_selection = _rq3_k_table(derived("rq3_k_table"))
+    rq3_sensitivity = _rq3_sensitivity_table(derived("rq3_sensitivity"))
     forecasts = derived("forecast_results")
     rule_agreement, n_reviewed = _rule_agreement(cfg)
     tables = {
@@ -256,21 +308,32 @@ def _paper_tables(cfg):
         ),
         "rq2_rule_agreement": (
             rule_agreement,
-            f"RQ2 chain rule against the consensus labels of {n_reviewed} reviewed phases",
+            (
+                f"RQ2 chain rule against the consensus labels of {n_reviewed} reviewed phases. "
+                "In the cap variants, possession lost is recomputed on that capped chain; the "
+                "paper's possession measure uses the uncapped chain"
+            ),
         ),
         "rq2_sensitivity": (sensitivity, "Shots per corner at each chain cap"),
         "rq2_end_reasons": (
             _rq2_end_reasons(derived("rq2_outcomes")),
             "How the 15-second phase after a corner ends",
         ),
-        "rq3_k_selection": (k_selection, "Central-box clustering model selection"),
-        "rq3_sensitivity": (rq3_sensitivity, "Central-box clustering sensitivity"),
-        "forecast_backtest": (
-            forecasts[
-                ["competition_id", "season_id", "method", "brier", "n_test_corners", "chosen"]
-            ],
-            "Historical forecast backtests by competition-season",
+        "rq3_k_selection": (
+            k_selection,
+            (
+                "Central-box clustering model selection. Mean ARI compares 100 refits on 80% of "
+                "matches with the full fit"
+            ),
         ),
+        "rq3_sensitivity": (
+            rq3_sensitivity,
+            (
+                "Central-box clustering sensitivity at the selected k. ARI compares each variant "
+                "with the primary fit on their shared snapshots"
+            ),
+        ),
+        # forecast_backtest.tex is curated by hand from derived/forecast_results (nine slices)
     }
     return tables, delivery, rates, forecasts
 
@@ -309,13 +372,33 @@ def _representatives(cfg, out, centers):
     return True
 
 
+_MIX_CATEGORIES = {
+    "central": "Central",
+    "outside_box": "Outside box",
+    "near": "Near",
+    "far": "Far",
+    "Unknown": "Not recorded",
+}
+_MIX_TITLES = {
+    "coarse_zone": "Corpus delivery mix by area",
+    "technique": "Corpus delivery mix by swing",
+}
+
+
+def _corpus_mix_rows(delivery: pd.DataFrame, attribute: str) -> pd.DataFrame:
+    """The corpus delivery rows of ``attribute``, with readable category names for the paper."""
+    rows = delivery.loc[delivery["attribute"].eq(attribute)].copy()
+    rows["category"] = [_MIX_CATEGORIES.get(c, c) for c in rows["category"].astype(str)]
+    return rows
+
+
 def _paper_figures(cfg, out, delivery, rates, forecasts):
     paths = []
     for attribute, name in [("coarse_zone", "rq1_zones"), ("technique", "rq1_technique")]:
-        rows = delivery.loc[delivery["attribute"].eq(attribute)]
+        rows = _corpus_mix_rows(delivery, attribute)
         if rows.empty:
             continue
-        fig = plot_attribute_bars(rows, attribute, f"Corpus delivery mix · {attribute}")
+        fig = plot_attribute_bars(rows, attribute, _MIX_TITLES[attribute])
         # The upstream team chart's withheld-interval note does not apply to a corpus aggregate.
         for notice in list(fig.texts):
             notice.remove()
@@ -374,7 +457,14 @@ def run_paper_assets(cfg: Config) -> dict:
     figures.mkdir(parents=True, exist_ok=True)
     for key, (frame, caption) in tables.items():
         (folder / f"{key}.tex").write_text(
-            to_booktabs(frame, caption, f"tab:{key}", wide=key in _WIDE_TABLES), encoding="utf-8"
+            to_booktabs(
+                frame,
+                caption,
+                f"tab:{key}",
+                wide=key in _WIDE_TABLES,
+                tight=key in _TIGHT_TABLES,
+            ),
+            encoding="utf-8",
         )
     written = _paper_figures(cfg, figures, delivery, rates, forecasts)
     for name in (

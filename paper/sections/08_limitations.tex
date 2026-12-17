@@ -1,10 +1,53 @@
 \section{Limitations}
 \label{sec:limitations}
-The proposal changed in five ways. The delivery forecast is a historical backtest of first deliveries ending in the box (D1). Route B supports event-only dossiers (D2), and the measured coverage led to six dossiers (D3). RQ3 uses four central zones to improve the usable spatial sample (D4). RQ2 uses a 15-second cap for shots and goals, with 10-second, 20-second, and uncapped sensitivity variants (D5). The possession-loss chain is uncapped and can end on the defence's first controlled action.
+\paragraph{Deviations from the proposal.}
+The proposal changed in five ways. We added a historical backtest of the
+predicted probability that the first delivery ends in the box (D1). Route B supports
+event-only dossiers (D2), and the measured coverage led to six dossiers (D3).
+RQ3 uses four central zones to improve the usable spatial sample (D4).
+RQ2 uses a 15-second cap for shots and goals, with 10-second, 20-second,
+and uncapped sensitivity variants (D5). The possession-loss chain is
+uncapped and can end on the defence's first controlled action.
 
-Camera coverage and event linkage affect which corners enter RQ3. Freeze-frames describe positioning at the kick, while runs and marking changes unfold over time. The delivery mix can differ between eligible frames and the full event sample. Partial-season and tournament samples limit extrapolation across opponents and seasons.
+\paragraph{Corner-chain boundaries.}
+After a stoppage the rule searches to the end of the same period for the
+first typed restart. In the frozen corpus, 336 of 5{,}762 defending
+restarts after a stoppage occurred more than 60 seconds later. Some
+long gaps are genuine. In older data, missing restart types can cause the
+rule to pick a later restart, which affects the recorded restart type and
+team and their summaries. Under the final rule, the shot chain can retain shots and
+goals after brief defending control. The labelling convention of the RQ2 validation ends the
+phase at that control, so a subsequent shot can produce a systematic
+disagreement. In a one-off AI-assisted blind audit, reviewers checked 38 selected
+corners from outside the validation matches, emphasizing cases affected by this
+boundary. The audit's shot and goal checks describe an earlier version
+of the shot chain. Its possession-loss comparison still applies
+because that chain was unchanged. The targeted sample supports case-level
+checks. A corpus-wide error estimate would require a representative audit.
+
+Uneven camera coverage and event linkage select which corners enter RQ3.
+The four-zone counts discard within-zone positions and the clusters have
+modest separation. This static analysis cannot establish runs, marking
+systems or causal effectiveness. Partial-season and tournament samples
+also limit extrapolation across opponents and seasons.
 
 \paragraph{Why the intervals differ.}
-RQ1 and RQ2 bootstrap the full list of sampled fixtures. A match with no qualifying observations receives a zero numerator and denominator. RQ1 withholds an interval below five matches with a corner. RQ2 uses the same floor for matches with a complete eligible chain. Each valid replicate aggregates the resampled numerators and denominators.
+For RQ1 descriptive delivery shares and RQ2 team-season rates, the bootstrap
+resamples the full list of sampled fixtures. A match with no qualifying
+observations receives a zero numerator and denominator. RQ1 withholds an
+interval below five matches with a corner. RQ2 uses the same floor for
+matches with a complete eligible chain. Each valid replicate aggregates the
+resampled numerators and denominators. Forecast score intervals resample
+matches in the held-out test set.
 
-RQ3 cluster shares condition on zone-eligible snapshots assigned in the primary fit. The bootstrap resamples the contributing matches, holds the fitted assignments fixed, and pools snapshot counts within each replicate. Matches with no eligible assignment are outside that sampling frame. RQ3 reports intervals without the five-match suppression rule. With few contributing matches an interval can be wide or degenerate. The reported uncertainty describes the observed spatial sample and excludes uncertainty from missing camera coverage or refitting the clusters.
+RQ3 cluster shares condition on zone-eligible snapshots assigned in the
+primary fit. The bootstrap resamples only matches that contributed eligible
+assignments, holds the fitted assignments fixed, and pools snapshot counts
+within each replicate. RQ3 can report intervals with fewer than five
+contributing matches. With a single contributing match, every replicate
+has the same share. Of the 78 team-seasons with primary-fit shares, 64
+contribute only one or two matches, so many intervals can be unstable or
+degenerate. These intervals describe the observed spatial sample and
+exclude uncertainty from missing camera coverage or refitting the
+clusters. Their widths have a different sampling interpretation from
+the RQ1 and RQ2 intervals.
