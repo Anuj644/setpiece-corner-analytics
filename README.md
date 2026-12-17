@@ -110,9 +110,11 @@ Team cluster shares use each team's eligible snapshots as the denominator. Use t
 eligibility funnel to see how many corners had a snapshot and how many passed screening.
 
 The data test checks 569 World Cup corners, 300 frames, 286 frames with at least 16
-players, and 140 frames showing all four areas. For the documented audit grid, the
-`rq3` stage verifies 366 screened, 211 central-zone-visible, and 48
-full-box-visible snapshots. It writes the counts and status to
+players, and 140 frames showing all four areas. For the three audited clubs and the
+documented zone grid, the `rq3` stage verifies 366 screened, 211 central-zone-visible,
+and 48 full-box-visible snapshots. These are the project's own counts: the earlier
+audit's zone-visibility figures (261 and 62) used an unknown zone geometry and do not
+reproduce, as the paper notes. It writes the counts and status to
 `reports/rq3/audit_reproduction.csv` and the RQ3 manifest.
 
 The RQ3 review export writes three representative images per cluster when available and a
