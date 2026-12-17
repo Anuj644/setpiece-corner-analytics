@@ -41,6 +41,21 @@ The download and processed tables need about 3 GB of disk (1.5 GB each). On a Wi
 laptop, the stages from `fetch` to `forecast` took about 35 minutes in the 2026-12-01
 run; a first download can take longer.
 
+### Paper
+
+`paper-assets` writes the paper's generated tables and figures. Three figures come from
+scripts that read the pipeline outputs; run them after `python -m setpiece all`:
+
+```
+python scripts/generate_rq3_paper_figures.py --config configs/default.yaml --output paper/figures
+python scripts/rq2_team_seasons_figure.py
+```
+
+`paper/tables/forecast_backtest.tex` is curated by hand from `derived/forecast_results`
+(nine slices), so `paper-assets` leaves it alone. The paper source is `paper/main.tex`
+(ACM `acmart`, sigconf); build it with pdflatex and bibtex, or upload the `paper/` folder
+to Overleaf.
+
 | Output | Location |
 | --- | --- |
 | Pinned cache, ingested tables, derived tables and manifests | `data/raw/`, `data/processed/` |
@@ -95,12 +110,12 @@ Team cluster shares use each team's eligible snapshots as the denominator. Use t
 eligibility funnel to see how many corners had a snapshot and how many passed screening.
 
 The data test checks 569 World Cup corners, 300 frames, 286 frames with at least 16
-players, and 140 frames showing all four areas. For the documented grid, planning
-decision D-41 verifies 366 screened, 211 central-zone-visible, and 48
-full-box-visible snapshots. See `reports/rq3/audit_reproduction.csv` and the RQ3
-manifest for the counts and status.
+players, and 140 frames showing all four areas. For the documented audit grid, the
+`rq3` stage verifies 366 screened, 211 central-zone-visible, and 48
+full-box-visible snapshots. It writes the counts and status to
+`reports/rq3/audit_reproduction.csv` and the RQ3 manifest.
 
-The G4 export writes three representative images per cluster when available and a
+The RQ3 review export writes three representative images per cluster when available and a
 seeded sample of up to 30 eligible snapshots under `reports/review/rq3/`. Reviewers
 fill in a copy of `review.csv` to record camera alignment, orientation, and zone-count
 checks. The AI-assisted review evidence, checked by the team, is recorded separately
